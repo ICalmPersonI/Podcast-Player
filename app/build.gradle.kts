@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -40,12 +39,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":app:di"))
     implementation(project(":app:typography"))
     implementation(project(":app:discover-screen"))
     implementation(project(":app:library-screen"))
-
-    implementation(libs.okhttp)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -57,9 +53,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
 
-    implementation(libs.retrofit)
-    implementation(libs.converter.kotlinx.serialization)
-
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 
@@ -69,6 +62,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

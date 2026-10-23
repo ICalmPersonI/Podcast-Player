@@ -25,7 +25,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":remote-repository:api"))
+    implementation(project(":podcast-index:api"))
+    implementation(project(":podcast-index:di"))
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
