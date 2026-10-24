@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Podcast Player</string>
+    <string name="discovery_screen_item_image_description"></string>
+    <string name="unknown">Unknown</string>
 </resources>

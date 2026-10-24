@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -26,8 +28,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.DiscoverScreen
 import com.calmperson.library_screen.LibraryScreen
+import com.calmperson.navigation.BottomBarItem
+import com.calmperson.navigation.PodcastDetails
+import com.calmperson.podcast_details_screen.PodcastDetailsScreen
+import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -50,24 +57,38 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun NavView(modifier: Modifier = Modifier) {
+fun NavView(
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
     Scaffold(
         modifier = modifier,
         bottomBar = { BottomBar(navController) }
     ) { innerPadding ->
         NavHost(
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
             navController = navController,
-            startDestination = Screen.BottomBarScreen.Discover.route
+            startDestination = BottomBarItem.Discover
         ) {
-            composable(route = Screen.BottomBarScreen.Discover.route) {
-                DiscoverScreen()
+            composable<BottomBarItem.Discover> {
+                DiscoverScreen(
+                    modifier = Modifier.padding(Dimens.SpacingSurface),
+                    onFeedItemClick = { data ->
+                        navController.navigate(PodcastDetails(data.id, data.title, data.author, data.imageUrl))
+                    }
+                )
             }
-            composable(route = Screen.BottomBarScreen.Library.route) {
-                LibraryScreen()
+            composable<BottomBarItem.Library> {
+                LibraryScreen(modifier = Modifier.padding(Dimens.SpacingSurface))
             }
-            composable(route = Screen.Player.route) {
+            composable<PodcastDetails> { navController ->
+                val route = navController.toRoute<PodcastDetails>()
+                PodcastDetailsScreen(
+                    modifier = Modifier.padding(Dimens.SpacingSurface),
+                    imageUrl = route.imageUrl,
+                    title = route.title,
+                    author = route.author
+                )
             }
         }
     }
@@ -80,10 +101,10 @@ fun BottomBar(navController: NavHostController) {
         val currentDestination = navBackStackEntry?.destination
 
         listOf(
-            Screen.BottomBarScreen.Discover,
-            Screen.BottomBarScreen.Library
+            BottomBarItem.Discover,
+            BottomBarItem.Library
         ).forEach { screen ->
-            val isSelected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
+            val isSelected = currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
 
             NavigationBarItem(
                 icon = {
@@ -95,7 +116,7 @@ fun BottomBar(navController: NavHostController) {
                 label = { Text(screen.title) },
                 selected = isSelected,
                 onClick = {
-                    navController.navigate(screen.route) {
+                    navController.navigate(screen) {
                         popUpTo(navController.graph.findStartDestination().id) {
                             saveState = true
                         }

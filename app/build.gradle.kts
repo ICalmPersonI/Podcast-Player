@@ -40,7 +40,9 @@ android {
 
 dependencies {
     implementation(project(":app:typography"))
+    implementation(project(":app:navigation"))
     implementation(project(":app:discover-screen"))
+    implementation(project(":app:podcast-details-screen"))
     implementation(project(":app:library-screen"))
 
     implementation(platform(libs.androidx.compose.bom))

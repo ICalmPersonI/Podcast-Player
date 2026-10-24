@@ -25,8 +25,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":app:typography"))
+
     implementation(project(":podcast-index:api"))
     implementation(project(":podcast-index:di"))
+
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

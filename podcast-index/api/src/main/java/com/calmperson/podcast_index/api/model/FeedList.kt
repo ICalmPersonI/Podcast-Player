@@ -1,0 +1,35 @@
+package com.calmperson.podcast_index.api.model
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class FeedList(
+    @SerialName("status")
+    val status: String,
+
+    @SerialName("feeds")
+    val feeds: List<Feed>,
+
+    @SerialName("count")
+    val count: Int
+) {
+    @Serializable
+    data class Feed(
+        @SerialName("id")
+        val id: Long,
+
+        @SerialName("title")
+        val title: String,
+
+        @SerialName("author")
+        val author: String,
+
+        @SerialName("description")
+        val description: String,
+
+        @SerialName("image")
+        val image: String
+
+    )
+}

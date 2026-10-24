@@ -1,7 +1,10 @@
 package com.calmperson.podcast_index.api
 
+import com.calmperson.podcast_index.api.model.Episodes
+import com.calmperson.podcast_index.api.model.FeedList
 import kotlinx.coroutines.flow.Flow
 
 interface PodcastIndexRepository {
-    fun search(query: String): Flow<NetworkResult<List<PodcastSearchResponse.PodcastFeed>>>
+    fun search(query: String): Flow<NetworkResult<FeedList>>
+    fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<Episodes>>
 }

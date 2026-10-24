@@ -30,8 +30,14 @@ include(":app")
 include(":app:typography")
 project(":app:typography").projectDir = file("app/typography")
 
+include(":app:navigation")
+project(":app:navigation").projectDir = file("app/navigation")
+
 include(":app:discover-screen")
 project(":app:discover-screen").projectDir = file("app/discover-screen")
+
+include(":app:podcast-details-screen")
+project(":app:podcast-details-screen").projectDir = file("app/podcast-details-screen")
 
 include(":app:library-screen")
 project(":app:library-screen").projectDir = file("app/library-screen")
