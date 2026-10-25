@@ -44,6 +44,9 @@ dependencies {
     implementation(project(":app:discover-screen"))
     implementation(project(":app:podcast-details-screen"))
     implementation(project(":app:library-screen"))
+    implementation(project(":app:player"))
+
+    implementation(libs.androidx.media3.session)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

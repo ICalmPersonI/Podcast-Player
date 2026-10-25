@@ -38,7 +38,7 @@ import com.calmperson.typography.theme.interFamily
 fun DiscoverScreen(
     modifier: Modifier = Modifier,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
-    onFeedItemClick: (data: DiscoveryScreenData) -> Unit
+    onFeedClick: (data: DiscoveryScreenData) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -54,7 +54,7 @@ fun DiscoverScreen(
             FeedGrid(
                 modifier = modifier,
                 items = (state as DiscoveryScreenState.Ready).data,
-                onFeedItemClick = onFeedItemClick
+                onFeedItemClick = onFeedClick
             )
         }
     }

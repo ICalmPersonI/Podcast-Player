@@ -1,5 +1,6 @@
 package com.calmperson.podcast_details_screen
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 @HiltViewModel
 class PodcastDetailScreenViewModel @Inject constructor(
@@ -41,9 +43,10 @@ class PodcastDetailScreenViewModel @Inject constructor(
                         data = result.data.items.map {
                             PodcastDetailScreenData(
                                 title = it.title,
-                                link = it.link,
+                                author = "",
                                 description = it.description,
-                                image = it.image
+                                artworkUri = it.artworkUrl.toUri(),
+                                sourceUri = it.sourceUrl.toUri()
                             )
                         }
                     )

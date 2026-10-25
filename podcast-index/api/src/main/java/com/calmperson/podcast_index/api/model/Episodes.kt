@@ -17,14 +17,14 @@ data class Episodes(
         @SerialName("title")
         val title: String,
 
-        @SerialName("link")
-        val link: String,
-
         @SerialName("description")
         val description: String,
 
         @SerialName("image")
-        val image: String
+        val artworkUrl: String,
+
+        @SerialName("enclosureUrl")
+        val sourceUrl: String
     )
 
 }

@@ -1,7 +1,10 @@
 package com.calmperson.podcast_details_screen
 
 import android.util.Log
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,11 +25,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.podcast_index.api.model.Episodes
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.TextSize
 import com.calmperson.typography.theme.interFamily
@@ -47,7 +55,8 @@ fun PodcastDetailsScreen(
     imageUrl: String,
     title: String,
     author: String,
-    viewModel: PodcastDetailScreenViewModel = hiltViewModel()
+    viewModel: PodcastDetailScreenViewModel = hiltViewModel(),
+    onEpisodeClick: (PodcastDetailScreenData) -> Unit
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -66,7 +75,8 @@ fun PodcastDetailsScreen(
                 episodes = (state as PodcastDetailScreenState.Ready).data,
                 imageUrl = imageUrl,
                 title = title,
-                author = author
+                author = author,
+                onEpisodeClick = onEpisodeClick
             )
         }
     }
@@ -110,7 +120,10 @@ fun Header(
         modifier = modifier,
     ) {
         SubcomposeAsyncImage(
-            modifier = Modifier.height(240.dp).fillMaxWidth().clip(RoundedCornerShape(Dimens.RadiusM)),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Dimens.RadiusM)),
             model = ImageRequest.Builder(context)
                 .data(imageUrl)
                 .crossfade(true)
@@ -148,11 +161,17 @@ fun EpisodeList(
     imageUrl: String,
     title: String,
     author: String,
-    episodes: List<PodcastDetailScreenData>
+    episodes: List<PodcastDetailScreenData>,
+    onEpisodeClick: (PodcastDetailScreenData) -> Unit
 ) {
     val context = LocalContext.current
-    val listState = rememberLazyListState()
 
+    val screenHeight = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height.toDp()
+    }
+    val headerHeight = screenHeight * 0.7f
+
+    val listState = rememberLazyListState()
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
 
     LazyColumn(
@@ -161,7 +180,8 @@ fun EpisodeList(
     ) {
         item {
             Header(
-                modifier = Modifier.fillMaxWidth().wrapContentHeight()
+                modifier = Modifier.fillMaxWidth().height(headerHeight)
+                    .padding(Dimens.SpacingContent)
                     .onGloballyPositioned { coordinates ->
                         headerHeightPx = coordinates.size.height.toFloat()
                     }
@@ -175,11 +195,12 @@ fun EpisodeList(
 
         items(episodes) { episode ->
             ListItem(
+                modifier = Modifier.clickable { onEpisodeClick.invoke(episode) },
                 leadingContent = {
                     SubcomposeAsyncImage(
                         modifier = Modifier.size(45.dp).clip(RoundedCornerShape(Dimens.RadiusM)),
                         model = ImageRequest.Builder(context)
-                            .data(episode.image)
+                            .data(episode.artworkUri)
                             .crossfade(true)
                             .build(),
                         loading = { ImagePlaceholder() },
@@ -191,7 +212,24 @@ fun EpisodeList(
                 },
                 headlineContent = {
                     Text(
-                        text = episode.title
+                        modifier = Modifier.wrapContentSize(),
+                        text = episode.title,
+                        fontSize = TextSize.TitleMedium,
+                        fontFamily = interFamily,
+                        fontWeight = FontWeight.Bold,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        modifier = Modifier.wrapContentSize(),
+                        text = episode.description,
+                        fontSize = TextSize.BodySmall,
+                        fontFamily = interFamily,
+                        fontWeight = FontWeight.Normal,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
                     )
                 }
             )

@@ -42,6 +42,9 @@ project(":app:podcast-details-screen").projectDir = file("app/podcast-details-sc
 include(":app:library-screen")
 project(":app:library-screen").projectDir = file("app/library-screen")
 
+include(":app:player")
+project(":app:player").projectDir = file("app/player")
+
 
 include(":podcast-index:api")
 include(":podcast-index:impl")
