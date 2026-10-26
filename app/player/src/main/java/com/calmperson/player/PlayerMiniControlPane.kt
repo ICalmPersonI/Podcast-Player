@@ -38,7 +38,7 @@ import com.calmperson.typography.R.drawable
 @Composable
 fun PlayerMiniControlPane(
     modifier: Modifier = Modifier,
-    state: PlayerMiniControlPaneState,
+    state: PlayerState,
     mediaController: MediaController,
     onClick: () -> Unit = { }
 ) {
