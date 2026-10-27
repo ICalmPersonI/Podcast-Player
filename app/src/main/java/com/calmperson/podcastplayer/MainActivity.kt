@@ -6,13 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,30 +18,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -62,130 +53,131 @@ import com.calmperson.navigation.PodcastDetails
 import com.calmperson.player.PlaybackService
 import com.calmperson.player.PlayerControlScreen
 import com.calmperson.player.PlayerMiniControlPane
-import com.calmperson.player.PlayerState
 import com.calmperson.podcast_details_screen.PodcastDetailsScreen
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
-import com.google.common.util.concurrent.MoreExecutors
+import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private val _mediaController: MutableStateFlow<MediaController?> = MutableStateFlow(null)
+    private val mediaController: StateFlow<MediaController?>
+        get() = _mediaController.asStateFlow()
+
+    override fun onStart() {
+        super.onStart()
+
+        val token = SessionToken(
+            this,
+            ComponentName(this, PlaybackService::class.java)
+        )
+        val future = MediaController.Builder(this, token).buildAsync()
+
+        controllerFuture = future
+
+        future.addListener(
+            {
+                if (controllerFuture !== future) return@addListener
+                _mediaController.value = future.get()
+            },
+            ContextCompat.getMainExecutor(this)
+        )
+    }
+
+    override fun onStop() {
+        val future = controllerFuture
+
+        controllerFuture = null
+        _mediaController.value = null
+
+        if (future != null) {
+            MediaController.releaseFuture(future)
+        }
+
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             PodcastPlayerTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    val navController = rememberNavController()
+                val navController = rememberNavController()
+                MainScreen(
+                    navController = navController,
+                    mediaController = mediaController
+                )
+            }
+        }
+    }
+}
 
-                    val context = LocalContext.current
-                    val lifecycleOwner = LocalLifecycleOwner.current
+@Composable
+fun MainScreen(
+    navController: NavHostController,
+    mediaController: StateFlow<MediaController?>
+) {
+    val mediaController by mediaController.collectAsStateWithLifecycle()
+    var mediaControllerState by remember { mutableStateOf<MediaControllerState>(MediaControllerState.Idle) }
+    MediaControllerStateListener(mediaController) { state -> mediaControllerState = state }
 
-                    var controller by remember { mutableStateOf<MediaController?>(null) }
-                    var playerControlPaneState by remember { mutableStateOf<PlayerState?>(null) }
-                    var isPlayerScreenOpen by remember { mutableStateOf<Boolean>(false) }
+    var isPlayerScreenOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
 
-                    DisposableEffect(lifecycleOwner) {
-                        val sessionToken = SessionToken(context, ComponentName(context, PlaybackService::class.java))
-                        val controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            if (!isPlayerScreenOpen) {
+                BottomBar(navController)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+        ) {
+            if (!isPlayerScreenOpen) {
+                NavView(
+                    modifier = Modifier.weight(1f),
+                    navController = navController,
+                    mediaController = mediaController
+                )
+            }
 
-                        val listener = object : Player.Listener {
-                            @OptIn(UnstableApi::class)
-                            override fun onEvents(
-                                player: Player,
-                                events: Player.Events
-                            ) {
-                                val hasMedia = player.currentMediaItem != null
-                                val metaData = player.mediaMetadata
+            val readyState = mediaControllerState as? MediaControllerState.Ready
 
-                                playerControlPaneState = if (hasMedia) {
-                                    PlayerState(
-                                        title = metaData.title.toString(),
-                                        author = metaData.author.toString(),
-                                        description = metaData.description.toString(),
-                                        artwork = metaData.artworkUri,
-                                        isPlaying = player.isPlaying,
-                                        duration = player.duration
-                                    )
-                                } else {
-                                    null
-                                }
-                            }
-                        }
+            AnimatedVisibility(
+                visible = isPlayerScreenOpen && readyState != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                PlayerControlScreen(
+                    modifier = Modifier.padding(Dimens.SpacingSurface),
+                    state = readyState!!.toPlayerState(),
+                    mediaController = mediaController!!,
+                )
+            }
 
-                        controllerFuture.addListener({
-                            controller = controllerFuture.get()
-                            controller?.addListener(listener)
-                        }, MoreExecutors.directExecutor())
-
-
-                        val observer = LifecycleEventObserver { _, event ->
-                            if (event == Lifecycle.Event.ON_STOP) {
-                            }
-                        }
-                        lifecycleOwner.lifecycle.addObserver(observer)
-
-                        onDispose {
-                            lifecycleOwner.lifecycle.removeObserver(observer)
-                            MediaController.releaseFuture(controllerFuture)
-                        }
-                    }
-
-                    BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
-                    if (!isPlayerScreenOpen) {
-                        Scaffold(
-                            modifier = Modifier,
-                            bottomBar = { BottomBar(navController) }
-                        ) { innerPadding ->
-                            Column(
-                                modifier = Modifier
-                                    .padding(innerPadding)
-                                    .consumeWindowInsets(innerPadding)
-                            ) {
-                                NavView(
-                                    modifier = Modifier.weight(1f),
-                                    navController = navController,
-                                    mediaController = controller
-                                )
-
-                                if (!isPlayerScreenOpen && playerControlPaneState != null && controller != null) {
-                                    PlayerMiniControlPane(
-                                        modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                                        state = playerControlPaneState!!,
-                                        mediaController = controller!!,
-                                        onClick = { isPlayerScreenOpen = true }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = isPlayerScreenOpen,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
-                    ) {
-                        Scaffold(
-                            modifier = Modifier,
-                        ) { innerPadding ->
-                            Box(
-                                modifier = Modifier
-                                    .padding(innerPadding)
-                                    .consumeWindowInsets(innerPadding)
-                            ) {
-                                PlayerControlScreen(
-                                    modifier = Modifier.padding(Dimens.SpacingSurface),
-                                    state = playerControlPaneState!!,
-                                    mediaController = controller!!,
-                                )
-                            }
-                        }
-                    }
-                }
+            AnimatedVisibility(
+                visible = !isPlayerScreenOpen && readyState != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                PlayerMiniControlPane(
+                    modifier = Modifier
+                        .wrapContentHeight()
+                        .fillMaxWidth(),
+                    state = readyState!!.toPlayerState(),
+                    mediaController = mediaController!!,
+                    onClick = { isPlayerScreenOpen = true }
+                )
             }
         }
     }
@@ -206,7 +198,14 @@ fun NavView(
             DiscoverScreen(
                 modifier = Modifier.padding(Dimens.SpacingSurface),
                 onFeedClick = { data ->
-                    navController.navigate(PodcastDetails(data.id, data.title, data.author, data.imageUrl))
+                    navController.navigate(
+                        PodcastDetails(
+                            data.id,
+                            data.title,
+                            data.author,
+                            data.imageUrl
+                        )
+                    )
                 }
             )
         }
@@ -249,7 +248,8 @@ fun BottomBar(navController: NavHostController) {
             BottomBarItem.Discover,
             BottomBarItem.Library
         ).forEach { screen ->
-            val isSelected = currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
+            val isSelected =
+                currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
 
             NavigationBarItem(
                 icon = {
