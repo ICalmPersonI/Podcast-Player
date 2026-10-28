@@ -1,15 +1,13 @@
 package com.calmperson.podcast_details_screen
 
 import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,15 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,11 +42,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.podcast_index.api.model.Episodes
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.TextSize
 import com.calmperson.typography.theme.interFamily
-import com.calmperson.typography.ImagePlaceholder
+import com.calmperson.typography.ShimmerBox
 
 @Composable
 fun PodcastDetailsScreen(
@@ -128,27 +126,29 @@ fun Header(
                 .data(imageUrl)
                 .crossfade(true)
                 .build(),
-            loading = { ImagePlaceholder() },
-            error = { ImagePlaceholder() },
+            loading = { ShimmerBox() },
+            error = {
+                Image(
+                    painter = painterResource(com.calmperson.typography.R.drawable.no_image),
+                    contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                )
+            },
             onError = { state -> Log.e("CoilError", "Error loading image", state.result.throwable) },
             contentScale = ContentScale.Crop,
-            contentDescription = stringResource(com.calmperson.typography.R.string.discovery_screen_item_image_description),
+            contentDescription = stringResource(com.calmperson.typography.R.string.podcast_artwork),
         )
         Text(
             modifier = Modifier.padding(top = Dimens.SpacingContent).wrapContentSize(),
             text = title,
-            fontSize = TextSize.TitleLarge,
-            fontFamily = interFamily,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2
         )
         Text(
             modifier = Modifier.padding(top = Dimens.SpacingInternal).wrapContentSize(),
             text = author,
-            fontSize = TextSize.BodyMedium,
-            fontFamily = interFamily,
-            fontWeight = FontWeight.Normal,
+            style = MaterialTheme.typography.bodyMedium,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1
         )
@@ -203,20 +203,24 @@ fun EpisodeList(
                             .data(episode.artworkUri)
                             .crossfade(true)
                             .build(),
-                        loading = { ImagePlaceholder() },
-                        error = { ImagePlaceholder() },
+                        loading = { ShimmerBox() },
+                        error = {
+                            Image(
+                                painter = painterResource(com.calmperson.typography.R.drawable.no_image),
+                                contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                            )
+                        },
                         onError = { state -> Log.e("CoilError", "Error loading image", state.result.throwable) },
                         contentScale = ContentScale.Crop,
-                        contentDescription = stringResource(com.calmperson.typography.R.string.discovery_screen_item_image_description),
+                        contentDescription = stringResource(com.calmperson.typography.R.string.episode_artwork),
                     )
                 },
                 headlineContent = {
                     Text(
                         modifier = Modifier.wrapContentSize(),
                         text = episode.title,
-                        fontSize = TextSize.TitleMedium,
-                        fontFamily = interFamily,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
@@ -225,9 +229,7 @@ fun EpisodeList(
                     Text(
                         modifier = Modifier.wrapContentSize(),
                         text = episode.description,
-                        fontSize = TextSize.BodySmall,
-                        fontFamily = interFamily,
-                        fontWeight = FontWeight.Normal,
+                        style = MaterialTheme.typography.bodySmall,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )

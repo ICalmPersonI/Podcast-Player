@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +54,10 @@ import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.PodcastDetails
 import com.calmperson.player.PlaybackService
 import com.calmperson.player.PlayerControlScreen
+import com.calmperson.player.PlayerMetadata
 import com.calmperson.player.PlayerMiniControlPane
+import com.calmperson.player.PlayerState
+import com.calmperson.player.PlayerStateListener
 import com.calmperson.podcast_details_screen.PodcastDetailsScreen
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
@@ -124,8 +129,13 @@ fun MainScreen(
     mediaController: StateFlow<MediaController?>
 ) {
     val mediaController by mediaController.collectAsStateWithLifecycle()
-    var mediaControllerState by remember { mutableStateOf<MediaControllerState>(MediaControllerState.Idle) }
-    MediaControllerStateListener(mediaController) { state -> mediaControllerState = state }
+    var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
+    var playerMetadata by remember { mutableStateOf<PlayerMetadata>(PlayerMetadata.Empty) }
+    PlayerStateListener(
+        player = mediaController,
+        onStateChange = { state -> playerState = state },
+        onChangeMetadata = { metadata -> playerMetadata = metadata }
+    )
 
     var isPlayerScreenOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
@@ -151,22 +161,22 @@ fun MainScreen(
                 )
             }
 
-            val readyState = mediaControllerState as? MediaControllerState.Ready
-
+            val isIdle = playerState is PlayerState.Idle
             AnimatedVisibility(
-                visible = isPlayerScreenOpen && readyState != null,
+                visible = isPlayerScreenOpen && !isIdle,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 PlayerControlScreen(
                     modifier = Modifier.padding(Dimens.SpacingSurface),
-                    state = readyState!!.toPlayerState(),
-                    mediaController = mediaController!!,
+                    state = playerState,
+                    metadata = playerMetadata,
+                    player = mediaController!!,
                 )
             }
 
             AnimatedVisibility(
-                visible = !isPlayerScreenOpen && readyState != null,
+                visible = !isPlayerScreenOpen && !isIdle,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
@@ -174,8 +184,9 @@ fun MainScreen(
                     modifier = Modifier
                         .wrapContentHeight()
                         .fillMaxWidth(),
-                    state = readyState!!.toPlayerState(),
-                    mediaController = mediaController!!,
+                    state = playerState,
+                    metadata = playerMetadata,
+                    player = mediaController!!,
                     onClick = { isPlayerScreenOpen = true }
                 )
             }
@@ -258,7 +269,14 @@ fun BottomBar(navController: NavHostController) {
                         contentDescription = screen.title
                     )
                 },
-                label = { Text(screen.title) },
+                label = {
+                    Text(
+                        text = screen.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                },
                 selected = isSelected,
                 onClick = {
                     navController.navigate(screen) {
