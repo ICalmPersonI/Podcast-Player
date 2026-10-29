@@ -54,6 +54,8 @@ fun PlayerMiniControlPane(
     player: Player,
     onClick: () -> Unit = { }
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = modifier
     ) {
@@ -76,145 +78,61 @@ fun PlayerMiniControlPane(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-        ) {
-            when (metadata) {
-                is PlayerMetadata.Data -> PlayerMetadata(
+        ListItem(
+            modifier = Modifier.clickable { onClick.invoke() },
+            leadingContent = {
+                SubcomposeAsyncImage(
                     modifier = Modifier
-                        .weight(1f)
-                        .clickable { onClick.invoke() },
-                    metadata = metadata
+                        .size(45.dp)
+                        .clip(RoundedCornerShape(Dimens.RadiusM)),
+                    model = ImageRequest.Builder(context)
+                        .data(metadata.artwork)
+                        .crossfade(true)
+                        .build(),
+                    loading = { ShimmerBox() },
+                    error = {
+                        Image(
+                            painter = painterResource(drawable.no_image),
+                            contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                        )
+                    },
+                    onError = { state ->
+                        Log.e("CoilError", "Error loading image", state.result.throwable)
+                    },
+                    contentScale = ContentScale.Crop,
+                    contentDescription = stringResource(string.episode_artwork),
                 )
-
-                PlayerMetadata.Empty -> PlayerMetadataPlaceholder(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onClick.invoke() }
+            },
+            headlineContent = {
+                Text(
+                    modifier = Modifier.wrapContentSize(),
+                    text = metadata.title ?: stringResource(string.unknown),
+                    style = MaterialTheme.typography.titleMedium,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+            },
+            supportingContent = {
+                Text(
+                    modifier = Modifier.wrapContentSize(),
+                    text = metadata.author ?: stringResource(string.unknown),
+                    style = MaterialTheme.typography.bodySmall,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+            },
+            trailingContent = {
+                ControlButtons(
+                    modifier = Modifier.wrapContentWidth(),
+                    isPlaying = state is PlayerState.Playing,
+                    isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
+                    player = player
                 )
             }
-
-            ControlButtons(
-                modifier = Modifier
-                    .wrapContentWidth()
-                    .align(Alignment.CenterVertically),
-                isPlaying = state is PlayerState.Playing,
-                isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
-                player = player
-            )
-        }
-
-    }
-}
-
-
-@Composable
-private fun PlayerMetadata(
-    modifier: Modifier = Modifier,
-    metadata: PlayerMetadata.Data,
-) {
-    val context = LocalContext.current
-
-    ListItem(
-        modifier = modifier,
-        leadingContent = {
-            SubcomposeAsyncImage(
-                modifier = Modifier
-                    .size(45.dp)
-                    .clip(RoundedCornerShape(Dimens.RadiusM)),
-                model = ImageRequest.Builder(context)
-                    .data(metadata.artwork)
-                    .crossfade(true)
-                    .build(),
-                loading = { ShimmerBox() },
-                error = {
-                    Image(
-                        painter = painterResource(drawable.no_image),
-                        contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-                    )
-                },
-                onError = { state ->
-                    Log.e("CoilError", "Error loading image", state.result.throwable)
-                },
-                contentScale = ContentScale.Crop,
-                contentDescription = stringResource(string.episode_artwork),
-            )
-        },
-        headlineContent = {
-            Text(
-                modifier = Modifier.wrapContentSize(),
-                text = metadata.title,
-                style = MaterialTheme.typography.titleMedium,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1
-            )
-        },
-        supportingContent = {
-            Text(
-                modifier = Modifier.wrapContentSize(),
-                text = metadata.author,
-                style = MaterialTheme.typography.bodySmall,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1
-            )
-        }
-    )
-}
-
-@Composable
-private fun PlayerMetadataPlaceholder(
-    modifier: Modifier = Modifier,
-) {
-    ListItem(
-        modifier = modifier,
-        leadingContent = {
-            ShimmerBox(
-                modifier = Modifier
-                    .size(45.dp)
-                    .clip(RoundedCornerShape(Dimens.RadiusM))
-            )
-        },
-        headlineContent = {
-            TextPlaceholder(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 4.dp)
-                    .clip(RoundedCornerShape(Dimens.RadiusS)),
-                textStyle = MaterialTheme.typography.titleMedium,
-            )
-        },
-        supportingContent = {
-            TextPlaceholder(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(Dimens.RadiusS)),
-                textStyle = MaterialTheme.typography.bodySmall
-            )
-        }
-    )
-}
-
-@Composable
-private fun TextPlaceholder(
-    modifier: Modifier,
-    textStyle: TextStyle
-) {
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-
-    val height = remember(textStyle) {
-        val layoutResult = textMeasurer.measure(
-            text = "Text",
-            style = textStyle,
-            maxLines = 1
         )
-        with(density) { layoutResult.size.height.toDp() }
-    }
 
-    ShimmerBox(modifier = modifier.height(height))
+    }
 }
 
 @Composable

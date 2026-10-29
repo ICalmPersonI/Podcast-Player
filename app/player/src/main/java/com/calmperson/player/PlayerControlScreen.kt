@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +64,7 @@ import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import kotlinx.coroutines.CoroutineScope
+import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -91,13 +93,10 @@ fun PlayerControlScreen(
     Column(
         modifier = modifier.verticalScroll(scrollState),
     ) {
-        when (metadata) {
-            is PlayerMetadata.Data -> Header(
-                modifier = Modifier.fillMaxWidth().height(headerHeight),
-                metadata = metadata
-            )
-            PlayerMetadata.Empty -> { }
-        }
+        Header(
+            modifier = Modifier.fillMaxWidth().height(headerHeight),
+            metadata = metadata
+        )
         ProgressSlider(
             modifier = Modifier,
             player = player
@@ -108,18 +107,14 @@ fun PlayerControlScreen(
         ) {
             TimeText(player = player) {
                 Text(
-                    text = this.currentPositionMs.milliseconds.toComponents { hours, minutes, seconds, _ ->
-                        String.format(locale, "%02d:%02d:%02d", hours, minutes, seconds)
-                    },
+                    text = formatDuration(currentPositionMs, locale),
                     style = MaterialTheme.typography.bodyMedium,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
                 )
             }
             Text(
-                text = duration.milliseconds.toComponents { hours, minutes, seconds, _ ->
-                    String.format(locale, "%02d:%02d:%02d", hours, minutes, seconds)
-                },
+                text = formatDuration(duration, locale),
                 style = MaterialTheme.typography.bodyMedium,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
@@ -135,7 +130,7 @@ fun PlayerControlScreen(
             player = player
         )
 
-        /*
+
         Surface(
             modifier = Modifier.wrapContentHeight().padding(Dimens.SpacingSurface)
         ) {
@@ -148,22 +143,27 @@ fun PlayerControlScreen(
                     maxLines = 1
                 )
                 Text(
-                    text = state.description,
+                    text = metadata.description ?: stringResource(string.unknown),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
 
         }
 
-         */
     }
 
+}
+
+private fun formatDuration(duration: Long, locale: Locale): String {
+    return duration.milliseconds.toComponents { hours, minutes, seconds, _ ->
+        String.format(locale, "%02d:%02d:%02d", hours, minutes, seconds)
+    }
 }
 
 @Composable
 fun Header(
     modifier: Modifier,
-    metadata: PlayerMetadata.Data,
+    metadata: PlayerMetadata,
 ) {
     val context = LocalContext.current
 
@@ -195,14 +195,14 @@ fun Header(
         )
         Text(
             modifier = Modifier.padding(top = Dimens.SpacingContent).wrapContentSize(),
-            text = metadata.title,
+            text = metadata.title ?: stringResource(string.unknown),
             style = MaterialTheme.typography.titleLarge,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2
         )
         Text(
             modifier = Modifier.padding(top = Dimens.SpacingInternal).wrapContentSize(),
-            text = metadata.author,
+            text = metadata.author ?: stringResource(string.unknown),
             style = MaterialTheme.typography.bodyMedium,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1

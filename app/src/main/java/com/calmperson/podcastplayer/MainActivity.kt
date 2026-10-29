@@ -130,7 +130,7 @@ fun MainScreen(
 ) {
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
-    var playerMetadata by remember { mutableStateOf<PlayerMetadata>(PlayerMetadata.Empty) }
+    var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
     PlayerStateListener(
         player = mediaController,
         onStateChange = { state -> playerState = state },

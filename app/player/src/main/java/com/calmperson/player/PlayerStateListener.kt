@@ -49,12 +49,8 @@ fun PlayerStateListener(
                 updateState(player)
             }
 
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                onChangeMetadata(PlayerMetadata.Empty)
-            }
-
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                val metadata = PlayerMetadata.Data(
+                val metadata = PlayerMetadata(
                     title = mediaMetadata.title?.toString().orEmpty(),
                     author = mediaMetadata.author?.toString().orEmpty(),
                     description = mediaMetadata.description?.toString().orEmpty(),
