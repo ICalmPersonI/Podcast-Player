@@ -1,5 +1,6 @@
 package com.calmperson.player
 
+import android.text.Html
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
@@ -7,9 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,19 +42,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.indicators.ProgressIndicator
@@ -64,7 +68,6 @@ import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import kotlinx.coroutines.CoroutineScope
-import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -76,87 +79,137 @@ fun PlayerControlScreen(
     metadata: PlayerMetadata,
     player: Player
 ) {
-    val locale = LocalLocale.current.platformLocale
+    BoxWithConstraints(
+        modifier = modifier
+    ) {
+        val mainContentHeight = maxHeight * 0.9f
 
-    val scrollState = rememberScrollState()
+        val scrollState = rememberScrollState()
+        Column(
+            modifier = Modifier.verticalScroll(scrollState)
+        ) {
+            Column(
+                modifier = Modifier.height(mainContentHeight)
+            ) {
+                Header(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.65f),
+                    metadata = metadata
+                )
 
-    val screenHeight = with(LocalDensity.current) {
-        LocalWindowInfo.current.containerSize.height.toDp()
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+
+                ProgressSliderPane(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    state = state,
+                    player = player
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+
+                ControlButtons(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    isPlaying = state is PlayerState.Playing,
+                    isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
+                    player = player
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+
+            Surface(
+                modifier = Modifier
+                    .wrapContentHeight()
+                    .padding(Dimens.SpacingSurface),
+                shape = RoundedCornerShape(Dimens.RadiusM),
+                tonalElevation = 2.dp,
+                shadowElevation = 4.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(Dimens.SpacingContent)
+                ) {
+                    Text(
+                        modifier = Modifier.padding(bottom = Dimens.SpacingContent),
+                        text = stringResource(string.description),
+                        style = MaterialTheme.typography.titleLarge,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                    val description = metadata.description?.let { html ->
+                        buildAnnotatedString {
+                            append(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString())
+                        }
+                    } ?: stringResource(string.unknown)
+                    Text(
+                        text = description.toString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+
+            }
+
+        }
+
     }
-    val headerHeight = screenHeight * 0.5f
+}
+
+
+@OptIn(UnstableApi::class)
+@Composable
+fun ProgressSliderPane(
+    modifier: Modifier,
+    state: PlayerState,
+    player: Player
+) {
+    val locale = LocalLocale.current.platformLocale
 
     var duration by remember { mutableLongStateOf(0L) }
     LaunchedEffect(state) {
-        duration = player.duration
+        duration = if (player.duration != C.TIME_UNSET) player.duration else 0L
     }
 
     Column(
-        modifier = modifier.verticalScroll(scrollState),
+        modifier = modifier
     ) {
-        Header(
-            modifier = Modifier.fillMaxWidth().height(headerHeight),
-            metadata = metadata
-        )
         ProgressSlider(
-            modifier = Modifier,
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(),
             player = player
         )
         Row(
-            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+
+            fun formatDuration(duration: Long): String {
+                return duration.milliseconds.toComponents { hours, minutes, seconds, _ ->
+                    String.format(locale, "%02d:%02d:%02d", hours, minutes, seconds)
+                }
+            }
+
             TimeText(player = player) {
                 Text(
-                    text = formatDuration(currentPositionMs, locale),
+                    text = formatDuration(currentPositionMs),
                     style = MaterialTheme.typography.bodyMedium,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
                 )
             }
             Text(
-                text = formatDuration(duration, locale),
+                text = formatDuration(duration),
                 style = MaterialTheme.typography.bodyMedium,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
             )
         }
-        ControlButtons(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(top = Dimens.SpacingL, bottom = Dimens.SpacingL),
-            isPlaying = state is PlayerState.Playing,
-            isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
-            player = player
-        )
-
-
-        Surface(
-            modifier = Modifier.wrapContentHeight().padding(Dimens.SpacingSurface)
-        ) {
-            Column {
-                Text(
-                    modifier = Modifier.padding(bottom = Dimens.SpacingContent),
-                    text = stringResource(string.description),
-                    style = MaterialTheme.typography.titleMedium,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-                )
-                Text(
-                    text = metadata.description ?: stringResource(string.unknown),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
-        }
-
-    }
-
-}
-
-private fun formatDuration(duration: Long, locale: Locale): String {
-    return duration.milliseconds.toComponents { hours, minutes, seconds, _ ->
-        String.format(locale, "%02d:%02d:%02d", hours, minutes, seconds)
     }
 }
 
@@ -194,14 +247,18 @@ fun Header(
             contentDescription = stringResource(string.podcast_artwork),
         )
         Text(
-            modifier = Modifier.padding(top = Dimens.SpacingContent).wrapContentSize(),
+            modifier = Modifier
+                .padding(top = Dimens.SpacingContent)
+                .wrapContentSize(),
             text = metadata.title ?: stringResource(string.unknown),
             style = MaterialTheme.typography.titleLarge,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2
         )
         Text(
-            modifier = Modifier.padding(top = Dimens.SpacingInternal).wrapContentSize(),
+            modifier = Modifier
+                .padding(top = Dimens.SpacingInternal)
+                .wrapContentSize(),
             text = metadata.author ?: stringResource(string.unknown),
             style = MaterialTheme.typography.bodyMedium,
             overflow = TextOverflow.Ellipsis,
@@ -219,34 +276,40 @@ private fun ControlButtons(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceEvenly
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(
+            modifier = Modifier.size(52.dp),
             onClick = { player.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
-                modifier = Modifier.fillMaxSize(0.70f),
+                modifier = Modifier.size(45.dp),
                 painter = painterResource(drawable.step_backward),
                 contentDescription = null
             )
         }
         IconButton(
+            modifier = Modifier
+                .size(84.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
             onClick = { if (player.isPlaying) player.pause() else player.play() },
-            enabled = isEnabled
+            enabled = isEnabled,
         ) {
             Icon(
-                modifier = Modifier.fillMaxSize(0.9f),
+                modifier = Modifier.size(64.dp),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
                 contentDescription = null
             )
         }
         IconButton(
+            modifier = Modifier.size(52.dp),
             onClick = { player.seekToNextMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
-                modifier = Modifier.fillMaxSize(0.70f),
+                modifier = Modifier.size(45.dp),
                 painter = painterResource(drawable.step_forward),
                 contentDescription = null
             )

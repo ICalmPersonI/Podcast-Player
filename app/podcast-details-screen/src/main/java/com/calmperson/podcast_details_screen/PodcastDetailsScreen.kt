@@ -1,5 +1,6 @@
 package com.calmperson.podcast_details_screen
 
+import android.text.Html
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.TextSize
 import com.calmperson.typography.theme.interFamily
@@ -228,7 +231,11 @@ fun EpisodeList(
                 supportingContent = {
                     Text(
                         modifier = Modifier.wrapContentSize(),
-                        text = episode.description,
+                        text = episode.description.let { html ->
+                            buildAnnotatedString {
+                                append(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString())
+                            }
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
