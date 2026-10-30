@@ -5,4 +5,6 @@
     <string name="no_image">No image</string>
     <string name="podcast_artwork">Podcast artwork</string>
     <string name="episode_artwork">Episode artwork</string>
+    <string name="episodes">Episodes</string>
+    <string name="about">About</string>
 </resources>
