@@ -23,10 +23,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -124,61 +126,35 @@ private fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Fl
 @Composable
 fun Header(
     modifier: Modifier,
-    imageUrl: String,
-    title: String,
-    author: String
+    imageUrl: String
 ) {
     val context = LocalContext.current
 
-    Column(
-        modifier = modifier,
-    ) {
-        SubcomposeAsyncImage(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(Dimens.RadiusM)),
-            model = ImageRequest.Builder(context)
-                .data(imageUrl)
-                .crossfade(true)
-                .build(),
-            loading = { ShimmerBox() },
-            error = {
-                Image(
-                    painter = painterResource(com.calmperson.typography.R.drawable.no_image),
-                    contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-                )
-            },
-            onError = { state ->
-                Log.e(
-                    "CoilError",
-                    "Error loading image",
-                    state.result.throwable
-                )
-            },
-            contentScale = ContentScale.Crop,
-            contentDescription = stringResource(com.calmperson.typography.R.string.podcast_artwork),
-        )
-        Text(
-            modifier = Modifier
-                .padding(top = Dimens.SpacingContent)
-                .wrapContentSize(),
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 2
-        )
-        Text(
-            modifier = Modifier
-                .padding(top = Dimens.SpacingInternal)
-                .wrapContentSize(),
-            text = author,
-            style = MaterialTheme.typography.bodyMedium,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1
-        )
-    }
+    SubcomposeAsyncImage(
+        modifier = modifier
+            .clip(RoundedCornerShape(Dimens.RadiusM)),
+        model = ImageRequest.Builder(context)
+            .data(imageUrl)
+            .crossfade(true)
+            .build(),
+        loading = { ShimmerBox() },
+        error = {
+            Image(
+                painter = painterResource(com.calmperson.typography.R.drawable.no_image),
+                contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+            )
+        },
+        onError = { state ->
+            Log.e(
+                "CoilError",
+                "Error loading image",
+                state.result.throwable
+            )
+        },
+        contentScale = ContentScale.Crop,
+        contentDescription = stringResource(com.calmperson.typography.R.string.podcast_artwork),
+    )
 }
 
 @Composable
@@ -211,31 +187,56 @@ fun EpisodeList(
         item {
             Header(
                 modifier = Modifier.fillMaxWidth().height(height * 0.55f)
-                    .padding(Dimens.SpacingContent)
+                    .padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
                     .onGloballyPositioned { coordinates ->
                         headerHeightPx = coordinates.size.height.toFloat()
                     }
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, headerHeightPx),
-                imageUrl = imageUrl,
-                title = title,
-                author = author
+                imageUrl = imageUrl
             )
         }
 
+
         stickyHeader {
-            SecondaryTabRow(
-                modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
-                    tabRowHeightPx = coordinates.size.height.toFloat()
-                },
-                selectedTabIndex = selectedTabIndex
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(color = MaterialTheme.colorScheme.surface)
             ) {
-                titles.forEachIndexed { index, titleText ->
-                    Tab(
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        text = { Text(titleText) }
+                Column(
+                    modifier = Modifier.padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                ) {
+                    Text(
+                        modifier = Modifier
+                            .wrapContentSize(),
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2
                     )
+                    Text(
+                        modifier = Modifier
+                            .wrapContentSize(),
+                        text = author,
+                        style = MaterialTheme.typography.bodyMedium,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                }
+                SecondaryTabRow(
+                    modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+                        tabRowHeightPx = coordinates.size.height.toFloat()
+                    },
+                    selectedTabIndex = selectedTabIndex
+                ) {
+                    titles.forEachIndexed { index, titleText ->
+                        Tab(
+                            selected = selectedTabIndex == index,
+                            onClick = { selectedTabIndex = index },
+                            text = { Text(titleText) }
+                        )
+                    }
                 }
             }
         }

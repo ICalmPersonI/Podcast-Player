@@ -293,7 +293,7 @@ private fun ControlButtons(
         IconButton(
             modifier = Modifier
                 .size(84.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
             onClick = { if (player.isPlaying) player.pause() else player.play() },
             enabled = isEnabled,
         ) {

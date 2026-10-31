@@ -31,6 +31,7 @@ dependencies {
 
     implementation(project(":podcast-index:api"))
     implementation(project(":podcast-index:di"))
+    implementation(libs.androidx.material3)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

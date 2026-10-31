@@ -6,38 +6,48 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -45,6 +55,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -72,6 +84,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.OptIn
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -134,6 +147,8 @@ fun MainScreen(
     navController: NavHostController,
     mediaController: StateFlow<MediaController?>
 ) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
     var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
@@ -148,30 +163,35 @@ fun MainScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        topBar = {
+            val title = navBackStackEntry?.title()
+            TopBar(
+                onNavigationButtonClick = if (title == null) { { navController.popBackStack() } } else null,
+                title = title,
+                isTransparent = title == null
+            )
+        },
         bottomBar = {
             if (!isPlayerScreenOpen) {
-                BottomBar(navController)
+                BottomBar(
+                    navController = navController,
+                    navBackStackEntry = navBackStackEntry
+                )
             }
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(
+                    top = if (navBackStackEntry?.destination?.hasRoute<PodcastDetails>() == true) 0.dp else innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                     bottom = innerPadding.calculateBottomPadding()
-                )
-                .consumeWindowInsets(
-                    WindowInsets(
-                        left = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                        right = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                        bottom = innerPadding.calculateBottomPadding()
-                    )
-                )
+                ).consumeWindowInsets(innerPadding)
         ) {
             if (!isPlayerScreenOpen) {
                 NavView(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(Dimens.SpacingSurface),
                     navController = navController,
                     mediaController = mediaController
                 )
@@ -210,7 +230,58 @@ fun MainScreen(
     }
 }
 
-@OptIn(UnstableApi::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopBar(
+    modifier: Modifier = Modifier,
+    onNavigationButtonClick: (() -> Unit)?,
+    title: String?,
+    isTransparent: Boolean
+) {
+    TopAppBar(
+        modifier = modifier,
+        colors = if (isTransparent) {
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            )
+        } else {
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                titleContentColor = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        navigationIcon = {
+            onNavigationButtonClick?.let { onClick ->
+                IconButton(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(48.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
+                    onClick = onClick
+                ) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+            }
+        },
+        title = {
+            title?.let { text -> Text(text) }
+        },
+        actions = {
+            IconButton(
+                onClick = { }
+            ) {
+                Icon(imageVector = Icons.Default.Search, contentDescription = null)
+            }
+        }
+    )
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun NavView(
     modifier: Modifier = Modifier,
@@ -224,7 +295,7 @@ fun NavView(
     ) {
         composable<BottomBarItem.Discover> {
             DiscoverScreen(
-                modifier = Modifier.padding(Dimens.SpacingSurface),
+                modifier = Modifier,
                 onFeedClick = { data ->
                     navController.navigate(
                         PodcastDetails(
@@ -238,12 +309,12 @@ fun NavView(
             )
         }
         composable<BottomBarItem.Library> {
-            LibraryScreen(modifier = Modifier.padding(Dimens.SpacingSurface))
+            LibraryScreen(modifier = Modifier)
         }
         composable<PodcastDetails> { navBackStack ->
             val route = navBackStack.toRoute<PodcastDetails>()
             PodcastDetailsScreen(
-                modifier = Modifier.padding(Dimens.SpacingSurface),
+                modifier = Modifier,
                 imageUrl = route.imageUrl,
                 title = route.title,
                 author = route.author,
@@ -267,17 +338,18 @@ fun NavView(
 }
 
 @Composable
-fun BottomBar(navController: NavHostController) {
+fun BottomBar(
+    navController: NavHostController,
+    navBackStackEntry: NavBackStackEntry?
+) {
     NavigationBar {
-        val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
 
         listOf(
             BottomBarItem.Discover,
             BottomBarItem.Library
         ).forEach { screen ->
-            val isSelected =
-                currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
+            val isSelected = currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
 
             NavigationBarItem(
                 icon = {
@@ -306,6 +378,16 @@ fun BottomBar(navController: NavHostController) {
                 }
             )
         }
+    }
+}
+
+private fun NavBackStackEntry.title(): String? {
+    val dest = this.destination
+
+    return when {
+        dest.hasRoute<BottomBarItem.Discover>() -> this.toRoute<BottomBarItem.Discover>().title
+        dest.hasRoute<BottomBarItem.Library>() -> this.toRoute<BottomBarItem.Library>().title
+        else -> null
     }
 }
 
