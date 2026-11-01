@@ -4,11 +4,16 @@ import kotlinx.serialization.Serializable
 import com.calmperson.typography.R
 
 @Serializable
-data class PodcastDetails(
+data class Feed(
     val feedId: Long,
     val title: String,
     val author: String,
     val imageUrl: String
+)
+
+@Serializable
+data class FeedGrid(
+    val categoryId: Int
 )
 
 @Serializable

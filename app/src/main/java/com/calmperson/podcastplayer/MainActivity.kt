@@ -56,7 +56,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -66,17 +65,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.calmperson.app.discover_screen.DiscoverScreen
+import com.calmperson.app.discover_screen.discovery.DiscoveryScreen
+import com.calmperson.app.discover_screen.feed_greed.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.navigation.BottomBarItem
-import com.calmperson.navigation.PodcastDetails
+import com.calmperson.navigation.Feed
+import com.calmperson.navigation.FeedGrid
 import com.calmperson.player.PlaybackService
 import com.calmperson.player.PlayerControlScreen
 import com.calmperson.player.PlayerMetadata
 import com.calmperson.player.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
-import com.calmperson.podcast_details_screen.PodcastDetailsScreen
+import com.calmperson.podcast_details_screen.FeedViewScreen
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
@@ -84,7 +85,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.OptIn
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -183,7 +183,7 @@ fun MainScreen(
         Column(
             modifier = Modifier
                 .padding(
-                    top = if (navBackStackEntry?.destination?.hasRoute<PodcastDetails>() == true) 0.dp else innerPadding.calculateTopPadding(),
+                    top = if (navBackStackEntry?.destination?.hasRoute<Feed>() == true) 0.dp else innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                     bottom = innerPadding.calculateBottomPadding()
@@ -247,7 +247,7 @@ fun TopBar(
             )
         } else {
             TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.onSurface
             )
         },
@@ -273,9 +273,17 @@ fun TopBar(
         },
         actions = {
             IconButton(
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(48.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
                 onClick = { }
             ) {
-                Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search"
+                )
             }
         }
     )
@@ -294,26 +302,19 @@ fun NavView(
         startDestination = BottomBarItem.Discover
     ) {
         composable<BottomBarItem.Discover> {
-            DiscoverScreen(
+            DiscoveryScreen(
                 modifier = Modifier,
-                onFeedClick = { data ->
-                    navController.navigate(
-                        PodcastDetails(
-                            data.id,
-                            data.title,
-                            data.author,
-                            data.imageUrl
-                        )
-                    )
+                onCategoryClick = { categoryId ->
+                    navController.navigate(FeedGrid(categoryId))
                 }
             )
         }
         composable<BottomBarItem.Library> {
             LibraryScreen(modifier = Modifier)
         }
-        composable<PodcastDetails> { navBackStack ->
-            val route = navBackStack.toRoute<PodcastDetails>()
-            PodcastDetailsScreen(
+        composable<Feed> { navBackStack ->
+            val route = navBackStack.toRoute<Feed>()
+            FeedViewScreen(
                 modifier = Modifier,
                 imageUrl = route.imageUrl,
                 title = route.title,
@@ -331,6 +332,21 @@ fun NavView(
                         .build()
                     mediaController?.setMediaItem(mediaItem)
                     mediaController?.prepare()
+                }
+            )
+        }
+        composable<FeedGrid> {
+            FeedGridScreen(
+                modifier = Modifier,
+                onFeedClick = { data ->
+                    navController.navigate(
+                        Feed(
+                            data.id,
+                            data.title,
+                            data.author,
+                            data.imageUrl
+                        )
+                    )
                 }
             )
         }

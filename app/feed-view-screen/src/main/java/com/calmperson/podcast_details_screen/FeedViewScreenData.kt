@@ -2,7 +2,7 @@ package com.calmperson.podcast_details_screen
 
 import android.net.Uri
 
-data class PodcastDetailScreenData(
+data class FeedViewScreenData(
     val title: String,
     val author: String,
     val description: String,

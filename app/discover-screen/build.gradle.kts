@@ -26,6 +26,7 @@ android {
 
 dependencies {
     implementation(project(":app:typography"))
+    implementation(project(":app:navigation"))
 
     implementation(project(":podcast-index:api"))
     implementation(project(":podcast-index:di"))
@@ -46,6 +47,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.navigation.compose)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)

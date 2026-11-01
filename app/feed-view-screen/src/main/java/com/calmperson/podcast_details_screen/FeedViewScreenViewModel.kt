@@ -1,11 +1,10 @@
 package com.calmperson.podcast_details_screen
 
-import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.calmperson.navigation.PodcastDetails
+import com.calmperson.navigation.Feed
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Episodes
@@ -18,17 +17,17 @@ import javax.inject.Inject
 import androidx.core.net.toUri
 
 @HiltViewModel
-class PodcastDetailScreenViewModel @Inject constructor(
+class FeedViewScreenViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _state: MutableStateFlow<PodcastDetailScreenState> = MutableStateFlow(PodcastDetailScreenState.Loading)
-    val state: StateFlow<PodcastDetailScreenState>
+    private val _state: MutableStateFlow<FeedViewScreenState> = MutableStateFlow(FeedViewScreenState.Loading)
+    val state: StateFlow<FeedViewScreenState>
         get() = _state.asStateFlow()
 
     init {
-        val route = savedStateHandle.toRoute<PodcastDetails>()
+        val route = savedStateHandle.toRoute<Feed>()
         val feedId: Long = route.feedId
         load(feedId)
     }
@@ -37,11 +36,11 @@ class PodcastDetailScreenViewModel @Inject constructor(
         viewModelScope.launch {
             podcastIndexRepository.getEpisodesByFeedId(feedId).collect { result ->
                 when (result) {
-                    is NetworkResult.Error -> _state.value = PodcastDetailScreenState.Error(result.exception.message ?: "Something went wrong")
-                    NetworkResult.Loading -> _state.value = PodcastDetailScreenState.Loading
-                    is NetworkResult.Success<Episodes> -> _state.value = PodcastDetailScreenState.Ready(
+                    is NetworkResult.Error -> _state.value = FeedViewScreenState.Error(result.exception.message ?: "Something went wrong")
+                    NetworkResult.Loading -> _state.value = FeedViewScreenState.Loading
+                    is NetworkResult.Success<Episodes> -> _state.value = FeedViewScreenState.Ready(
                         data = result.data.items.map {
-                            PodcastDetailScreenData(
+                            FeedViewScreenData(
                                 title = it.title,
                                 author = "",
                                 description = it.description,

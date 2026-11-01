@@ -36,8 +36,8 @@ project(":app:navigation").projectDir = file("app/navigation")
 include(":app:discover-screen")
 project(":app:discover-screen").projectDir = file("app/discover-screen")
 
-include(":app:podcast-details-screen")
-project(":app:podcast-details-screen").projectDir = file("app/podcast-details-screen")
+include(":app:feed-view-screen")
+project(":app:feed-view-screen").projectDir = file("app/feed-view-screen")
 
 include(":app:library-screen")
 project(":app:library-screen").projectDir = file("app/library-screen")

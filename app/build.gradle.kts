@@ -42,7 +42,7 @@ dependencies {
     implementation(project(":app:typography"))
     implementation(project(":app:navigation"))
     implementation(project(":app:discover-screen"))
-    implementation(project(":app:podcast-details-screen"))
+    implementation(project(":app:feed-view-screen"))
     implementation(project(":app:library-screen"))
     implementation(project(":app:player"))
 

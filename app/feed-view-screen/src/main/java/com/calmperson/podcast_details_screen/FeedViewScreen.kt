@@ -23,12 +23,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -61,34 +59,34 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
 
 @Composable
-fun PodcastDetailsScreen(
+fun FeedViewScreen(
     modifier: Modifier,
     imageUrl: String,
     title: String,
     author: String,
-    viewModel: PodcastDetailScreenViewModel = hiltViewModel(),
-    onEpisodeClick: (PodcastDetailScreenData) -> Unit
+    viewModel: FeedViewScreenViewModel = hiltViewModel(),
+    onEpisodeClick: (FeedViewScreenData) -> Unit
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (state) {
-        PodcastDetailScreenState.Loading -> {
+        FeedViewScreenState.Loading -> {
             Text(modifier = modifier, text = "Loading..")
         }
 
-        is PodcastDetailScreenState.Error -> {
-            Text(modifier = modifier, text = (state as PodcastDetailScreenState.Error).message)
+        is FeedViewScreenState.Error -> {
+            Text(modifier = modifier, text = (state as FeedViewScreenState.Error).message)
         }
 
-        is PodcastDetailScreenState.Ready -> {
+        is FeedViewScreenState.Ready -> {
             BoxWithConstraints(
                 modifier = modifier
             ) {
                 EpisodeList(
                     modifier = Modifier.fillMaxSize(),
                     height = this.maxHeight,
-                    episodes = (state as PodcastDetailScreenState.Ready).data,
+                    episodes = (state as FeedViewScreenState.Ready).data,
                     imageUrl = imageUrl,
                     title = title,
                     author = author,
@@ -124,7 +122,7 @@ private fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Fl
 }
 
 @Composable
-fun Header(
+private fun Header(
     modifier: Modifier,
     imageUrl: String
 ) {
@@ -158,14 +156,14 @@ fun Header(
 }
 
 @Composable
-fun EpisodeList(
+private fun EpisodeList(
     modifier: Modifier,
     height: Dp,
     imageUrl: String,
     title: String,
     author: String,
-    episodes: List<PodcastDetailScreenData>,
-    onEpisodeClick: (PodcastDetailScreenData) -> Unit
+    episodes: List<FeedViewScreenData>,
+    onEpisodeClick: (FeedViewScreenData) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -175,9 +173,9 @@ fun EpisodeList(
     val titles = listOf(stringResource(string.episodes), stringResource(string.about))
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
-    var tabRowHeightPx by remember { mutableFloatStateOf(0f) }
+    var stickyHeaderHeightPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
-    val tabRowHeightDp = with(density) { tabRowHeightPx.toDp() }
+    val stickyHeaderHeightDp = with(density) { stickyHeaderHeightPx.toDp() }
 
     LazyColumn(
         modifier = modifier,
@@ -203,6 +201,9 @@ fun EpisodeList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(color = MaterialTheme.colorScheme.surface)
+                    .onGloballyPositioned { coordinates ->
+                        stickyHeaderHeightPx = coordinates.size.height.toFloat()
+                    }
             ) {
                 Column(
                     modifier = Modifier.padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
@@ -225,9 +226,7 @@ fun EpisodeList(
                     )
                 }
                 SecondaryTabRow(
-                    modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
-                        tabRowHeightPx = coordinates.size.height.toFloat()
-                    },
+                    modifier = Modifier.fillMaxWidth(),
                     selectedTabIndex = selectedTabIndex
                 ) {
                     titles.forEachIndexed { index, titleText ->
@@ -256,7 +255,7 @@ fun EpisodeList(
             1 -> item {
                 Text(
                     modifier = Modifier
-                        .height(height - tabRowHeightDp)
+                        .height(height - stickyHeaderHeightDp)
                         .background(MaterialTheme.colorScheme.surface)
                         .fillMaxWidth(),
                     text = "About"
@@ -268,10 +267,10 @@ fun EpisodeList(
 }
 
 @Composable
-fun Episode(
+private fun Episode(
     modifier: Modifier,
     context: Context,
-    episode: PodcastDetailScreenData
+    episode: FeedViewScreenData
 ) {
     Column(
         modifier = modifier

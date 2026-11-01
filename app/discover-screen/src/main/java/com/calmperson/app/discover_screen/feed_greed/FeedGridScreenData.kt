@@ -1,6 +1,6 @@
-package com.calmperson.app.discover_screen
+package com.calmperson.app.discover_screen.feed_greed
 
-data class DiscoveryScreenData(
+data class FeedGridScreenData(
     val id: Long,
     val title: String,
     val author: String,
