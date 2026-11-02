@@ -38,16 +38,7 @@ class FeedGridViewModel @Inject constructor(
                 _state.value = when (result) {
                     NetworkResult.Loading -> FeedGridScreenState.Loading
                     is NetworkResult.Error -> FeedGridScreenState.Error(result.exception.message ?: "Something went wrong")
-                    is NetworkResult.Success<FeedList> -> FeedGridScreenState.Ready(
-                        data = result.data.feeds.map {
-                            FeedGridScreenData(
-                                id = it.id,
-                                title = it.title,
-                                author = it.author,
-                                imageUrl = it.image
-                            )
-                        }
-                    )
+                    is NetworkResult.Success<FeedList> -> FeedGridScreenState.Ready(result.data)
                 }
             }
         }

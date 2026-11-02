@@ -46,6 +46,10 @@ dependencies {
     implementation(project(":app:library-screen"))
     implementation(project(":app:player"))
 
+    implementation(project(":podcast-index:api"))
+    
+    implementation(libs.androidx.compose.foundation)
+
     implementation(libs.androidx.media3.session)
 
     implementation(platform(libs.androidx.compose.bom))

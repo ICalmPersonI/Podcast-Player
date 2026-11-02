@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.calmperson.navigation.Feed
+import com.calmperson.navigation.FeedView
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Episodes
@@ -27,7 +27,7 @@ class FeedViewScreenViewModel @Inject constructor(
         get() = _state.asStateFlow()
 
     init {
-        val route = savedStateHandle.toRoute<Feed>()
+        val route = savedStateHandle.toRoute<FeedView>()
         val feedId: Long = route.feedId
         load(feedId)
     }

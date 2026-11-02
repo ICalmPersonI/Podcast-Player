@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import com.calmperson.typography.R
 
 @Serializable
-data class Feed(
+data class FeedView(
     val feedId: Long,
     val title: String,
     val author: String,

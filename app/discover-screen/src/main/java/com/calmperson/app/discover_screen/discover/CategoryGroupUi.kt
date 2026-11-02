@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.discovery
+package com.calmperson.app.discover_screen.discover
 
 import com.calmperson.podcast_index.api.model.Categories
 

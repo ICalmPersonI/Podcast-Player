@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
@@ -44,7 +45,7 @@ import com.calmperson.typography.ShimmerBox
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
     viewModel: FeedGridViewModel = hiltViewModel(),
-    onFeedClick: (data: FeedGridScreenData) -> Unit,
+    onFeedClick: (data: FeedList.Feed) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -67,7 +68,7 @@ fun FeedGridScreen(
             is FeedGridScreenState.Ready -> {
                 FeedGrid(
                     modifier = Modifier.fillMaxSize(),
-                    items = (state as FeedGridScreenState.Ready).data,
+                    feedList = (state as FeedGridScreenState.Ready).data,
                     onFeedItemClick = onFeedClick
                 )
             }
@@ -78,8 +79,8 @@ fun FeedGridScreen(
 @Composable
 private fun FeedGrid(
     modifier: Modifier,
-    items: List<FeedGridScreenData>,
-    onFeedItemClick: (data: FeedGridScreenData) -> Unit
+    feedList: FeedList,
+    onFeedItemClick: (data: FeedList.Feed) -> Unit
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -87,7 +88,7 @@ private fun FeedGrid(
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingContent),
         columns = GridCells.Fixed(2)
     ) {
-        items(items) { item ->
+        items(feedList.feeds) { item ->
             FeedGridItem(
                 modifier = Modifier
                     .wrapContentHeight()
@@ -103,7 +104,7 @@ private fun FeedGrid(
 @Composable
 private fun FeedGridItem(
     modifier: Modifier,
-    data: FeedGridScreenData
+    data: FeedList.Feed
 ) {
     val context = LocalContext.current
 
@@ -116,7 +117,7 @@ private fun FeedGridItem(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Dimens.RadiusM)),
             model = ImageRequest.Builder(context)
-                .data(data.imageUrl)
+                .data(data.image)
                 .crossfade(true)
                 .build(),
             loading = { ShimmerBox() },

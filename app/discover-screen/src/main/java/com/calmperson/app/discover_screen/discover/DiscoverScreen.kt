@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.discovery
+package com.calmperson.app.discover_screen.discover
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -35,7 +35,7 @@ import com.calmperson.typography.theme.Dimens
 @Composable
 fun DiscoveryScreen(
     modifier: Modifier,
-    viewModel: DiscoveryScreenViewModel = hiltViewModel(),
+    viewModel: DiscoverScreenViewModel = hiltViewModel(),
     onCategoryClick: (categoryId: Int) -> Unit
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
@@ -44,7 +44,7 @@ fun DiscoveryScreen(
         modifier = modifier
     ) {
         when (state) {
-            DiscoveryScreenState.Loading -> {
+            DiscoverScreenState.Loading -> {
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -52,14 +52,14 @@ fun DiscoveryScreen(
                         .align(Alignment.TopCenter)
                 )
             }
-            is DiscoveryScreenState.Error -> {
-                Text(text = (state as DiscoveryScreenState.Error).message)
+            is DiscoverScreenState.Error -> {
+                Text(text = (state as DiscoverScreenState.Error).message)
             }
 
-            is DiscoveryScreenState.Ready -> {
+            is DiscoverScreenState.Ready -> {
                 Categories(
                     modifier = Modifier.fillMaxSize(),
-                    categories = (state as DiscoveryScreenState.Ready).categories,
+                    categories = (state as DiscoverScreenState.Ready).categories,
                     onCategoryClick = onCategoryClick
                 )
             }

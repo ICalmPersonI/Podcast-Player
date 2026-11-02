@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -65,11 +66,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.calmperson.app.discover_screen.discovery.DiscoveryScreen
+import com.calmperson.app.discover_screen.discover.DiscoveryScreen
+import com.calmperson.app.discover_screen.discover.DiscoveryScreenSearchBar
 import com.calmperson.app.discover_screen.feed_greed.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.navigation.BottomBarItem
-import com.calmperson.navigation.Feed
+import com.calmperson.navigation.FeedView
 import com.calmperson.navigation.FeedGrid
 import com.calmperson.player.PlaybackService
 import com.calmperson.player.PlayerControlScreen
@@ -78,6 +80,7 @@ import com.calmperson.player.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.podcast_details_screen.FeedViewScreen
+import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
@@ -164,12 +167,28 @@ fun MainScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            val title = navBackStackEntry?.title()
-            TopBar(
-                onNavigationButtonClick = if (title == null) { { navController.popBackStack() } } else null,
-                title = title,
-                isTransparent = title == null
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                val title = navBackStackEntry?.title()
+                TopBar(
+                    onNavigationButtonClick = if (title == null) {
+                        { navController.popBackStack() }
+                    } else null,
+                    title = title,
+                    isTransparent = title == null
+                )
+
+                val dest = navBackStackEntry?.destination ?: return@Box
+                when {
+                    dest.hasRoute<BottomBarItem.Discover>() -> {
+                        DiscoveryScreenSearchBar(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .fillMaxWidth(),
+                            onFeedClick = navController::openFeedViewScreen
+                        )
+                    }
+                }
+            }
         },
         bottomBar = {
             if (!isPlayerScreenOpen) {
@@ -183,7 +202,7 @@ fun MainScreen(
         Column(
             modifier = Modifier
                 .padding(
-                    top = if (navBackStackEntry?.destination?.hasRoute<Feed>() == true) 0.dp else innerPadding.calculateTopPadding(),
+                    top = if (navBackStackEntry?.destination?.hasRoute<FeedView>() == true) 0.dp else innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                     bottom = innerPadding.calculateBottomPadding()
@@ -268,24 +287,8 @@ fun TopBar(
                 }
             }
         },
-        title = {
-            title?.let { text -> Text(text) }
-        },
-        actions = {
-            IconButton(
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .size(48.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
-                onClick = { }
-            ) {
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search"
-                )
-            }
-        }
+        title = { },
+        actions = { }
     )
 }
 
@@ -312,8 +315,8 @@ fun NavView(
         composable<BottomBarItem.Library> {
             LibraryScreen(modifier = Modifier)
         }
-        composable<Feed> { navBackStack ->
-            val route = navBackStack.toRoute<Feed>()
+        composable<FeedView> { navBackStack ->
+            val route = navBackStack.toRoute<FeedView>()
             FeedViewScreen(
                 modifier = Modifier,
                 imageUrl = route.imageUrl,
@@ -338,16 +341,7 @@ fun NavView(
         composable<FeedGrid> {
             FeedGridScreen(
                 modifier = Modifier,
-                onFeedClick = { data ->
-                    navController.navigate(
-                        Feed(
-                            data.id,
-                            data.title,
-                            data.author,
-                            data.imageUrl
-                        )
-                    )
-                }
+                onFeedClick = navController::openFeedViewScreen
             )
         }
     }
@@ -405,6 +399,17 @@ private fun NavBackStackEntry.title(): String? {
         dest.hasRoute<BottomBarItem.Library>() -> this.toRoute<BottomBarItem.Library>().title
         else -> null
     }
+}
+
+private fun NavHostController.openFeedViewScreen(data: FeedList.Feed) {
+    navigate(
+        FeedView(
+            data.id,
+            data.title,
+            data.author,
+            data.image
+        )
+    )
 }
 
 @Preview(showBackground = true)
