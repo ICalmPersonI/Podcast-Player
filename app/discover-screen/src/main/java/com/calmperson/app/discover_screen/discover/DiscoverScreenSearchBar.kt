@@ -50,21 +50,20 @@ import com.calmperson.typography.theme.Dimens
 @Composable
 fun DiscoveryScreenSearchBar(
     modifier: Modifier = Modifier,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onFeedClick: (data: FeedList.Feed) -> Unit,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
-    onFeedClick: (data: FeedList.Feed) -> Unit
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
     val searchResult by viewModel.searchResult.collectAsStateWithLifecycle()
 
     Box(
-        modifier
-            .semantics { isTraversalGroup = true }
+        modifier = modifier.semantics { isTraversalGroup = true },
+        contentAlignment = Alignment.TopCenter
     ) {
         SearchBar(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .semantics { traversalIndex = 0f },
+            modifier = Modifier.semantics { traversalIndex = 0f },
             inputField = {
                 SearchBarDefaults.InputField(
                     query = textFieldValue,
@@ -73,9 +72,9 @@ fun DiscoveryScreenSearchBar(
                             viewModel.updateSearchBarTextField(value)
                         }
                     },
-                    onSearch = { expanded = false },
+                    onSearch = { onExpandedChange(false) },
                     expanded = expanded,
-                    onExpandedChange = { expanded = it },
+                    onExpandedChange = onExpandedChange,
                     placeholder = {
                         Text(
                             text = stringResource(com.calmperson.typography.R.string.discover_screen_search_bar_title),
@@ -87,7 +86,7 @@ fun DiscoveryScreenSearchBar(
                 )
             },
             expanded = expanded,
-            onExpandedChange = { expanded = it },
+            onExpandedChange = onExpandedChange,
         ) {
             val items = searchResult?.feeds ?: return@SearchBar
             val context = LocalContext.current

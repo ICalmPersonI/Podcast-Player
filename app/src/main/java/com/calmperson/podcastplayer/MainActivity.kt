@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -14,6 +15,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -22,9 +24,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +55,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -68,7 +75,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
 import com.calmperson.app.discover_screen.discover.DiscoveryScreenSearchBar
-import com.calmperson.app.discover_screen.feed_greed.FeedGridScreen
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
@@ -80,6 +87,8 @@ import com.calmperson.player.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.podcast_details_screen.FeedViewScreen
+import com.calmperson.podcast_details_screen.FeedViewScreenSearchBar
+import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
@@ -169,22 +178,58 @@ fun MainScreen(
         topBar = {
             Box(modifier = Modifier.fillMaxWidth()) {
                 val title = navBackStackEntry?.title()
+                val dest = navBackStackEntry?.destination ?: return@Box
+
+                var feedViewScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+                var discoverScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+
                 TopBar(
                     onNavigationButtonClick = if (title == null) {
                         { navController.popBackStack() }
                     } else null,
                     title = title,
-                    isTransparent = title == null
+                    isTransparent = title == null,
+                    actions = {
+                        when {
+                            dest.hasRoute<FeedView>() -> {
+                                IconButton(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .padding(end = 8.dp)
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            shape = CircleShape
+                                        ),
+                                    onClick = { feedViewScreenSearchBarExpanded = true },
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(24.dp),
+                                        imageVector = Icons.Default.Search,
+                                        contentDescription = "Search"
+                                    )
+                                }
+                            }
+                        }
+                    }
                 )
 
-                val dest = navBackStackEntry?.destination ?: return@Box
                 when {
                     dest.hasRoute<BottomBarItem.Discover>() -> {
                         DiscoveryScreenSearchBar(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(),
+                            onExpandedChange = { value -> discoverScreenSearchBarExpanded = value },
+                            expanded = discoverScreenSearchBarExpanded,
                             onFeedClick = navController::openFeedViewScreen
+                        )
+                    }
+                    dest.hasRoute<FeedView>() -> {
+                        val route = navBackStackEntry?.toRoute<FeedView>() ?: return@Box
+                        FeedViewScreenSearchBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            onExpandedChange = { value -> feedViewScreenSearchBarExpanded = value},
+                            expanded = feedViewScreenSearchBarExpanded,
+                            author = route.author,
+                            onEpisodeClick = { data, author -> mediaController?.setEpisode(data, author) }
                         )
                     }
                 }
@@ -206,11 +251,14 @@ fun MainScreen(
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                     bottom = innerPadding.calculateBottomPadding()
-                ).consumeWindowInsets(innerPadding)
+                )
+                .consumeWindowInsets(innerPadding)
         ) {
             if (!isPlayerScreenOpen) {
                 NavView(
-                    modifier = Modifier.weight(1f).padding(Dimens.SpacingSurface),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(Dimens.SpacingSurface),
                     navController = navController,
                     mediaController = mediaController
                 )
@@ -254,8 +302,9 @@ fun MainScreen(
 fun TopBar(
     modifier: Modifier = Modifier,
     onNavigationButtonClick: (() -> Unit)?,
-    title: String?,
-    isTransparent: Boolean
+    isTransparent: Boolean,
+    title: String? = null,
+    actions: @Composable (RowScope.() -> Unit) = {},
 ) {
     TopAppBar(
         modifier = modifier,
@@ -276,7 +325,10 @@ fun TopBar(
                     modifier = Modifier
                         .padding(start = 8.dp)
                         .size(48.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            shape = CircleShape
+                        ),
                     onClick = onClick
                 ) {
                     Icon(
@@ -288,11 +340,11 @@ fun TopBar(
             }
         },
         title = { },
-        actions = { }
+        actions = actions
     )
 }
 
-@androidx.annotation.OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class)
 @Composable
 fun NavView(
     modifier: Modifier = Modifier,
@@ -322,20 +374,7 @@ fun NavView(
                 imageUrl = route.imageUrl,
                 title = route.title,
                 author = route.author,
-                onEpisodeClick = { data ->
-                    val mediaMetadata = MediaMetadata.Builder()
-                        .setTitle(data.title)
-                        .setAuthor(data.author)
-                        .setDescription(data.description)
-                        .setArtworkUri(data.artworkUri)
-                        .build()
-                    val mediaItem = MediaItem.Builder()
-                        .setUri(data.sourceUri)
-                        .setMediaMetadata(mediaMetadata)
-                        .build()
-                    mediaController?.setMediaItem(mediaItem)
-                    mediaController?.prepare()
-                }
+                onEpisodeClick = { data, author -> mediaController?.setEpisode(data, author) }
             )
         }
         composable<FeedGrid> {
@@ -359,7 +398,8 @@ fun BottomBar(
             BottomBarItem.Discover,
             BottomBarItem.Library
         ).forEach { screen ->
-            val isSelected = currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
+            val isSelected =
+                currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
 
             NavigationBarItem(
                 icon = {
@@ -410,6 +450,24 @@ private fun NavHostController.openFeedViewScreen(data: FeedList.Feed) {
             data.image
         )
     )
+}
+
+@OptIn(UnstableApi::class)
+private fun Player.setEpisode(data: EpisodeList.Episode, author: String) {
+    val mediaMetadata = MediaMetadata.Builder()
+        .setTitle(data.title)
+        .setAuthor(author)
+        .setDescription(data.description)
+        .setArtworkUri(data.artworkUrl.toUri())
+        .build()
+
+    val mediaItem = MediaItem.Builder()
+        .setUri(data.sourceUrl.toUri())
+        .setMediaMetadata(mediaMetadata)
+        .build()
+
+    setMediaItem(mediaItem)
+    prepare()
 }
 
 @Preview(showBackground = true)

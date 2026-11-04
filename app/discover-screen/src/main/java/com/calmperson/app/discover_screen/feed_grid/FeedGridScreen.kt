@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.feed_greed
+package com.calmperson.app.discover_screen.feed_grid
 
 import android.util.Log
 import androidx.compose.foundation.Image

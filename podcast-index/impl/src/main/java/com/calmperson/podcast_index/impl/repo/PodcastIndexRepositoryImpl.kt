@@ -3,7 +3,7 @@ package com.calmperson.podcast_index.impl.repo
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Categories
-import com.calmperson.podcast_index.api.model.Episodes
+import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.podcast_index.impl.remote.PodcastIndexService
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +20,11 @@ class PodcastIndexRepositoryImpl(
         service.search(query)
     }
 
-    override fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<Episodes>> = request {
+    override fun searchEpisodes(query: String): Flow<NetworkResult<EpisodeList>> = request {
+        service.searchEpisodes(query)
+    }
+
+    override fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<EpisodeList>> = request {
         service.getEpisodesByFeedId(id)
     }
 

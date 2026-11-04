@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.feed_greed
+package com.calmperson.app.discover_screen.feed_grid
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.collections.map
 
 @HiltViewModel
 class FeedGridViewModel @Inject constructor(

@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.feed_greed
+package com.calmperson.app.discover_screen.feed_grid
 
 import com.calmperson.podcast_index.api.model.FeedList
 

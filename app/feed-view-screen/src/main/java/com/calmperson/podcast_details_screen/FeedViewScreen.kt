@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
@@ -65,18 +67,17 @@ fun FeedViewScreen(
     title: String,
     author: String,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
-    onEpisodeClick: (FeedViewScreenData) -> Unit
+    onEpisodeClick: (data: EpisodeList.Episode, author: String) -> Unit
 ) {
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     when (state) {
         FeedViewScreenState.Loading -> {
-            Text(modifier = modifier, text = "Loading..")
+            Text(text = "Loading..")
         }
 
         is FeedViewScreenState.Error -> {
-            Text(modifier = modifier, text = (state as FeedViewScreenState.Error).message)
+            Text(text = (state as FeedViewScreenState.Error).message)
         }
 
         is FeedViewScreenState.Ready -> {
@@ -86,7 +87,7 @@ fun FeedViewScreen(
                 EpisodeList(
                     modifier = Modifier.fillMaxSize(),
                     height = this.maxHeight,
-                    episodes = (state as FeedViewScreenState.Ready).data,
+                    episodeList = (state as FeedViewScreenState.Ready).data,
                     imageUrl = imageUrl,
                     title = title,
                     author = author,
@@ -162,8 +163,8 @@ private fun EpisodeList(
     imageUrl: String,
     title: String,
     author: String,
-    episodes: List<FeedViewScreenData>,
-    onEpisodeClick: (FeedViewScreenData) -> Unit
+    episodeList: EpisodeList,
+    onEpisodeClick: (data: EpisodeList.Episode, author: String) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -240,10 +241,13 @@ private fun EpisodeList(
             }
         }
 
+        val episodes = episodeList.items
         when (selectedTabIndex) {
             0 -> itemsIndexed(episodes) { index, episode ->
                 Episode(
-                    modifier = Modifier.clickable { onEpisodeClick.invoke(episode) },
+                    modifier = Modifier.clickable {
+                        onEpisodeClick.invoke(episode, author)
+                    },
                     context = context,
                     episode = episode
                 )
@@ -267,10 +271,10 @@ private fun EpisodeList(
 }
 
 @Composable
-private fun Episode(
+fun Episode(
     modifier: Modifier,
     context: Context,
-    episode: FeedViewScreenData
+    episode: EpisodeList.Episode
 ) {
     Column(
         modifier = modifier
@@ -285,7 +289,7 @@ private fun Episode(
                     .size(45.dp)
                     .clip(RoundedCornerShape(Dimens.RadiusM)),
                 model = ImageRequest.Builder(context)
-                    .data(episode.artworkUri)
+                    .data(episode.artworkUrl)
                     .crossfade(true)
                     .build(),
                 loading = { ShimmerBox() },
