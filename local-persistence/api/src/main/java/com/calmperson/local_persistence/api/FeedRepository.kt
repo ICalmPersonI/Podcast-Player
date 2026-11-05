@@ -1,0 +1,10 @@
+package com.calmperson.local_persistence.api
+
+import com.calmperson.local_persistence.api.model.Feed
+import kotlinx.coroutines.flow.Flow
+
+interface FeedRepository {
+    fun put(vararg feed: Feed)
+    fun remove(feed: Feed)
+    fun getAll(): Flow<List<Feed>>
+}

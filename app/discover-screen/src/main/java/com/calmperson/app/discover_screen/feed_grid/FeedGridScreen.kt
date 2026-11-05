@@ -117,7 +117,7 @@ private fun FeedGridItem(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Dimens.RadiusM)),
             model = ImageRequest.Builder(context)
-                .data(data.image)
+                .data(data.imageUrl)
                 .crossfade(true)
                 .build(),
             loading = { ShimmerBox() },

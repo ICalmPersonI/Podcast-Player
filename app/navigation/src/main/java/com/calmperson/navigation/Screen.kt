@@ -5,7 +5,7 @@ import com.calmperson.typography.R
 
 @Serializable
 data class FeedView(
-    val feedId: Long,
+    val feedId: Int,
     val title: String,
     val author: String,
     val imageUrl: String

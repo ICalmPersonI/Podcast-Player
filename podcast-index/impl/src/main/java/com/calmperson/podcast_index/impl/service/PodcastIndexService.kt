@@ -1,4 +1,4 @@
-package com.calmperson.podcast_index.impl.remote
+package com.calmperson.podcast_index.impl.service
 
 import com.calmperson.podcast_index.api.model.Categories
 import com.calmperson.podcast_index.api.model.EpisodeList
@@ -15,7 +15,7 @@ interface PodcastIndexService {
     suspend fun searchEpisodes(@Query("q") query: String): Response<EpisodeList>
 
     @GET("episodes/byfeedid")
-    suspend fun getEpisodesByFeedId(@Query("id") id: Long): Response<EpisodeList>
+    suspend fun getEpisodesByFeedId(@Query("id") id: Int): Response<EpisodeList>
 
     @GET("categories/list")
     suspend fun getCategories(): Response<Categories>

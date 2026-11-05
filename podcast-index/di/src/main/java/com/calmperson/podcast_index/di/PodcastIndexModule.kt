@@ -2,7 +2,7 @@ package com.calmperson.podcast_index.di
 
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.impl.auth.AuthInterceptor
-import com.calmperson.podcast_index.impl.remote.PodcastIndexService
+import com.calmperson.podcast_index.impl.service.PodcastIndexService
 import com.calmperson.podcast_index.impl.repo.PodcastIndexRepositoryImpl
 import dagger.Module
 import dagger.Provides

@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.discover
+package com.calmperson.app.discover_screen.discover.search_bar
 
 import com.calmperson.podcast_index.api.model.FeedList
 

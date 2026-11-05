@@ -29,7 +29,8 @@ dependencies {
     implementation(project(":app:navigation"))
 
     implementation(project(":podcast-index:api"))
-    implementation(project(":podcast-index:di"))
+    implementation(project(":local-persistence:api"))
+
     implementation(libs.androidx.material3)
 
     implementation(libs.coil.compose)

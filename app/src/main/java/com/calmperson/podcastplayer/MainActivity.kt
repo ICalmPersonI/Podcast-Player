@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -45,7 +44,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -74,9 +72,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
-import com.calmperson.app.discover_screen.discover.DiscoveryScreenSearchBar
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
+import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
 import com.calmperson.navigation.FeedGrid
@@ -87,7 +86,7 @@ import com.calmperson.player.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.podcast_details_screen.FeedViewScreen
-import com.calmperson.podcast_details_screen.FeedViewScreenSearchBar
+import com.calmperson.podcast_details_screen.search_bar.FeedViewScreenSearchBar
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.theme.Dimens
@@ -164,6 +163,7 @@ fun MainScreen(
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
     var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
+
     PlayerStateListener(
         player = mediaController,
         onStateChange = { state -> playerState = state },
@@ -180,8 +180,9 @@ fun MainScreen(
                 val title = navBackStackEntry?.title()
                 val dest = navBackStackEntry?.destination ?: return@Box
 
-                var feedViewScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
                 var discoverScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+                var feedViewScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+                var libraryScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
 
                 TopBar(
                     onNavigationButtonClick = if (title == null) {
@@ -230,6 +231,13 @@ fun MainScreen(
                             expanded = feedViewScreenSearchBarExpanded,
                             author = route.author,
                             onEpisodeClick = { data, author -> mediaController?.setEpisode(data, author) }
+                        )
+                    }
+                    dest.hasRoute<BottomBarItem.Library>() -> {
+                        LibraryScreenSearchBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            onExpandedChange = { value -> libraryScreenSearchBarExpanded = value},
+                            expanded = libraryScreenSearchBarExpanded ,
                         )
                     }
                 }
@@ -447,7 +455,7 @@ private fun NavHostController.openFeedViewScreen(data: FeedList.Feed) {
             data.id,
             data.title,
             data.author,
-            data.image
+            data.imageUrl
         )
     )
 }

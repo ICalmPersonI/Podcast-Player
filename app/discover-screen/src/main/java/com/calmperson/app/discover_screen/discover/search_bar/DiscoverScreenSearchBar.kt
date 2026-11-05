@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.discover
+package com.calmperson.app.discover_screen.discover.search_bar
 
 import android.content.Context
 import android.text.Html
@@ -19,9 +19,6 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +39,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.app.discover_screen.discover.DiscoverScreenViewModel
 import com.calmperson.podcast_index.api.model.FeedList
+import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
 
@@ -53,7 +52,7 @@ fun DiscoveryScreenSearchBar(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onFeedClick: (data: FeedList.Feed) -> Unit,
-    viewModel: DiscoverScreenViewModel = hiltViewModel(),
+    viewModel: DiscoverScreenSearchBarViewModel = hiltViewModel(),
 ) {
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
     val searchResult by viewModel.searchResult.collectAsStateWithLifecycle()
@@ -77,7 +76,7 @@ fun DiscoveryScreenSearchBar(
                     onExpandedChange = onExpandedChange,
                     placeholder = {
                         Text(
-                            text = stringResource(com.calmperson.typography.R.string.discover_screen_search_bar_title),
+                            text = stringResource(R.string.discover_screen_search_bar_title),
                             style = MaterialTheme.typography.titleMedium,
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1
@@ -120,14 +119,14 @@ private fun Feed(
                     .size(45.dp)
                     .clip(RoundedCornerShape(Dimens.RadiusM)),
                 model = ImageRequest.Builder(context)
-                    .data(data.image)
+                    .data(data.imageUrl)
                     .crossfade(true)
                     .build(),
                 loading = { ShimmerBox() },
                 error = {
                     Image(
-                        painter = painterResource(com.calmperson.typography.R.drawable.no_image),
-                        contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                        painter = painterResource(R.drawable.no_image),
+                        contentDescription = stringResource(R.string.no_image),
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                     )
                 },
@@ -135,7 +134,7 @@ private fun Feed(
                     Log.e("CoilError", "Error loading image", state.result.throwable)
                 },
                 contentScale = ContentScale.Crop,
-                contentDescription = stringResource(com.calmperson.typography.R.string.podcast_artwork),
+                contentDescription = stringResource(R.string.podcast_artwork),
             )
         },
         headlineContent = {

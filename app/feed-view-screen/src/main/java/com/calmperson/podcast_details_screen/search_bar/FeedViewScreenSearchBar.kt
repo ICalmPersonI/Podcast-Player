@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.podcast_details_screen.search_bar
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -28,7 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.podcast_details_screen.Episode
 import com.calmperson.podcast_index.api.model.EpisodeList
+import com.calmperson.typography.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +71,7 @@ fun FeedViewScreenSearchBar(
                         onExpandedChange = onExpandedChange,
                         placeholder = {
                             Text(
-                                text = stringResource(com.calmperson.typography.R.string.feed_view_screen_search_bar_title),
+                                text = stringResource(R.string.feed_view_screen_search_bar_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1
@@ -85,7 +87,12 @@ fun FeedViewScreenSearchBar(
                 LazyColumn {
                     itemsIndexed(episodes) { index, episode ->
                         Episode(
-                            modifier = Modifier.clickable { onEpisodeClick.invoke(episode, author) },
+                            modifier = Modifier.clickable {
+                                onEpisodeClick.invoke(
+                                    episode,
+                                    author
+                                )
+                            },
                             context = context,
                             episode = episode
                         )

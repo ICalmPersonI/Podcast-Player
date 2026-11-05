@@ -9,4 +9,5 @@
     <string name="about">About</string>
     <string name="discover_screen_search_bar_title">What are you curious about?</string>
     <string name="feed_view_screen_search_bar_title">Search episodes…</string>
+    <string name="library_screen_search_bar_title">What would you like to find?</string>
 </resources>

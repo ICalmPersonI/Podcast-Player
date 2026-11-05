@@ -31,7 +31,7 @@ class FeedViewScreenViewModel @Inject constructor(
     val state: StateFlow<FeedViewScreenState>
         get() = _state.asStateFlow()
 
-    val feedId: Long
+    val feedId: Int
     val title: String
     val author: String
     val imageUrl: String

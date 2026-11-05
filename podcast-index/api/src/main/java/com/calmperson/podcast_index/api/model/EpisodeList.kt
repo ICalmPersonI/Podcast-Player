@@ -12,7 +12,7 @@ data class EpisodeList(
     @Serializable
     data class Episode(
         @SerialName("id")
-        val id: Long,
+        val id: Int,
 
         @SerialName("title")
         val title: String,

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 interface PodcastIndexRepository {
     fun search(query: String): Flow<NetworkResult<FeedList>>
     fun searchEpisodes(query: String): Flow<NetworkResult<EpisodeList>>
-    fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<EpisodeList>>
+    fun getEpisodesByFeedId(id: Int): Flow<NetworkResult<EpisodeList>>
     fun getCategories(): Flow<NetworkResult<Categories>>
     fun trending(categoryId: Int): Flow<NetworkResult<FeedList>>
 }

@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.podcast_details_screen.search_bar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

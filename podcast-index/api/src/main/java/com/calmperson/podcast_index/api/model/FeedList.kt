@@ -17,7 +17,7 @@ data class FeedList(
     @Serializable
     data class Feed(
         @SerialName("id")
-        val id: Long,
+        val id: Int,
 
         @SerialName("title")
         val title: String,
@@ -29,7 +29,7 @@ data class FeedList(
         val description: String,
 
         @SerialName("image")
-        val image: String
+        val imageUrl: String
 
     )
 }

@@ -5,7 +5,7 @@ import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Categories
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
-import com.calmperson.podcast_index.impl.remote.PodcastIndexService
+import com.calmperson.podcast_index.impl.service.PodcastIndexService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -24,7 +24,7 @@ class PodcastIndexRepositoryImpl(
         service.searchEpisodes(query)
     }
 
-    override fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<EpisodeList>> = request {
+    override fun getEpisodesByFeedId(id: Int): Flow<NetworkResult<EpisodeList>> = request {
         service.getEpisodesByFeedId(id)
     }
 

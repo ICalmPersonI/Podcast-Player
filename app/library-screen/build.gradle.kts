@@ -25,6 +25,10 @@ android {
 }
 
 dependencies {
+    implementation(project(":app:typography"))
+
+    implementation(project(":local-persistence:api"))
+
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 

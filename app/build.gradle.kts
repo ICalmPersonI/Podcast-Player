@@ -47,6 +47,10 @@ dependencies {
     implementation(project(":app:player"))
 
     implementation(project(":podcast-index:api"))
+    implementation(project(":local-persistence:api"))
+
+    implementation(project(":podcast-index:di"))
+    implementation(project(":local-persistence:di"))
     
     implementation(libs.androidx.compose.foundation)
 
