@@ -6,6 +6,7 @@ import com.calmperson.local_persistence.impl.entity.EpisodeEntity
 object EpisodeMapper {
     fun Episode.toEntity(): EpisodeEntity = EpisodeEntity(
         id = id,
+        author = author,
         title = title,
         description = description,
         artworkUrl = artworkUrl,
@@ -14,6 +15,7 @@ object EpisodeMapper {
 
     fun EpisodeEntity.toModel(): Episode = Episode(
         id = id,
+        author = author,
         title = title,
         description = description,
         artworkUrl = artworkUrl,

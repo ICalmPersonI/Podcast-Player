@@ -2,7 +2,7 @@ package com.calmperson.app.discover_screen.discover
 
 enum class CategoryGroup(
     val title: String,
-    val categoryIds: Set<Int>
+    val categoryIds: Set<Long>
 ) {
     ARTS(
         title = "Arts & Creativity",

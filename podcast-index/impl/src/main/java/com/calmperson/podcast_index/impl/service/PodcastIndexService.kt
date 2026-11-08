@@ -15,11 +15,11 @@ interface PodcastIndexService {
     suspend fun searchEpisodes(@Query("q") query: String): Response<EpisodeList>
 
     @GET("episodes/byfeedid")
-    suspend fun getEpisodesByFeedId(@Query("id") id: Int): Response<EpisodeList>
+    suspend fun getEpisodesByFeedId(@Query("id") id: Long): Response<EpisodeList>
 
     @GET("categories/list")
     suspend fun getCategories(): Response<Categories>
 
     @GET("podcasts/trending")
-    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Int): Response<FeedList>
+    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Long): Response<FeedList>
 }

@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
@@ -45,7 +46,7 @@ import com.calmperson.typography.ShimmerBox
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
     viewModel: FeedGridViewModel = hiltViewModel(),
-    onFeedClick: (data: FeedList.Feed) -> Unit,
+    onFeedClick: (data: Feed) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -80,7 +81,7 @@ fun FeedGridScreen(
 private fun FeedGrid(
     modifier: Modifier,
     feedList: FeedList,
-    onFeedItemClick: (data: FeedList.Feed) -> Unit
+    onFeedItemClick: (data: Feed) -> Unit
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -93,7 +94,15 @@ private fun FeedGrid(
                 modifier = Modifier
                     .wrapContentHeight()
                     .clickable {
-                        onFeedItemClick.invoke(item)
+                        onFeedItemClick.invoke(
+                            Feed(
+                                id = item.id,
+                                title = item.title,
+                                author = item.author,
+                                description = item.description,
+                                imageUrl = item.imageUrl
+                            )
+                        )
                     },
                 data = item
             )

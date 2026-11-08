@@ -3,9 +3,12 @@ package com.calmperson.podcast_details_screen
 import android.content.Context
 import android.text.Html
 import android.util.Log
+import com.calmperson.typography.R
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,16 +21,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
@@ -63,11 +78,8 @@ import com.calmperson.typography.ShimmerBox
 @Composable
 fun FeedViewScreen(
     modifier: Modifier,
-    imageUrl: String,
-    title: String,
-    author: String,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
-    onEpisodeClick: (data: EpisodeList.Episode, author: String) -> Unit
+    onEpisodeClick: (data: Episode) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -88,10 +100,8 @@ fun FeedViewScreen(
                     modifier = Modifier.fillMaxSize(),
                     height = this.maxHeight,
                     episodeList = (state as FeedViewScreenState.Ready).data,
-                    imageUrl = imageUrl,
-                    title = title,
-                    author = author,
-                    onEpisodeClick = onEpisodeClick
+                    onEpisodeClick = onEpisodeClick,
+                    viewModel = viewModel
                 )
             }
         }
@@ -139,8 +149,8 @@ private fun Header(
         loading = { ShimmerBox() },
         error = {
             Image(
-                painter = painterResource(com.calmperson.typography.R.drawable.no_image),
-                contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                painter = painterResource(R.drawable.no_image),
+                contentDescription = stringResource(string.no_image),
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
             )
         },
@@ -152,7 +162,7 @@ private fun Header(
             )
         },
         contentScale = ContentScale.Crop,
-        contentDescription = stringResource(com.calmperson.typography.R.string.podcast_artwork),
+        contentDescription = stringResource(string.podcast_artwork),
     )
 }
 
@@ -160,12 +170,12 @@ private fun Header(
 private fun EpisodeList(
     modifier: Modifier,
     height: Dp,
-    imageUrl: String,
-    title: String,
-    author: String,
     episodeList: EpisodeList,
-    onEpisodeClick: (data: EpisodeList.Episode, author: String) -> Unit
+    onEpisodeClick: (data: Episode) -> Unit,
+    viewModel: FeedViewScreenViewModel
 ) {
+    val isSubscribed by viewModel.isSubscribed.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
 
     val listState = rememberLazyListState()
@@ -192,7 +202,7 @@ private fun EpisodeList(
                     }
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, headerHeightPx),
-                imageUrl = imageUrl
+                imageUrl = viewModel.imageUrl
             )
         }
 
@@ -212,7 +222,7 @@ private fun EpisodeList(
                     Text(
                         modifier = Modifier
                             .wrapContentSize(),
-                        text = title,
+                        text = viewModel.title,
                         style = MaterialTheme.typography.titleLarge,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
@@ -220,18 +230,40 @@ private fun EpisodeList(
                     Text(
                         modifier = Modifier
                             .wrapContentSize(),
-                        text = author,
+                        text = viewModel.author,
                         style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
                 }
+                Row(
+                    modifier = Modifier.padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                ) {
+                    FilterChip(
+                        selected = isSubscribed,
+                        onClick = {
+                            if (isSubscribed) {
+                                viewModel.unsubscribe()
+                            } else {
+                                viewModel.subscribe()
+                            }
+                        },
+                        label = {
+                            Text(
+                                text = stringResource(if (isSubscribed) string.unfollow else string.follow),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
+                }
                 SecondaryTabRow(
-                    modifier = Modifier.fillMaxWidth(),
                     selectedTabIndex = selectedTabIndex
                 ) {
                     titles.forEachIndexed { index, titleText ->
                         Tab(
+                            modifier = Modifier.wrapContentWidth(),
                             selected = selectedTabIndex == index,
                             onClick = { selectedTabIndex = index },
                             text = { Text(titleText) }
@@ -246,7 +278,16 @@ private fun EpisodeList(
             0 -> itemsIndexed(episodes) { index, episode ->
                 Episode(
                     modifier = Modifier.clickable {
-                        onEpisodeClick.invoke(episode, author)
+                        onEpisodeClick.invoke(
+                            Episode(
+                                id = episode.id,
+                                author = viewModel.author,
+                                title = episode.title,
+                                description = episode.description,
+                                artworkUrl = episode.artworkUrl,
+                                sourceUrl = episode.sourceUrl
+                            )
+                        )
                     },
                     context = context,
                     episode = episode
@@ -260,9 +301,13 @@ private fun EpisodeList(
                 Text(
                     modifier = Modifier
                         .height(height - stickyHeaderHeightDp)
+                        .padding(Dimens.SpacingSurface)
                         .background(MaterialTheme.colorScheme.surface)
                         .fillMaxWidth(),
-                    text = "About"
+                    style = MaterialTheme.typography.bodyMedium,
+                    text = buildAnnotatedString {
+                        append(Html.fromHtml(viewModel.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                    }
                 )
             }
         }
@@ -295,8 +340,8 @@ fun Episode(
                 loading = { ShimmerBox() },
                 error = {
                     Image(
-                        painter = painterResource(com.calmperson.typography.R.drawable.no_image),
-                        contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                        painter = painterResource(R.drawable.no_image),
+                        contentDescription = stringResource(string.no_image),
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                     )
                 },
@@ -308,7 +353,7 @@ fun Episode(
                     )
                 },
                 contentScale = ContentScale.Crop,
-                contentDescription = stringResource(com.calmperson.typography.R.string.episode_artwork),
+                contentDescription = stringResource(string.episode_artwork),
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
             Text(

@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.Flow
 interface FeedDao {
     @Query("SELECT * FROM feedentity")
     fun getAll(): Flow<List<FeedEntity>>
+    @Query("SELECT * FROM feedentity WHERE id == :id")
+    fun findById(id: Long): FeedEntity?
     @Delete
     fun delete(entity: FeedEntity)
     @Insert

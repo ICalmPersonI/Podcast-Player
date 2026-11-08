@@ -24,7 +24,7 @@ class PodcastIndexRepositoryImpl(
         service.searchEpisodes(query)
     }
 
-    override fun getEpisodesByFeedId(id: Int): Flow<NetworkResult<EpisodeList>> = request {
+    override fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<EpisodeList>> = request {
         service.getEpisodesByFeedId(id)
     }
 
@@ -32,7 +32,7 @@ class PodcastIndexRepositoryImpl(
         service.getCategories()
     }
 
-    override fun trending(categoryId: Int): Flow<NetworkResult<FeedList>> = request {
+    override fun trending(categoryId: Long): Flow<NetworkResult<FeedList>> = request {
         service.getTrendingByCategoryId(categoryId)
     }
 

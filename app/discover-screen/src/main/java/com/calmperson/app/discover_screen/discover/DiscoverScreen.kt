@@ -36,7 +36,7 @@ import com.calmperson.typography.theme.Dimens
 fun DiscoveryScreen(
     modifier: Modifier,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
-    onCategoryClick: (categoryId: Int) -> Unit
+    onCategoryClick: (categoryId: Long) -> Unit
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
 
@@ -72,7 +72,7 @@ fun DiscoveryScreen(
 private fun Categories(
     modifier: Modifier,
     categories: List<CategoryGroupUi>,
-    onCategoryClick: (categoryId: Int) -> Unit
+    onCategoryClick: (categoryId: Long) -> Unit
 ) {
     LazyVerticalGrid(
         modifier = modifier,

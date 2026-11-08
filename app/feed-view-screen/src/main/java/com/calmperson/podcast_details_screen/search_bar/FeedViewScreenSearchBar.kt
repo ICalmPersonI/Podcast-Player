@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.podcast_details_screen.Episode
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.typography.R
@@ -39,7 +40,7 @@ fun FeedViewScreenSearchBar(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     author: String,
-    onEpisodeClick: (data: EpisodeList.Episode, author: String) -> Unit,
+    onEpisodeClick: (data: Episode) -> Unit,
     viewModel: FeedViewScreenSearchBarViewModel = hiltViewModel(),
 ) {
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
@@ -89,8 +90,14 @@ fun FeedViewScreenSearchBar(
                         Episode(
                             modifier = Modifier.clickable {
                                 onEpisodeClick.invoke(
-                                    episode,
-                                    author
+                                    Episode(
+                                        id = episode.id,
+                                        author = author,
+                                        title = episode.title,
+                                        description = episode.description,
+                                        artworkUrl = episode.artworkUrl,
+                                        sourceUrl = episode.sourceUrl
+                                    )
                                 )
                             },
                             context = context,

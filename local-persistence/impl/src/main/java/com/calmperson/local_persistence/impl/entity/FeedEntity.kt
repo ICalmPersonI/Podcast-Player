@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 @Entity
 data class FeedEntity(
     @PrimaryKey
-    val id: Int,
+    val id: Long,
     val title: String,
     val author: String,
     val description: String,

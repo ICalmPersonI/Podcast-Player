@@ -5,15 +5,16 @@ import com.calmperson.typography.R
 
 @Serializable
 data class FeedView(
-    val feedId: Int,
+    val feedId: Long,
     val title: String,
     val author: String,
+    val description: String,
     val imageUrl: String
 )
 
 @Serializable
 data class FeedGrid(
-    val categoryId: Int
+    val categoryId: Long
 )
 
 @Serializable

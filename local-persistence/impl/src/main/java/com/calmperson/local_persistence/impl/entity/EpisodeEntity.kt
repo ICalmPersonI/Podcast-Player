@@ -6,7 +6,8 @@ import androidx.room.PrimaryKey
 @Entity
 data class EpisodeEntity(
     @PrimaryKey
-    val id: Int,
+    val id: Long,
+    val author: String,
     val title: String,
     val description: String,
     val artworkUrl: String,

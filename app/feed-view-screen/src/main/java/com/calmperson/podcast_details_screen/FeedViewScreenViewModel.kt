@@ -4,11 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.calmperson.local_persistence.api.FeedRepository
+import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.navigation.FeedView
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeList
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,13 +20,14 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import okhttp3.Dispatcher
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class)
 @HiltViewModel
 class FeedViewScreenViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository,
+    private val feedRepository: FeedRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -31,9 +35,14 @@ class FeedViewScreenViewModel @Inject constructor(
     val state: StateFlow<FeedViewScreenState>
         get() = _state.asStateFlow()
 
-    val feedId: Int
+    private val _isSubscribed: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isSubscribed: StateFlow<Boolean>
+        get() = _isSubscribed.asStateFlow()
+
+    val feedId: Long
     val title: String
     val author: String
+    val description: String
     val imageUrl: String
 
     init {
@@ -42,6 +51,7 @@ class FeedViewScreenViewModel @Inject constructor(
         this.feedId = route.feedId
         this.title = route.title
         this.author = route.author
+        this.description = route.description
         this.imageUrl = route.imageUrl
 
         viewModelScope.launch {
@@ -54,6 +64,37 @@ class FeedViewScreenViewModel @Inject constructor(
                     )
                 }
             }
+        }
+
+        isSubscribed(feedId)
+    }
+
+    fun subscribe() {
+        viewModelScope.launch(Dispatchers.IO) {
+            feedRepository.put(
+                Feed(
+                    id = feedId,
+                    title = title,
+                    author = author,
+                    description = "",
+                    imageUrl = imageUrl
+                )
+            )
+            _isSubscribed.value = feedRepository.findById(feedId) != null
+        }
+    }
+
+    fun unsubscribe() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val feed = feedRepository.findById(feedId) ?: return@launch
+            feedRepository.remove(feed)
+            _isSubscribed.value = feedRepository.findById(feedId) != null
+        }
+    }
+
+    private fun isSubscribed(feedId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _isSubscribed.value = feedRepository.findById(feedId) != null
         }
     }
 

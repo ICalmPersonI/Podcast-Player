@@ -27,11 +27,11 @@ class FeedGridViewModel @Inject constructor(
 
     init {
         val route = savedStateHandle.toRoute<FeedGrid>()
-        val categoryId: Int = route.categoryId
+        val categoryId: Long = route.categoryId
         load(categoryId)
     }
 
-    fun load(categoryId: Int) {
+    fun load(categoryId: Long) {
         viewModelScope.launch {
             podcastIndexRepository.trending(categoryId).collect { result ->
                 _state.value = when (result) {
