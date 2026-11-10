@@ -4,16 +4,15 @@ import android.content.Context
 import android.text.Html
 import android.util.Log
 import com.calmperson.typography.R
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,13 +25,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -70,7 +65,7 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.podcast_index.api.model.EpisodeList
+import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
@@ -99,7 +94,7 @@ fun FeedViewScreen(
                 EpisodeList(
                     modifier = Modifier.fillMaxSize(),
                     height = this.maxHeight,
-                    episodeList = (state as FeedViewScreenState.Ready).data,
+                    episodes = (state as FeedViewScreenState.Ready).episodes,
                     onEpisodeClick = onEpisodeClick,
                     viewModel = viewModel
                 )
@@ -170,7 +165,7 @@ private fun Header(
 private fun EpisodeList(
     modifier: Modifier,
     height: Dp,
-    episodeList: EpisodeList,
+    episodes: List<EpisodeUiModel>,
     onEpisodeClick: (data: Episode) -> Unit,
     viewModel: FeedViewScreenViewModel
 ) {
@@ -273,7 +268,6 @@ private fun EpisodeList(
             }
         }
 
-        val episodes = episodeList.items
         when (selectedTabIndex) {
             0 -> itemsIndexed(episodes) { index, episode ->
                 Episode(
@@ -290,7 +284,8 @@ private fun EpisodeList(
                         )
                     },
                     context = context,
-                    episode = episode
+                    data = episode,
+                    viewModel = viewModel
                 )
 
                 if (index < episodes.lastIndex) {
@@ -319,7 +314,8 @@ private fun EpisodeList(
 fun Episode(
     modifier: Modifier,
     context: Context,
-    episode: EpisodeList.Episode
+    data: EpisodeUiModel,
+    viewModel: FeedViewScreenViewModel
 ) {
     Column(
         modifier = modifier
@@ -327,14 +323,14 @@ fun Episode(
             .padding(Dimens.SpacingSurface)
     ) {
         Row(
-            modifier = Modifier.padding(bottom = Dimens.SpacingInternal)
+            modifier = Modifier.fillMaxWidth()
         ) {
             SubcomposeAsyncImage(
                 modifier = Modifier
                     .size(45.dp)
                     .clip(RoundedCornerShape(Dimens.RadiusM)),
                 model = ImageRequest.Builder(context)
-                    .data(episode.artworkUrl)
+                    .data(data.artworkUrl)
                     .crossfade(true)
                     .build(),
                 loading = { ShimmerBox() },
@@ -357,17 +353,40 @@ fun Episode(
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
             Text(
-                modifier = Modifier.wrapContentSize().align(Alignment.CenterVertically),
-                text = episode.title,
+                modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
+                text = data.title,
                 style = MaterialTheme.typography.titleMedium,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 2
             )
+            Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
+            Box(
+                modifier = Modifier.fillMaxHeight(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                IconButton(
+                    modifier = Modifier.size(48.dp),
+                    onClick = {
+                        if (data.isLiked) {
+                            viewModel.unlikeEpisode(data)
+                        } else {
+                            viewModel.likeEpisode(data)
+                        }
+                    },
+                ) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        imageVector = if (data.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = null
+                    )
+                }
+            }
         }
+        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
         Text(
             modifier = Modifier.wrapContentSize(),
             text = buildAnnotatedString {
-                append(Html.fromHtml(episode.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                append(Html.fromHtml(data.description, Html.FROM_HTML_MODE_COMPACT).toString())
             },
             style = MaterialTheme.typography.bodySmall,
             overflow = TextOverflow.Ellipsis,

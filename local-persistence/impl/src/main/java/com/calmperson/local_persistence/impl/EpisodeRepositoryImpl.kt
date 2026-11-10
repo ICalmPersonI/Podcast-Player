@@ -25,4 +25,16 @@ class EpisodeRepositoryImpl(
         return dao.getAll().map { list -> list.map { it.toModel() } }
     }
 
+    override fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>> {
+        return dao.observeLikedStatusForIds(episodeIds)
+    }
+
+    override fun findById(id: Long): Episode? {
+        return dao.findById(id)?.toModel()
+    }
+
+    override fun findByPrefix(prefix: String): List<Episode> {
+        return dao.findByPrefix(prefix).map { it.toModel() }
+    }
+
 }

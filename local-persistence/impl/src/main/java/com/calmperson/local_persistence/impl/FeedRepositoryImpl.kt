@@ -25,8 +25,12 @@ class FeedRepositoryImpl(
         return dao.getAll().map { list -> list.map { it.toModel() } }
     }
 
-    override fun findById(id: Long): Feed? {
-        return dao.findById(id)?.toModel()
+    override fun findById(id: Long): Flow<Feed?> {
+        return dao.findById(id).map { it?.toModel() }
+    }
+
+    override fun findByPrefix(prefix: String): List<Feed> {
+        return dao.findByPrefix(prefix).map { it.toModel() }
     }
 
 }

@@ -7,5 +7,6 @@ interface FeedRepository {
     fun put(vararg feed: Feed)
     fun remove(feed: Feed)
     fun getAll(): Flow<List<Feed>>
-    fun findById(id: Long): Feed?
+    fun findById(id: Long): Flow<Feed?>
+    fun findByPrefix(prefix: String): List<Feed>
 }

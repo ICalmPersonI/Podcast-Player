@@ -7,4 +7,7 @@ interface EpisodeRepository {
     fun put(vararg episode: Episode)
     fun remove(episode: Episode)
     fun getAll(): Flow<List<Episode>>
+    fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>>
+    fun findById(id: Long): Episode?
+    fun findByPrefix(prefix: String): List<Episode>
 }

@@ -9,10 +9,27 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EpisodeDao {
+
+    @Query("""
+    SELECT * FROM episodeentity 
+    WHERE author LIKE :prefix || '%' 
+       OR title LIKE :prefix || '%' 
+       OR description LIKE :prefix || '%'
+""")
+    fun findByPrefix(prefix: String): List<EpisodeEntity>
+
+    @Query("SELECT * FROM episodeentity WHERE id == :id")
+    fun findById(id: Long): EpisodeEntity?
+
     @Query("SELECT * FROM episodeentity")
     fun getAll(): Flow<List<EpisodeEntity>>
+
+    @Query("SELECT id FROM episodeentity WHERE id IN (:episodeIds)")
+    fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>>
+
     @Delete
     fun delete(entity: EpisodeEntity)
+
     @Insert
     fun insert(vararg entity: EpisodeEntity)
 }

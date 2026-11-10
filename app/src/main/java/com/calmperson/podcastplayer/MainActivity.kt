@@ -76,6 +76,8 @@ import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSea
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
+import com.calmperson.library_screen.search_bar.SearchBarMode
+import com.calmperson.library_screen.search_bar.SearchResult
 import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.navigation.BottomBarItem
@@ -246,6 +248,17 @@ fun MainScreen(
                     dest.hasRoute<BottomBarItem.Library>() -> {
                         LibraryScreenSearchBar(
                             modifier = Modifier.fillMaxWidth(),
+                            mode = if (isLibraryScreenIsEpisodesFolderOpen) SearchBarMode.Episodes else SearchBarMode.Feeds,
+                            onFeedClick = { data ->
+                                navController.openFeedViewScreen(
+                                    id = data.id,
+                                    title = data.title,
+                                    author = data.author,
+                                    description = data.description,
+                                    imageUrl = data.imageUrl
+                                )
+                            },
+                            onEpisodeClick = { data -> mediaController?.setEpisode(data) },
                             onExpandedChange = { value -> libraryScreenSearchBarExpanded = value},
                             expanded = libraryScreenSearchBarExpanded ,
                         )

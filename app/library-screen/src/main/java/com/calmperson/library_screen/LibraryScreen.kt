@@ -1,11 +1,11 @@
 package com.calmperson.library_screen
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -14,9 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,7 @@ fun LibraryScreen(
         modifier = modifier
     ) {
         if (isEpisodesFolderOpen) {
-            episodesSection(
+            episodeList(
                 episodes = episodes,
                 context = context,
                 onEpisodeClick = onEpisodeClick
@@ -58,7 +59,7 @@ fun LibraryScreen(
             HorizontalDivider(thickness = 1.dp)
         }
 
-        feedsSection(
+        feedList(
             feeds = feeds,
             context = context,
             onFeedClick = onFeedClick
@@ -75,13 +76,23 @@ private fun EpisodesFolder(
     ListItem(
         modifier = modifier.clickable { onClick.invoke() },
         leadingContent = {
-            Icon(
+            Box(
                 modifier = Modifier
-                    .size(45.dp)
-                    .clip(RoundedCornerShape(Dimens.RadiusM)),
-                imageVector = Icons.Default.Star,
-                contentDescription = null
-            )
+                    .size(48.dp)
+                    .border(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        shape = RoundedCornerShape(Dimens.RadiusM)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    painter = painterResource(R.drawable.bookmark),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
         },
         headlineContent = {
             Text(

@@ -9,10 +9,17 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FeedDao {
+    @Query("""
+    SELECT * FROM feedentity 
+    WHERE author LIKE :prefix || '%' 
+       OR title LIKE :prefix || '%' 
+       OR description LIKE :prefix || '%'
+""")
+    fun findByPrefix(prefix: String): List<FeedEntity>
     @Query("SELECT * FROM feedentity")
     fun getAll(): Flow<List<FeedEntity>>
     @Query("SELECT * FROM feedentity WHERE id == :id")
-    fun findById(id: Long): FeedEntity?
+    fun findById(id: Long): Flow<FeedEntity?>
     @Delete
     fun delete(entity: FeedEntity)
     @Insert

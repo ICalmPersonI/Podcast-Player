@@ -2,6 +2,7 @@ package com.calmperson.podcast_details_screen.search_bar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeList
@@ -40,7 +41,17 @@ class FeedViewScreenSearchBarViewModel @Inject constructor(
             _searchBarTextFiled.debounce(100.milliseconds).onEach { query ->
                 podcastIndexRepository.searchEpisodes(query).collect { result ->
                     if (result is NetworkResult.Success<EpisodeList>) {
-                        _searchResult.value = SearchResult(result.data)
+                        _searchResult.value = SearchResult(
+                            result.data.items.map { item ->
+                                EpisodeUiModel(
+                                    id = item.id,
+                                    title = item.title,
+                                    description = item.description,
+                                    artworkUrl = item.artworkUrl,
+                                    sourceUrl = item.sourceUrl
+                                )
+                            }
+                        )
                     } else {
                         _searchResult.value = null
                     }
