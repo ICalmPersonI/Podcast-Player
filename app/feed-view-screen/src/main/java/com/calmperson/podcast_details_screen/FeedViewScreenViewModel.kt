@@ -112,7 +112,7 @@ class FeedViewScreenViewModel @Inject constructor(
                     id = feedId,
                     title = title,
                     author = author,
-                    description = "",
+                    description = description,
                     imageUrl = imageUrl
                 )
             )
