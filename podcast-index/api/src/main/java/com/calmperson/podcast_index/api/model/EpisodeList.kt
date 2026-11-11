@@ -6,9 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class EpisodeList(
     @SerialName("items")
-    val items: List<Episode>
+    val items: List<EpisodeList.Episode>
 ) {
-
     @Serializable
     data class Episode(
         @SerialName("id")
@@ -26,5 +25,4 @@ data class EpisodeList(
         @SerialName("enclosureUrl")
         val sourceUrl: String
     )
-
 }

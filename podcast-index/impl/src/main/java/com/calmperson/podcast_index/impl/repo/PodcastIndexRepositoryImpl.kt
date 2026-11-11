@@ -3,6 +3,7 @@ package com.calmperson.podcast_index.impl.repo
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Categories
+import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.podcast_index.impl.service.PodcastIndexService
@@ -26,6 +27,10 @@ class PodcastIndexRepositoryImpl(
 
     override fun getEpisodesByFeedId(id: Long): Flow<NetworkResult<EpisodeList>> = request {
         service.getEpisodesByFeedId(id)
+    }
+
+    override fun getEpisodeByEpisodeId(id: Long): Flow<NetworkResult<Episode>> = request {
+        service.getEpisodeByEpisodeId(id)
     }
 
     override fun getCategories(): Flow<NetworkResult<Categories>> = request {

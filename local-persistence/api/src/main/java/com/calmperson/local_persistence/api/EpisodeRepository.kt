@@ -8,6 +8,6 @@ interface EpisodeRepository {
     fun remove(episode: Episode)
     fun getAll(): Flow<List<Episode>>
     fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>>
-    fun findById(id: Long): Episode?
+    fun findById(id: Long): Flow<Episode?>
     fun findByPrefix(prefix: String): List<Episode>
 }

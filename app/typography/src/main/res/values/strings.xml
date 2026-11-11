@@ -12,4 +12,6 @@
     <string name="library_screen_search_bar_title">What would you like to find?</string>
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
+    <string name="toast_feature_coming_soon">Coming soon!</string>
+    <string name="something_went_wrong">Something went wrong.</string>
 </resources>

@@ -143,7 +143,7 @@ class FeedViewScreenViewModel @Inject constructor(
 
     fun unlikeEpisode(data: EpisodeUiModel) {
         viewModelScope.launch(Dispatchers.IO) {
-            val episode = episodeRepository.findById(data.id) ?: return@launch
+            val episode = episodeRepository.findById(data.id).first() ?: return@launch
             episodeRepository.remove(episode)
         }
     }

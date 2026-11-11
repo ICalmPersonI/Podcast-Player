@@ -7,6 +7,7 @@ import com.calmperson.local_persistence.impl.entity.map.EpisodeMapper.toEntity
 import com.calmperson.local_persistence.impl.entity.map.EpisodeMapper.toModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.collections.map
 
 class EpisodeRepositoryImpl(
     private val dao: EpisodeDao
@@ -29,8 +30,8 @@ class EpisodeRepositoryImpl(
         return dao.observeLikedStatusForIds(episodeIds)
     }
 
-    override fun findById(id: Long): Episode? {
-        return dao.findById(id)?.toModel()
+    override fun findById(id: Long): Flow<Episode?> {
+        return dao.findById(id).map { it?.toModel() }
     }
 
     override fun findByPrefix(prefix: String): List<Episode> {

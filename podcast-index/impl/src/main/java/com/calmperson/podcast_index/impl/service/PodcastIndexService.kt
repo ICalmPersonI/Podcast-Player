@@ -1,6 +1,7 @@
 package com.calmperson.podcast_index.impl.service
 
 import com.calmperson.podcast_index.api.model.Categories
+import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.podcast_index.api.model.EpisodeList
 import com.calmperson.podcast_index.api.model.FeedList
 import retrofit2.Response
@@ -16,6 +17,9 @@ interface PodcastIndexService {
 
     @GET("episodes/byfeedid")
     suspend fun getEpisodesByFeedId(@Query("id") id: Long): Response<EpisodeList>
+
+    @GET("episodes/byid")
+    suspend fun getEpisodeByEpisodeId(@Query("id") id: Long): Response<Episode>
 
     @GET("categories/list")
     suspend fun getCategories(): Response<Categories>

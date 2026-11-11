@@ -19,7 +19,7 @@ interface EpisodeDao {
     fun findByPrefix(prefix: String): List<EpisodeEntity>
 
     @Query("SELECT * FROM episodeentity WHERE id == :id")
-    fun findById(id: Long): EpisodeEntity?
+    fun findById(id: Long): Flow<EpisodeEntity?>
 
     @Query("SELECT * FROM episodeentity")
     fun getAll(): Flow<List<EpisodeEntity>>

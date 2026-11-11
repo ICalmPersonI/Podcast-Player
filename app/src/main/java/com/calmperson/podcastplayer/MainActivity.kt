@@ -291,7 +291,6 @@ fun MainScreen(
                         .weight(1f)
                         .padding(Dimens.SpacingSurface),
                     navController = navController,
-                    mediaController = mediaController,
 
                     onFeedClick = { data ->
                         navController.openFeedViewScreen(
@@ -311,22 +310,25 @@ fun MainScreen(
                 )
             }
 
-            val isIdle = playerState is PlayerState.Idle
+            val withMedia = playerState is PlayerState.WithMedia
             AnimatedVisibility(
-                visible = isPlayerScreenOpen && !isIdle,
+                visible = isPlayerScreenOpen && withMedia,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 PlayerControlScreen(
                     modifier = Modifier.padding(Dimens.SpacingSurface),
-                    state = playerState,
+                    state = playerState as PlayerState.WithMedia,
                     metadata = playerMetadata,
                     player = mediaController!!,
+                    onHeaderClick = {
+
+                    }
                 )
             }
 
             AnimatedVisibility(
-                visible = !isPlayerScreenOpen && !isIdle,
+                visible = !isPlayerScreenOpen && withMedia,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
@@ -399,7 +401,6 @@ fun TopBar(
 fun NavView(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    mediaController: MediaController?,
 
     onFeedClick: (data: Feed) -> Unit,
     onEpisodeClick: (data: Episode) -> Unit,
@@ -527,6 +528,7 @@ private fun Player.setEpisode(data: Episode) {
         .build()
 
     val mediaItem = MediaItem.Builder()
+        .setMediaId(data.id.toString())
         .setUri(data.sourceUrl.toUri())
         .setMediaMetadata(mediaMetadata)
         .build()

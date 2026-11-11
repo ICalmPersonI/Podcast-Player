@@ -3,7 +3,6 @@ package com.calmperson.player
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -17,26 +16,29 @@ fun PlayerStateListener(
 ) {
     DisposableEffect(player) {
         fun updateState(player: Player) {
-            if (player.currentMediaItem == null) {
+            val mediaItem = player.currentMediaItem
+            if (mediaItem == null) {
                 onStateChange.invoke(PlayerState.Idle)
                 return
             }
 
+            val mediaId = mediaItem.mediaId.toLong()
+
             when (player.playbackState) {
                 Player.STATE_BUFFERING -> {
-                    onStateChange.invoke(PlayerState.Preparing)
+                    onStateChange.invoke(PlayerState.Preparing(mediaId))
                 }
                 Player.STATE_IDLE -> {
                     onStateChange.invoke(PlayerState.Idle)
                 }
                 Player.STATE_ENDED -> {
-                    onStateChange.invoke(PlayerState.Paused)
+                    onStateChange.invoke(PlayerState.Paused(mediaId))
                 }
                 Player.STATE_READY -> {
                     if (player.isPlaying) {
-                        onStateChange.invoke(PlayerState.Playing)
+                        onStateChange.invoke(PlayerState.Playing(mediaId))
                     } else {
-                        onStateChange.invoke(PlayerState.Paused)
+                        onStateChange.invoke(PlayerState.Paused(mediaId))
                     }
                 }
             }
@@ -54,7 +56,7 @@ fun PlayerStateListener(
                     title = mediaMetadata.title?.toString().orEmpty(),
                     author = mediaMetadata.author?.toString().orEmpty(),
                     description = mediaMetadata.description?.toString().orEmpty(),
-                    artwork = mediaMetadata.artworkUri
+                    artworkUrl = mediaMetadata.artworkUri
                 )
                 onChangeMetadata(metadata)
             }
