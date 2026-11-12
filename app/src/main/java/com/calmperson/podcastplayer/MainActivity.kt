@@ -201,11 +201,16 @@ fun MainScreen(
                 var libraryScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
 
                 TopBar(
-                    onNavigationButtonClick = if (title == null) {
-                        { navController.popBackStack() }
-                    } else null,
+                    onNavigationButtonClick = {
+                        when {
+                            isPlayerScreenOpen -> isPlayerScreenOpen = false
+                            isLibraryScreenIsEpisodesFolderOpen -> isLibraryScreenIsEpisodesFolderOpen = false
+                            else -> navController.popBackStack()
+                        }
+                    },
+                    isNavigationButtonEnabled = isPlayerScreenOpen || isLibraryScreenIsEpisodesFolderOpen || (!dest.hasRoute<BottomBarItem.Discover>() && !dest.hasRoute<BottomBarItem.Library>()),
                     title = title,
-                    isTransparent = title == null,
+                    isTransparent = isPlayerScreenOpen || title == null,
                     actions = {
                         when {
                             dest.hasRoute<FeedView>() -> {
@@ -230,6 +235,7 @@ fun MainScreen(
                     }
                 )
 
+                if (isPlayerScreenOpen) return@Scaffold
                 when {
                     dest.hasRoute<BottomBarItem.Discover>() -> {
                         DiscoveryScreenSearchBar(
@@ -261,23 +267,21 @@ fun MainScreen(
             }
         },
         bottomBar = {
-            if (!isPlayerScreenOpen) {
-                BottomBar(
-                    navController = navController,
-                    navBackStackEntry = navBackStackEntry
-                )
-            }
+            if (isPlayerScreenOpen) return@Scaffold
+            BottomBar(
+                navController = navController,
+                navBackStackEntry = navBackStackEntry
+            )
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(
-                    top = if (navBackStackEntry?.destination?.hasRoute<FeedView>() == true) 0.dp else innerPadding.calculateTopPadding(),
+                    top = if (navBackStackEntry?.destination?.hasRoute<FeedView>() == true || isPlayerScreenOpen) 0.dp else innerPadding.calculateTopPadding(),
                     start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                     end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                     bottom = innerPadding.calculateBottomPadding()
-                )
-                .consumeWindowInsets(innerPadding)
+                ).consumeWindowInsets(innerPadding)
         ) {
             if (!isPlayerScreenOpen) {
                 NavView(
@@ -301,10 +305,13 @@ fun MainScreen(
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 PlayerControlScreen(
-                    modifier = Modifier.padding(Dimens.SpacingSurface),
+                    modifier = Modifier.fillMaxSize().padding(Dimens.SpacingSurface),
                     playerState = playerState as PlayerState.WithMedia,
                     player = mediaController!!,
-                    navigateToFeed = navController::openFeedViewScreen
+                    navigateToFeed = { feedId ->
+                        isPlayerScreenOpen = false
+                        navController.openFeedViewScreen(feedId)
+                    }
                 )
             }
 
@@ -334,7 +341,8 @@ fun MainScreen(
 @Composable
 fun TopBar(
     modifier: Modifier = Modifier,
-    onNavigationButtonClick: (() -> Unit)?,
+    onNavigationButtonClick: () -> Unit,
+    isNavigationButtonEnabled: Boolean,
     isTransparent: Boolean,
     title: String? = null,
     actions: @Composable (RowScope.() -> Unit) = {},
@@ -353,7 +361,7 @@ fun TopBar(
             )
         },
         navigationIcon = {
-            onNavigationButtonClick?.let { onClick ->
+            if (isNavigationButtonEnabled) {
                 IconButton(
                     modifier = Modifier
                         .padding(start = 8.dp)
@@ -362,7 +370,7 @@ fun TopBar(
                             MaterialTheme.colorScheme.surfaceContainerHighest,
                             shape = CircleShape
                         ),
-                    onClick = onClick
+                    onClick = onNavigationButtonClick
                 ) {
                     Icon(
                         modifier = Modifier.size(24.dp),

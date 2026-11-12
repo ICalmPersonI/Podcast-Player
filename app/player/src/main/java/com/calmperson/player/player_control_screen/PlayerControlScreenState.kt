@@ -6,5 +6,6 @@ data class PlayerControlScreenState(
     val description: String,
     val artworkUrl: String,
     val episodeSourceUrl: String,
-    val feedId: Long
+    val feedId: Long,
+    val episodeId: Long
 )

@@ -121,10 +121,12 @@ fun PlayerControlScreen(
     modifier: Modifier = Modifier,
     playerState: PlayerState.WithMedia,
     player: Player,
-    navigateToFeed: (feedId: Long) -> Unit
+    navigateToFeed: (feedId: Long) -> Unit,
+    viewModel: PlayerControlScreenViewModel = hiltViewModel()
 ) {
-    val viewModel = hiltViewModel<PlayerControlScreenViewModel, PlayerControlScreenViewModel.Factory> {
-        it.create(playerState.mediaId)
+    val episodeId = playerState.mediaId
+    LaunchedEffect(episodeId) {
+        viewModel.updateState(episodeId)
     }
 
     val uiState by viewModel.state.collectAsStateWithLifecycle()
@@ -246,7 +248,7 @@ fun MainContent(
                     isEnabled = playerState is PlayerState.Paused || playerState is PlayerState.Playing,
                     player = player,
                     onLikeButtonClick = {
-                        if (isEpisodeLiked) viewModel.unlike() else viewModel.like(uiState)
+                        if (isEpisodeLiked) viewModel.unlike(uiState) else viewModel.like(uiState)
                     }
                 )
                 Spacer(modifier = Modifier.height(Dimens.SpacingContent))
