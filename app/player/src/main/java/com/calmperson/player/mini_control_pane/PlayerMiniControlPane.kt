@@ -1,4 +1,4 @@
-package com.calmperson.player
+package com.calmperson.player.mini_control_pane
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -33,6 +33,8 @@ import androidx.media3.ui.compose.material3.indicator.LinearProgressIndicator
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.player.PlayerMetadata
+import com.calmperson.player.PlayerState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
@@ -85,7 +87,7 @@ fun PlayerMiniControlPane(
                     error = {
                         Image(
                             painter = painterResource(drawable.no_image),
-                            contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                            contentDescription = stringResource(string.no_image),
                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                         )
                     },

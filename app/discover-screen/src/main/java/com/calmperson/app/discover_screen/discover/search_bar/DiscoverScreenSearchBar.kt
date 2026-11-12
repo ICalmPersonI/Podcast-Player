@@ -51,7 +51,7 @@ fun DiscoveryScreenSearchBar(
     modifier: Modifier = Modifier,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    onFeedClick: (data: FeedList.Feed) -> Unit,
+    navigateToFeedView: (feedId: Long) -> Unit,
     viewModel: DiscoverScreenSearchBarViewModel = hiltViewModel(),
 ) {
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
@@ -92,7 +92,7 @@ fun DiscoveryScreenSearchBar(
             LazyColumn {
                 items(items) { item ->
                     Feed(
-                        modifier = Modifier.clickable { onFeedClick.invoke(item) },
+                        modifier = Modifier.clickable { navigateToFeedView.invoke(item.id) },
                         context = context,
                         data = item
                     )

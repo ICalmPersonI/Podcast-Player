@@ -22,18 +22,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
+
     isEpisodesFolderOpen: Boolean,
-    onEpisodesFolderClick: () -> Unit,
-    onFeedClick: (data: Feed) -> Unit,
-    onEpisodeClick: (data: Episode) -> Unit,
+    openEpisodeFolder: () -> Unit,
+
+    navigateToFeedView: (feedId: Long) -> Unit,
+    onEpisodeClick: (episodeId: Long) -> Unit,
+
     viewModel: LibraryScreenViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -55,14 +56,14 @@ fun LibraryScreen(
         }
 
         stickyHeader {
-            EpisodesFolder(onClick = onEpisodesFolderClick)
+            EpisodesFolder(onClick = openEpisodeFolder)
             HorizontalDivider(thickness = 1.dp)
         }
 
         feedList(
             feeds = feeds,
             context = context,
-            onFeedClick = onFeedClick
+            navigateToFeedView = navigateToFeedView
         )
     }
 

@@ -22,8 +22,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.library_screen.episodeList
 import com.calmperson.library_screen.feedList
-import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.typography.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,8 +29,8 @@ import com.calmperson.typography.R
 fun LibraryScreenSearchBar(
     modifier: Modifier = Modifier,
     mode: SearchBarMode,
-    onFeedClick: (data: Feed) -> Unit,
-    onEpisodeClick: (data: Episode) -> Unit,
+    navigateToFeedView: (feedId: Long) -> Unit,
+    onEpisodeClick: (episodeId: Long) -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     viewModel: LibraryScreenSearchBarViewModel = hiltViewModel(),
@@ -87,7 +85,7 @@ fun LibraryScreenSearchBar(
                     is SearchResult.Feeds -> feedList(
                         feeds = result.data,
                         context = context,
-                        onFeedClick = onFeedClick
+                        navigateToFeedView = navigateToFeedView
                     )
                     null -> { }
                 }

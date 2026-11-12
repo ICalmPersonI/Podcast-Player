@@ -36,11 +36,11 @@ import com.calmperson.typography.theme.Dimens
 fun LazyListScope.feedList(
     feeds: List<Feed>,
     context: Context,
-    onFeedClick: (Feed) -> Unit
+    navigateToFeedView: (feedId: Long) -> Unit,
 ) {
     itemsIndexed(feeds) { index, item ->
         Feed(
-            modifier = Modifier.clickable { onFeedClick.invoke(item) },
+            modifier = Modifier.clickable { navigateToFeedView.invoke(item.id) },
             context = context,
             data = item
         )

@@ -23,6 +23,9 @@ data class Episode(
         val artworkUrl: String,
 
         @SerialName("enclosureUrl")
-        val sourceUrl: String
+        val sourceUrl: String,
+
+        @SerialName("feedId")
+        val feedId: Long
     )
 }

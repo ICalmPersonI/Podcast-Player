@@ -42,11 +42,11 @@ import com.calmperson.typography.theme.Dimens
 fun LazyListScope.episodeList(
     episodes: List<Episode>,
     context: Context,
-    onEpisodeClick: (Episode) -> Unit
+    onEpisodeClick: (episodeId: Long) -> Unit,
 ) {
     itemsIndexed(episodes) { index, item ->
         Episode(
-            modifier = Modifier.clickable { onEpisodeClick.invoke(item) },
+            modifier = Modifier.clickable { onEpisodeClick.invoke(item.id) },
             context = context,
             data = item
         )

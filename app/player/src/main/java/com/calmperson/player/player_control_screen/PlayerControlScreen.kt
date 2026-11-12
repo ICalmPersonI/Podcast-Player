@@ -1,4 +1,4 @@
-package com.calmperson.player
+package com.calmperson.player.player_control_screen
 
 import android.content.Context
 import android.net.Uri
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -36,6 +37,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
@@ -67,7 +69,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
@@ -78,6 +82,7 @@ import androidx.media3.ui.compose.indicators.TimeText
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.player.PlayerState
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
@@ -114,17 +119,59 @@ private fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Fl
 @Composable
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
-    state: PlayerState.WithMedia,
-    metadata: PlayerMetadata,
+    playerState: PlayerState.WithMedia,
     player: Player,
-    onHeaderClick: () -> Unit
+    navigateToFeed: (feedId: Long) -> Unit
 ) {
     val viewModel = hiltViewModel<PlayerControlScreenViewModel, PlayerControlScreenViewModel.Factory> {
-        it.create(state.mediaId, metadata.author.toString())
+        it.create(playerState.mediaId)
     }
 
-    val isLiked by viewModel.isLiked.collectAsStateWithLifecycle()
-    val likeButtonState by viewModel.likeState.collectAsStateWithLifecycle()
+    val uiState by viewModel.state.collectAsStateWithLifecycle()
+
+    BoxWithConstraints(
+        modifier = modifier
+    ) {
+        when (uiState) {
+            UiState.Idle,
+            UiState.Loading -> {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .align(Alignment.TopCenter)
+                )
+            }
+            is UiState.Error -> {
+                Text((uiState as UiState.Error).message.toString())
+            }
+            is UiState.Success<*> -> {
+                MainContent(
+                    modifier = Modifier.fillMaxSize(),
+                    height = this.maxHeight,
+                    uiState = uiState as UiState.Success<PlayerControlScreenState>,
+                    viewModel = viewModel,
+                    playerState = playerState,
+                    player = player,
+                    navigateToFeed = navigateToFeed
+                )
+            }
+        }
+    }
+
+}
+
+@Composable
+fun MainContent(
+    modifier: Modifier,
+    height: Dp,
+    uiState: UiState.Success<PlayerControlScreenState>,
+    viewModel: PlayerControlScreenViewModel,
+    playerState: PlayerState.WithMedia,
+    player: Player,
+    navigateToFeed: (feedId: Long) -> Unit
+) {
+    val isEpisodeLiked by viewModel.isLiked.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
 
@@ -135,110 +182,101 @@ fun PlayerControlScreen(
     val density = LocalDensity.current
     val stickyHeaderHeightDp = with(density) { stickyHeaderHeightPx.toDp() }
 
-    BoxWithConstraints(
-        modifier = modifier
+    LazyColumn(
+        modifier = modifier,
+        state = listState,
     ) {
-
-        LazyColumn(
-            modifier = Modifier,
-            state = listState,
-        ) {
-            item {
-                Header(
-                    modifier = Modifier.fillMaxWidth().height(maxHeight * 0.55f)
-                        .padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
-                        .onGloballyPositioned { coordinates ->
-                            headerHeightPx = coordinates.size.height.toFloat()
-                        }
-                        .parallaxLayoutModifier(listState, 2)
-                        .headerFadeModifier(listState, headerHeightPx)
-                        .clickable { onHeaderClick() },
-                    artworkUrl = metadata.artworkUrl
-                )
-            }
-
-            stickyHeader {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .background(color = MaterialTheme.colorScheme.surface)
-                        .onGloballyPositioned { coordinates ->
-                            stickyHeaderHeightPx = coordinates.size.height.toFloat()
-                        }
-                ) {
-                    Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                    Column(
-                        modifier = Modifier.padding(start = 68.dp, end = 68.dp)
-                    ) {
-                        Text(
-                            modifier = Modifier.wrapContentSize(),
-                            text = metadata.title ?: stringResource(string.unknown),
-                            style = MaterialTheme.typography.titleLarge,
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 2
-                        )
-                        Text(
-                            modifier = Modifier.wrapContentSize(),
-                            text = metadata.author ?: stringResource(string.unknown),
-                            style = MaterialTheme.typography.bodyMedium,
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1
-                        )
+        item {
+            Header(
+                modifier = Modifier.fillMaxWidth().height(height * 0.55f)
+                    .padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                    .onGloballyPositioned { coordinates ->
+                        headerHeightPx = coordinates.size.height.toFloat()
                     }
-                    ProgressSliderPane(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight(),
-                        state = state,
-                        player = player
-                    )
-                    ControlButtons(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight(),
-                        context = context,
-                        isLiked = isLiked,
-                        isPlaying = state is PlayerState.Playing,
-                        isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
-                        player = player,
-                        likeButtonState = likeButtonState,
-                        onLikeButtonClick = {
-                            if (isLiked) viewModel.unlike() else viewModel.like()
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+                    .parallaxLayoutModifier(listState, 2)
+                    .headerFadeModifier(listState, headerHeightPx)
+                    .clickable { navigateToFeed.invoke(uiState.data.feedId) },
+                artworkUrl = uiState.data.artworkUrl.toUri()
+            )
+        }
+
+        stickyHeader {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .background(color = MaterialTheme.colorScheme.surface)
+                    .onGloballyPositioned { coordinates ->
+                        stickyHeaderHeightPx = coordinates.size.height.toFloat()
+                    }
+            ) {
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+                Column(
+                    modifier = Modifier.padding(start = 68.dp, end = 68.dp)
+                ) {
                     Text(
-                        modifier = Modifier,
-                        text = stringResource(string.description),
+                        modifier = Modifier.wrapContentSize(),
+                        text = uiState.data.title,
                         style = MaterialTheme.typography.titleLarge,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2
+                    )
+                    Text(
+                        modifier = Modifier.wrapContentSize(),
+                        text = uiState.data.author,
+                        style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
-                    Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 }
-            }
-
-            item {
-                Column(
+                ProgressSliderPane(
                     modifier = Modifier
-                        .heightIn(min = maxHeight - stickyHeaderHeightDp)
-                        .background(MaterialTheme.colorScheme.surface)
                         .fillMaxWidth()
-                ) {
-                    val description = metadata.description?.let { html ->
-                        buildAnnotatedString {
-                            append(Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString())
-                        }
-                    } ?: stringResource(string.unknown)
-                    Text(
-                        text = description.toString(),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                        .wrapContentHeight(),
+                    state = playerState,
+                    player = player
+                )
+                ControlButtons(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    context = context,
+                    isLiked = isEpisodeLiked,
+                    isPlaying = playerState is PlayerState.Playing,
+                    isEnabled = playerState is PlayerState.Paused || playerState is PlayerState.Playing,
+                    player = player,
+                    onLikeButtonClick = {
+                        if (isEpisodeLiked) viewModel.unlike() else viewModel.like(uiState)
+                    }
+                )
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+                Text(
+                    modifier = Modifier,
+                    text = stringResource(string.description),
+                    style = MaterialTheme.typography.titleLarge,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
             }
         }
 
+        item {
+            Column(
+                modifier = Modifier
+                    .heightIn(min = height - stickyHeaderHeightDp)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .fillMaxWidth()
+            ) {
+                val description = buildAnnotatedString {
+                    append(Html.fromHtml(uiState.data.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                }
+                Text(
+                    text = description.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
     }
 }
 
@@ -316,7 +354,7 @@ fun Header(
         error = {
             Image(
                 painter = painterResource(drawable.no_image),
-                contentDescription = stringResource(com.calmperson.typography.R.string.no_image),
+                contentDescription = stringResource(string.no_image),
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
             )
         },
@@ -336,7 +374,6 @@ private fun ControlButtons(
     isPlaying: Boolean,
     isEnabled: Boolean,
     player: Player,
-    likeButtonState: UiState<Unit>,
     onLikeButtonClick: () -> Unit
 ) {
     Row(
@@ -390,51 +427,16 @@ private fun ControlButtons(
                 contentDescription = null
             )
         }
-
-        when (likeButtonState) {
-            UiState.Loading -> {
-                Box(
-                    modifier = Modifier.size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            is UiState.Error -> {
-                val errorText = stringResource(string.something_went_wrong)
-                Toast.makeText(context, errorText, Toast.LENGTH_LONG).show()
-                LikeButton(
-                    isLiked = isLiked,
-                    onClick = onLikeButtonClick
-                )
-            }
-            UiState.Idle,
-            is UiState.Success<*> -> {
-                LikeButton(
-                    isLiked = isLiked,
-                    onClick = onLikeButtonClick
-                )
-            }
+        IconButton(
+            modifier = Modifier.size(48.dp),
+            onClick = onLikeButtonClick
+        ) {
+            Icon(
+                modifier = Modifier.size(24.dp),
+                imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = null
+            )
         }
-    }
-}
-
-@Composable
-fun LikeButton(
-    isLiked: Boolean,
-    onClick: () -> Unit
-) {
-    IconButton(
-        modifier = Modifier.size(48.dp),
-        onClick = onClick
-    ) {
-        Icon(
-            modifier = Modifier.size(24.dp),
-            imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-            contentDescription = null
-        )
     }
 }
 

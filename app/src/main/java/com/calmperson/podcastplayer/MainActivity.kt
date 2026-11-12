@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -77,20 +79,20 @@ import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
 import com.calmperson.library_screen.search_bar.SearchBarMode
-import com.calmperson.library_screen.search_bar.SearchResult
-import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
 import com.calmperson.navigation.FeedGrid
 import com.calmperson.player.PlaybackService
-import com.calmperson.player.PlayerControlScreen
+import com.calmperson.player.player_control_screen.PlayerControlScreen
 import com.calmperson.player.PlayerMetadata
-import com.calmperson.player.PlayerMiniControlPane
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
+import com.calmperson.player.PlayerViewModel
 import com.calmperson.podcast_details_screen.FeedViewScreen
 import com.calmperson.podcast_details_screen.search_bar.FeedViewScreenSearchBar
+import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
@@ -162,10 +164,20 @@ fun MainScreen(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
 
+    val playerViewModel: PlayerViewModel = hiltViewModel()
+    val episode by playerViewModel.episode.collectAsStateWithLifecycle()
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
     var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
 
+    LaunchedEffect(episode) {
+        when (episode) {
+            UiState.Idle,
+            UiState.Loading -> { }
+            is UiState.Error -> { }
+            is UiState.Success<Episode.Data> -> mediaController?.setEpisode((episode as UiState.Success<Episode.Data>).data)
+        }
+    }
     PlayerStateListener(
         player = mediaController,
         onStateChange = { state -> playerState = state },
@@ -224,43 +236,25 @@ fun MainScreen(
                             modifier = Modifier.fillMaxWidth(),
                             onExpandedChange = { value -> discoverScreenSearchBarExpanded = value },
                             expanded = discoverScreenSearchBarExpanded,
-                            onFeedClick = { data ->
-                                navController.openFeedViewScreen(
-                                    id = data.id,
-                                    title = data.title,
-                                    author = data.author,
-                                    description = data.description,
-                                    imageUrl = data.imageUrl
-                                )
-                            }
+                            navigateToFeedView = navController::openFeedViewScreen
                         )
                     }
                     dest.hasRoute<FeedView>() -> {
-                        val route = navBackStackEntry?.toRoute<FeedView>() ?: return@Box
                         FeedViewScreenSearchBar(
                             modifier = Modifier.fillMaxWidth(),
                             onExpandedChange = { value -> feedViewScreenSearchBarExpanded = value},
                             expanded = feedViewScreenSearchBarExpanded,
-                            author = route.author,
-                            onEpisodeClick = { data -> mediaController?.setEpisode(data) }
+                            onEpisodeClick = playerViewModel::requestEpisode
                         )
                     }
                     dest.hasRoute<BottomBarItem.Library>() -> {
                         LibraryScreenSearchBar(
                             modifier = Modifier.fillMaxWidth(),
                             mode = if (isLibraryScreenIsEpisodesFolderOpen) SearchBarMode.Episodes else SearchBarMode.Feeds,
-                            onFeedClick = { data ->
-                                navController.openFeedViewScreen(
-                                    id = data.id,
-                                    title = data.title,
-                                    author = data.author,
-                                    description = data.description,
-                                    imageUrl = data.imageUrl
-                                )
-                            },
-                            onEpisodeClick = { data -> mediaController?.setEpisode(data) },
+                            navigateToFeedView = navController::openFeedViewScreen,
+                            onEpisodeClick = playerViewModel::requestEpisode,
                             onExpandedChange = { value -> libraryScreenSearchBarExpanded = value},
-                            expanded = libraryScreenSearchBarExpanded ,
+                            expanded = libraryScreenSearchBarExpanded
                         )
                     }
                 }
@@ -292,21 +286,11 @@ fun MainScreen(
                         .padding(Dimens.SpacingSurface),
                     navController = navController,
 
-                    onFeedClick = { data ->
-                        navController.openFeedViewScreen(
-                            id = data.id,
-                            title = data.title,
-                            author = data.author,
-                            description = data.description,
-                            imageUrl = data.imageUrl
-                        )
-                    },
-                    onEpisodeClick = { data ->
-                        mediaController?.setEpisode(data)
-                    },
+                    navigateToFeedView = navController::openFeedViewScreen,
+                    onEpisodeClick = playerViewModel::requestEpisode,
 
                     isEpisodesFolderOpen = isLibraryScreenIsEpisodesFolderOpen,
-                    onEpisodesFolderClick = { isLibraryScreenIsEpisodesFolderOpen = true }
+                    openEpisodeFolder = { isLibraryScreenIsEpisodesFolderOpen = true }
                 )
             }
 
@@ -318,12 +302,9 @@ fun MainScreen(
             ) {
                 PlayerControlScreen(
                     modifier = Modifier.padding(Dimens.SpacingSurface),
-                    state = playerState as PlayerState.WithMedia,
-                    metadata = playerMetadata,
+                    playerState = playerState as PlayerState.WithMedia,
                     player = mediaController!!,
-                    onHeaderClick = {
-
-                    }
+                    navigateToFeed = navController::openFeedViewScreen
                 )
             }
 
@@ -402,11 +383,11 @@ fun NavView(
     modifier: Modifier = Modifier,
     navController: NavHostController,
 
-    onFeedClick: (data: Feed) -> Unit,
-    onEpisodeClick: (data: Episode) -> Unit,
+    navigateToFeedView: (feedId: Long) -> Unit,
+    onEpisodeClick: (episodeId: Long) -> Unit,
 
     isEpisodesFolderOpen: Boolean,
-    onEpisodesFolderClick: () -> Unit,
+    openEpisodeFolder: () -> Unit,
 ) {
     NavHost(
         modifier = modifier,
@@ -425,8 +406,8 @@ fun NavView(
             LibraryScreen(
                 modifier = Modifier,
                 isEpisodesFolderOpen = isEpisodesFolderOpen,
-                onEpisodesFolderClick = onEpisodesFolderClick,
-                onFeedClick = onFeedClick,
+                openEpisodeFolder = openEpisodeFolder,
+                navigateToFeedView = navigateToFeedView,
                 onEpisodeClick = onEpisodeClick
             )
         }
@@ -439,7 +420,7 @@ fun NavView(
         composable<FeedGrid> {
             FeedGridScreen(
                 modifier = Modifier,
-                onFeedClick = onFeedClick
+                navigateToFeedView = navigateToFeedView
             )
         }
     }
@@ -500,29 +481,13 @@ private fun NavBackStackEntry.title(): String? {
     }
 }
 
-private fun NavHostController.openFeedViewScreen(
-    id: Long,
-    title: String,
-    author: String,
-    description: String,
-    imageUrl: String,
-) {
-    navigate(
-        FeedView(
-            feedId = id,
-            title = title,
-            author = author,
-            description = description,
-            imageUrl = imageUrl
-        )
-    )
+private fun NavHostController.openFeedViewScreen(id: Long) {
+    navigate(FeedView(feedId = id))
 }
 
-@OptIn(UnstableApi::class)
-private fun Player.setEpisode(data: Episode) {
+private fun Player.setEpisode(data: Episode.Data) {
     val mediaMetadata = MediaMetadata.Builder()
         .setTitle(data.title)
-        .setAuthor(data.author)
         .setDescription(data.description)
         .setArtworkUri(data.artworkUrl.toUri())
         .build()

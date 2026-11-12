@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -65,7 +67,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
@@ -75,27 +76,32 @@ import com.calmperson.typography.ShimmerBox
 fun FeedViewScreen(
     modifier: Modifier,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
-    onEpisodeClick: (data: Episode) -> Unit
+    onEpisodeClick: (episodeId: Long) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    when (state) {
-        FeedViewScreenState.Loading -> {
-            Text(text = "Loading..")
-        }
+    BoxWithConstraints(
+        modifier = modifier
+    ) {
+        when (state) {
+            FeedViewScreenState.Loading -> {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .align(Alignment.TopCenter)
+                )
+            }
 
-        is FeedViewScreenState.Error -> {
-            Text(text = (state as FeedViewScreenState.Error).message)
-        }
+            is FeedViewScreenState.Error -> {
+                Text(text = (state as FeedViewScreenState.Error).message)
+            }
 
-        is FeedViewScreenState.Ready -> {
-            BoxWithConstraints(
-                modifier = modifier
-            ) {
+            is FeedViewScreenState.Ready -> {
                 EpisodeList(
                     modifier = Modifier.fillMaxSize(),
                     height = this.maxHeight,
-                    episodes = (state as FeedViewScreenState.Ready).episodes,
+                    uiState = state as FeedViewScreenState.Ready,
                     onEpisodeClick = onEpisodeClick,
                     viewModel = viewModel
                 )
@@ -166,8 +172,8 @@ private fun Header(
 private fun EpisodeList(
     modifier: Modifier,
     height: Dp,
-    episodes: List<EpisodeUiModel>,
-    onEpisodeClick: (data: Episode) -> Unit,
+    uiState: FeedViewScreenState.Ready,
+    onEpisodeClick: (episodeId: Long) -> Unit,
     viewModel: FeedViewScreenViewModel
 ) {
     val isSubscribed by viewModel.isSubscribed.collectAsStateWithLifecycle()
@@ -198,7 +204,7 @@ private fun EpisodeList(
                     }
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, headerHeightPx),
-                imageUrl = viewModel.imageUrl
+                imageUrl = uiState.imageUrl
             )
         }
 
@@ -218,7 +224,7 @@ private fun EpisodeList(
                     Text(
                         modifier = Modifier
                             .wrapContentSize(),
-                        text = viewModel.title,
+                        text = uiState.title,
                         style = MaterialTheme.typography.titleLarge,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
@@ -226,7 +232,7 @@ private fun EpisodeList(
                     Text(
                         modifier = Modifier
                             .wrapContentSize(),
-                        text = viewModel.author,
+                        text = uiState.author,
                         style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
@@ -241,7 +247,7 @@ private fun EpisodeList(
                             if (isSubscribed) {
                                 viewModel.unsubscribe()
                             } else {
-                                viewModel.subscribe()
+                                viewModel.subscribe(uiState)
                             }
                         },
                         label = {
@@ -270,26 +276,18 @@ private fun EpisodeList(
         }
 
         when (selectedTabIndex) {
-            0 -> itemsIndexed(episodes) { index, episode ->
+            0 -> itemsIndexed(uiState.episodes) { index, episode ->
                 Episode(
                     modifier = Modifier.clickable {
-                        onEpisodeClick.invoke(
-                            Episode(
-                                id = episode.id,
-                                author = viewModel.author,
-                                title = episode.title,
-                                description = episode.description,
-                                artworkUrl = episode.artworkUrl,
-                                sourceUrl = episode.sourceUrl
-                            )
-                        )
+                        onEpisodeClick.invoke(episode.id)
                     },
                     context = context,
                     data = episode,
+                    author = uiState.author,
                     viewModel = viewModel
                 )
 
-                if (index < episodes.lastIndex) {
+                if (index < uiState.episodes.lastIndex) {
                     HorizontalDivider(thickness = 1.dp)
                 }
             }
@@ -302,7 +300,7 @@ private fun EpisodeList(
                         .fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium,
                     text = buildAnnotatedString {
-                        append(Html.fromHtml(viewModel.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                        append(Html.fromHtml(uiState.description, Html.FROM_HTML_MODE_COMPACT).toString())
                     }
                 )
             }
@@ -316,6 +314,7 @@ fun Episode(
     modifier: Modifier,
     context: Context,
     data: EpisodeUiModel,
+    author: String,
     viewModel: FeedViewScreenViewModel
 ) {
     Column(
@@ -371,7 +370,7 @@ fun Episode(
                         if (data.isLiked) {
                             viewModel.unlikeEpisode(data)
                         } else {
-                            viewModel.likeEpisode(data)
+                            viewModel.likeEpisode(data, author)
                         }
                     },
                 ) {

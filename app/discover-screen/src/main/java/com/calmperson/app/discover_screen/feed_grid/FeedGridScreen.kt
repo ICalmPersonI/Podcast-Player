@@ -46,7 +46,7 @@ import com.calmperson.typography.ShimmerBox
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
     viewModel: FeedGridViewModel = hiltViewModel(),
-    onFeedClick: (data: Feed) -> Unit,
+    navigateToFeedView: (feedId: Long) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -70,7 +70,7 @@ fun FeedGridScreen(
                 FeedGrid(
                     modifier = Modifier.fillMaxSize(),
                     feedList = (state as FeedGridScreenState.Ready).data,
-                    onFeedItemClick = onFeedClick
+                    navigateToFeedView = navigateToFeedView
                 )
             }
         }
@@ -81,7 +81,7 @@ fun FeedGridScreen(
 private fun FeedGrid(
     modifier: Modifier,
     feedList: FeedList,
-    onFeedItemClick: (data: Feed) -> Unit
+    navigateToFeedView: (feedId: Long) -> Unit
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -94,15 +94,7 @@ private fun FeedGrid(
                 modifier = Modifier
                     .wrapContentHeight()
                     .clickable {
-                        onFeedItemClick.invoke(
-                            Feed(
-                                id = item.id,
-                                title = item.title,
-                                author = item.author,
-                                description = item.description,
-                                imageUrl = item.imageUrl
-                            )
-                        )
+                        navigateToFeedView.invoke(item.id)
                     },
                 data = item
             )

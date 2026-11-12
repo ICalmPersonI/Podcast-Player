@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,13 +24,8 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
@@ -57,9 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.podcast_details_screen.Episode
-import com.calmperson.podcast_details_screen.FeedViewScreenViewModel
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.typography.R
 import com.calmperson.typography.R.string
@@ -72,8 +63,7 @@ fun FeedViewScreenSearchBar(
     modifier: Modifier = Modifier,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    author: String,
-    onEpisodeClick: (data: Episode) -> Unit,
+    onEpisodeClick: (episodeId: Long) -> Unit,
     viewModel: FeedViewScreenSearchBarViewModel = hiltViewModel(),
 ) {
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
@@ -122,16 +112,7 @@ fun FeedViewScreenSearchBar(
                     itemsIndexed(episodes) { index, episode ->
                         Episode(
                             modifier = Modifier.clickable {
-                                onEpisodeClick.invoke(
-                                    Episode(
-                                        id = episode.id,
-                                        author = author,
-                                        title = episode.title,
-                                        description = episode.description,
-                                        artworkUrl = episode.artworkUrl,
-                                        sourceUrl = episode.sourceUrl
-                                    )
-                                )
+                                onEpisodeClick.invoke(episode.id)
                             },
                             context = context,
                             data = episode
