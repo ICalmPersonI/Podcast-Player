@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,28 +30,38 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -61,54 +74,137 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.navigation.FeedView
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
+import com.calmperson.podcast_details_screen.search_bar.FeedViewScreenSearchBar
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(
+    modifier: Modifier = Modifier,
+    onEpisodeClick: (episodeId: Long) -> Unit,
+    popBackStack: () -> Unit
+) {
+    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        TopAppBar(
+            modifier = modifier,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent
+            ),
+            title = {},
+            navigationIcon = {
+                IconButton(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(48.dp)
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            shape = CircleShape
+                        ),
+                    onClick = popBackStack
+                ) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+            },
+            actions = {
+                IconButton(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .padding(end = 8.dp)
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            shape = CircleShape
+                        ),
+                    onClick = { isSearchBarExpanded = true },
+                ) {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search"
+                    )
+                }
+            }
+        )
+
+        FeedViewScreenSearchBar(
+            modifier = Modifier.fillMaxWidth(),
+            onExpandedChange = { value -> isSearchBarExpanded = value},
+            expanded = isSearchBarExpanded,
+            onEpisodeClick = onEpisodeClick
+        )
+    }
+}
 
 @Composable
 fun FeedViewScreen(
     modifier: Modifier,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
-    onEpisodeClick: (episodeId: Long) -> Unit
+    onEpisodeClick: (episodeId: Long) -> Unit,
+    popBackStack: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    BoxWithConstraints(
-        modifier = modifier
-    ) {
-        when (state) {
-            FeedViewScreenState.Loading -> {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .align(Alignment.TopCenter)
-                )
-            }
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                onEpisodeClick = onEpisodeClick,
+                popBackStack = popBackStack
+            )
+        }
+    ) { innerPadding ->
+        BoxWithConstraints(
+            modifier = Modifier.padding(
+                top = 0.dp,
+                start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
+                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
+                bottom = innerPadding.calculateBottomPadding()
+            ).consumeWindowInsets(innerPadding)
+        ) {
+            when (state) {
+                FeedViewScreenState.Loading -> {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .align(Alignment.TopCenter)
+                    )
+                }
 
-            is FeedViewScreenState.Error -> {
-                Text(text = (state as FeedViewScreenState.Error).message)
-            }
+                is FeedViewScreenState.Error -> {
+                    Text(text = (state as FeedViewScreenState.Error).message)
+                }
 
-            is FeedViewScreenState.Ready -> {
-                EpisodeList(
-                    modifier = Modifier.fillMaxSize(),
-                    height = this.maxHeight,
-                    uiState = state as FeedViewScreenState.Ready,
-                    onEpisodeClick = onEpisodeClick,
-                    viewModel = viewModel
-                )
+                is FeedViewScreenState.Ready -> {
+                    EpisodeList(
+                        modifier = Modifier.fillMaxSize(),
+                        height = this.maxHeight,
+                        uiState = state as FeedViewScreenState.Ready,
+                        onEpisodeClick = onEpisodeClick,
+                        viewModel = viewModel
+                    )
+                }
             }
         }
     }
-
 }
 
 private fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {

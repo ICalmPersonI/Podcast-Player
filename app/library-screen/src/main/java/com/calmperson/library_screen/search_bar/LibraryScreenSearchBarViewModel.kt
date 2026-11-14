@@ -2,6 +2,7 @@ package com.calmperson.library_screen.search_bar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.library_screen.Folder
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,8 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -36,24 +35,24 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
     val searchResult: StateFlow<SearchResult?>
         get() = _searchResult.asStateFlow()
 
-    private val mode: MutableStateFlow<SearchBarMode> = MutableStateFlow(SearchBarMode.Feeds)
+    private val folder: MutableStateFlow<Folder> = MutableStateFlow(Folder.Feeds)
 
     init {
         viewModelScope.launch {
             combine(
-                mode,
+                folder,
                 _searchBarTextFiled.debounce(100.milliseconds)
             ) { (mode, query) ->
-                Pair(mode as SearchBarMode, query as String)
-            }.onEach { (mode, query) ->
+                Pair(mode as Folder, query as String)
+            }.onEach { (folder, query) ->
                 if (query.isBlank()) {
                     _searchResult.value = null
                     return@onEach
                 }
                 withContext(Dispatchers.IO) {
-                    _searchResult.value = when (mode) {
-                        SearchBarMode.Episodes -> SearchResult.Episodes(episodeRepository.findByPrefix(query))
-                        SearchBarMode.Feeds -> SearchResult.Feeds(feedRepository.findByPrefix(query))
+                    _searchResult.value = when (folder) {
+                        Folder.Feeds -> SearchResult.Feeds(feedRepository.findByPrefix(query))
+                        Folder.Episodes -> SearchResult.Episodes(episodeRepository.findByPrefix(query))
                     }
                 }
 
@@ -65,8 +64,8 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         _searchBarTextFiled.value = value
     }
 
-    fun setMode(mode: SearchBarMode) {
-        this.mode.value = mode
+    fun setFolder(folder: Folder) {
+        this.folder.value = folder
     }
 
 }

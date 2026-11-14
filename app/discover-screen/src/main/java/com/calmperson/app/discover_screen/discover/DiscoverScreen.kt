@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,12 +16,19 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,38 +38,77 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.typography.theme.Dimens
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(
+    modifier: Modifier = Modifier,
+    navigateToFeedView: (feedId: Long) -> Unit,
+) {
+    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        TopAppBar(
+            modifier = modifier,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = {}
+        )
+
+        DiscoveryScreenSearchBar(
+            modifier = Modifier.fillMaxWidth(),
+            onExpandedChange = { value -> isSearchBarExpanded = value },
+            expanded = isSearchBarExpanded,
+            navigateToFeedView = navigateToFeedView
+        )
+    }
+}
 @Composable
 fun DiscoveryScreen(
     modifier: Modifier,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
-    onCategoryClick: (categoryId: Long) -> Unit
+    navigateToFeedView: (feedId: Long) -> Unit,
+    navigateToFeedGrid: (categoryId: Long) -> Unit,
+    bottomBar: @Composable (() -> Unit) = { }
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
 
-    Box(
-        modifier = modifier
-    ) {
-        when (state) {
-            DiscoverScreenState.Loading -> {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .align(Alignment.TopCenter)
-                )
-            }
-            is DiscoverScreenState.Error -> {
-                Text(text = (state as DiscoverScreenState.Error).message)
-            }
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigateToFeedView = navigateToFeedView
+            )
+        },
+        bottomBar = bottomBar
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+        ) {
+            when (state) {
+                DiscoverScreenState.Loading -> {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .align(Alignment.TopCenter)
+                    )
+                }
+                is DiscoverScreenState.Error -> {
+                    Text(text = (state as DiscoverScreenState.Error).message)
+                }
 
-            is DiscoverScreenState.Ready -> {
-                Categories(
-                    modifier = Modifier.fillMaxSize(),
-                    categories = (state as DiscoverScreenState.Ready).categories,
-                    onCategoryClick = onCategoryClick
-                )
+                is DiscoverScreenState.Ready -> {
+                    Categories(
+                        modifier = Modifier.fillMaxSize(),
+                        categories = (state as DiscoverScreenState.Ready).categories,
+                        navigateToFeedGrid = navigateToFeedGrid
+                    )
+                }
             }
         }
     }
@@ -72,7 +119,7 @@ fun DiscoveryScreen(
 private fun Categories(
     modifier: Modifier,
     categories: List<CategoryGroupUi>,
-    onCategoryClick: (categoryId: Long) -> Unit
+    navigateToFeedGrid: (categoryId: Long) -> Unit
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -96,7 +143,7 @@ private fun Categories(
                     modifier = Modifier.wrapContentHeight(),
                     title = item.name,
                     index = index,
-                    onClick = { onCategoryClick.invoke(item.id) }
+                    onClick = { navigateToFeedGrid.invoke(item.id) }
                 )
             }
         }

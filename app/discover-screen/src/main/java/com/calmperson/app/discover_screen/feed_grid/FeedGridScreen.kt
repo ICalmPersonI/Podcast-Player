@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,14 +17,22 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -36,42 +45,80 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.podcast_index.api.model.FeedList
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(
+    modifier: Modifier = Modifier,
+    navigateToFeedView: (feedId: Long) -> Unit,
+) {
+    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        TopAppBar(
+            modifier = modifier,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            title = {}
+        )
+
+        DiscoveryScreenSearchBar(
+            modifier = Modifier.fillMaxWidth(),
+            onExpandedChange = { value -> isSearchBarExpanded = value },
+            expanded = isSearchBarExpanded,
+            navigateToFeedView = navigateToFeedView
+        )
+    }
+}
 
 @Composable
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
     viewModel: FeedGridViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
+    bottomBar: @Composable (() -> Unit) = { }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Box(
-        modifier = modifier
-    ) {
-        when (state) {
-            FeedGridScreenState.Loading -> {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .align(Alignment.TopCenter)
-                )
-            }
-            is FeedGridScreenState.Error -> {
-                Text(modifier = modifier, text = (state as FeedGridScreenState.Error).message)
-            }
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigateToFeedView = navigateToFeedView
+            )
+        },
+        bottomBar = bottomBar
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+        ) {
+            when (state) {
+                FeedGridScreenState.Loading -> {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .align(Alignment.TopCenter)
+                    )
+                }
+                is FeedGridScreenState.Error -> {
+                    Text(modifier = modifier, text = (state as FeedGridScreenState.Error).message)
+                }
 
-            is FeedGridScreenState.Ready -> {
-                FeedGrid(
-                    modifier = Modifier.fillMaxSize(),
-                    feedList = (state as FeedGridScreenState.Ready).data,
-                    navigateToFeedView = navigateToFeedView
-                )
+                is FeedGridScreenState.Ready -> {
+                    FeedGrid(
+                        modifier = Modifier.fillMaxSize(),
+                        feedList = (state as FeedGridScreenState.Ready).data,
+                        navigateToFeedView = navigateToFeedView
+                    )
+                }
             }
         }
     }

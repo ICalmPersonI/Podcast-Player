@@ -14,11 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,14 +23,12 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -45,13 +39,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -74,11 +68,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
-import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
-import com.calmperson.library_screen.search_bar.SearchBarMode
 import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
@@ -91,7 +82,6 @@ import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.player.PlayerViewModel
 import com.calmperson.podcast_details_screen.FeedViewScreen
-import com.calmperson.podcast_details_screen.search_bar.FeedViewScreenSearchBar
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
@@ -148,9 +138,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             PodcastPlayerTheme {
                 val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
                 MainScreen(
                     navController = navController,
-                    mediaController = mediaController
+                    mediaController = mediaController,
+                    navBackStackEntry = navBackStackEntry
                 )
             }
         }
@@ -160,10 +152,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(
     navController: NavHostController,
+    navBackStackEntry: NavBackStackEntry?,
     mediaController: StateFlow<MediaController?>
 ) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-
     val playerViewModel: PlayerViewModel = hiltViewModel()
     val episode by playerViewModel.episode.collectAsStateWithLifecycle()
     val mediaController by mediaController.collectAsStateWithLifecycle()
@@ -173,8 +164,8 @@ fun MainScreen(
     LaunchedEffect(episode) {
         when (episode) {
             UiState.Idle,
-            UiState.Loading -> { }
-            is UiState.Error -> { }
+            UiState.Loading -> {}
+            is UiState.Error -> {}
             is UiState.Success<Episode.Data> -> mediaController?.setEpisode((episode as UiState.Success<Episode.Data>).data)
         }
     }
@@ -184,218 +175,73 @@ fun MainScreen(
         onChangeMetadata = { metadata -> playerMetadata = metadata }
     )
 
+
     var isPlayerScreenOpen by rememberSaveable { mutableStateOf(false) }
 
-
-    var isLibraryScreenIsEpisodesFolderOpen by rememberSaveable { mutableStateOf(false) }
-
-    Scaffold(
+    Box(
         modifier = Modifier.fillMaxSize(),
-        topBar = {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                val title = navBackStackEntry?.title()
-                val dest = navBackStackEntry?.destination ?: return@Box
+    ) {
+        NavView(
+            modifier = Modifier.fillMaxSize(),
+            navController = navController,
+            navBackStackEntry = navBackStackEntry,
+            navigateToFeedView = { feedId ->
+                navController.navigate(FeedView(feedId))
+            },
+            onEpisodeClick = playerViewModel::requestEpisode,
+        )
 
-                var discoverScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-                var feedViewScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-                var libraryScreenSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
-                TopBar(
-                    onNavigationButtonClick = {
-                        when {
-                            isPlayerScreenOpen -> isPlayerScreenOpen = false
-                            isLibraryScreenIsEpisodesFolderOpen -> isLibraryScreenIsEpisodesFolderOpen = false
-                            else -> navController.popBackStack()
-                        }
-                    },
-                    isNavigationButtonEnabled = isPlayerScreenOpen || isLibraryScreenIsEpisodesFolderOpen || (!dest.hasRoute<BottomBarItem.Discover>() && !dest.hasRoute<BottomBarItem.Library>()),
-                    title = title,
-                    isTransparent = isPlayerScreenOpen || title == null,
-                    actions = {
-                        when {
-                            dest.hasRoute<FeedView>() -> {
-                                IconButton(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .padding(end = 8.dp)
-                                        .background(
-                                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            shape = CircleShape
-                                        ),
-                                    onClick = { feedViewScreenSearchBarExpanded = true },
-                                ) {
-                                    Icon(
-                                        modifier = Modifier.size(24.dp),
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = "Search"
-                                    )
-                                }
-                            }
-                        }
-                    }
-                )
-
-                if (isPlayerScreenOpen) return@Scaffold
-                when {
-                    dest.hasRoute<BottomBarItem.Discover>() -> {
-                        DiscoveryScreenSearchBar(
-                            modifier = Modifier.fillMaxWidth(),
-                            onExpandedChange = { value -> discoverScreenSearchBarExpanded = value },
-                            expanded = discoverScreenSearchBarExpanded,
-                            navigateToFeedView = navController::openFeedViewScreen
-                        )
-                    }
-                    dest.hasRoute<FeedView>() -> {
-                        FeedViewScreenSearchBar(
-                            modifier = Modifier.fillMaxWidth(),
-                            onExpandedChange = { value -> feedViewScreenSearchBarExpanded = value},
-                            expanded = feedViewScreenSearchBarExpanded,
-                            onEpisodeClick = playerViewModel::requestEpisode
-                        )
-                    }
-                    dest.hasRoute<BottomBarItem.Library>() -> {
-                        LibraryScreenSearchBar(
-                            modifier = Modifier.fillMaxWidth(),
-                            mode = if (isLibraryScreenIsEpisodesFolderOpen) SearchBarMode.Episodes else SearchBarMode.Feeds,
-                            navigateToFeedView = navController::openFeedViewScreen,
-                            onEpisodeClick = playerViewModel::requestEpisode,
-                            onExpandedChange = { value -> libraryScreenSearchBarExpanded = value},
-                            expanded = libraryScreenSearchBarExpanded
-                        )
-                    }
+        val withMedia = playerState is PlayerState.WithMedia
+        AnimatedVisibility(
+            visible = isPlayerScreenOpen && withMedia,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            PlayerControlScreen(
+                modifier = Modifier.fillMaxSize(),
+                playerState = playerState as PlayerState.WithMedia,
+                player = mediaController!!,
+                navigateToFeed = { feedId ->
+                    isPlayerScreenOpen = false
+                    navController.navigate(FeedView(feedId))
+                },
+                popBackStack = {
+                    isPlayerScreenOpen = false
                 }
-            }
-        },
-        bottomBar = {
-            if (isPlayerScreenOpen) return@Scaffold
-            BottomBar(
-                navController = navController,
-                navBackStackEntry = navBackStackEntry
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(
-                    top = if (navBackStackEntry?.destination?.hasRoute<FeedView>() == true || isPlayerScreenOpen) 0.dp else innerPadding.calculateTopPadding(),
-                    start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                    end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                    bottom = innerPadding.calculateBottomPadding()
-                ).consumeWindowInsets(innerPadding)
+        BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
+
+        AnimatedVisibility(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            visible = !isPlayerScreenOpen && withMedia,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
         ) {
-            if (!isPlayerScreenOpen) {
-                NavView(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(Dimens.SpacingSurface),
-                    navController = navController,
-
-                    navigateToFeedView = navController::openFeedViewScreen,
-                    onEpisodeClick = playerViewModel::requestEpisode,
-
-                    isEpisodesFolderOpen = isLibraryScreenIsEpisodesFolderOpen,
-                    openEpisodeFolder = { isLibraryScreenIsEpisodesFolderOpen = true }
-                )
-            }
-
-            val withMedia = playerState is PlayerState.WithMedia
-            AnimatedVisibility(
-                visible = isPlayerScreenOpen && withMedia,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                PlayerControlScreen(
-                    modifier = Modifier.fillMaxSize().padding(Dimens.SpacingSurface),
-                    playerState = playerState as PlayerState.WithMedia,
-                    player = mediaController!!,
-                    navigateToFeed = { feedId ->
-                        isPlayerScreenOpen = false
-                        navController.openFeedViewScreen(feedId)
-                    }
-                )
-            }
-
-            AnimatedVisibility(
-                visible = !isPlayerScreenOpen && withMedia,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                PlayerMiniControlPane(
-                    modifier = Modifier
-                        .wrapContentHeight()
-                        .fillMaxWidth(),
-                    state = playerState,
-                    metadata = playerMetadata,
-                    player = mediaController!!,
-                    onClick = { isPlayerScreenOpen = true }
-                )
-            }
-
-            BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
-            BackHandler(enabled = isLibraryScreenIsEpisodesFolderOpen) { isLibraryScreenIsEpisodesFolderOpen = false }
+            PlayerMiniControlPane(
+                modifier = Modifier
+                    .wrapContentHeight()
+                    .fillMaxWidth(),
+                state = playerState,
+                metadata = playerMetadata,
+                player = mediaController!!,
+                onClick = { isPlayerScreenOpen = true }
+            )
         }
     }
-}
 
-@kotlin.OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TopBar(
-    modifier: Modifier = Modifier,
-    onNavigationButtonClick: () -> Unit,
-    isNavigationButtonEnabled: Boolean,
-    isTransparent: Boolean,
-    title: String? = null,
-    actions: @Composable (RowScope.() -> Unit) = {},
-) {
-    TopAppBar(
-        modifier = modifier,
-        colors = if (isTransparent) {
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            )
-        } else {
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface
-            )
-        },
-        navigationIcon = {
-            if (isNavigationButtonEnabled) {
-                IconButton(
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(48.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = CircleShape
-                        ),
-                    onClick = onNavigationButtonClick
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
-                    )
-                }
-            }
-        },
-        title = { },
-        actions = actions
-    )
 }
 
 @OptIn(UnstableApi::class)
 @Composable
 fun NavView(
     modifier: Modifier = Modifier,
+
     navController: NavHostController,
+    navBackStackEntry: NavBackStackEntry?,
 
     navigateToFeedView: (feedId: Long) -> Unit,
-    onEpisodeClick: (episodeId: Long) -> Unit,
-
-    isEpisodesFolderOpen: Boolean,
-    openEpisodeFolder: () -> Unit,
+    onEpisodeClick: (episodeId: Long) -> Unit
 ) {
     NavHost(
         modifier = modifier,
@@ -405,24 +251,37 @@ fun NavView(
         composable<BottomBarItem.Discover> {
             DiscoveryScreen(
                 modifier = Modifier,
-                onCategoryClick = { categoryId ->
+                navigateToFeedView = navigateToFeedView,
+                navigateToFeedGrid = { categoryId ->
                     navController.navigate(FeedGrid(categoryId))
+                },
+                bottomBar = {
+                    BottomBar(
+                        navController = navController,
+                        navBackStackEntry = navBackStackEntry
+                    )
                 }
             )
         }
         composable<BottomBarItem.Library> {
             LibraryScreen(
                 modifier = Modifier,
-                isEpisodesFolderOpen = isEpisodesFolderOpen,
-                openEpisodeFolder = openEpisodeFolder,
                 navigateToFeedView = navigateToFeedView,
-                onEpisodeClick = onEpisodeClick
+                onEpisodeClick = onEpisodeClick,
+                popBackStack = { navController.popBackStack() },
+                bottomBar = {
+                    BottomBar(
+                        navController = navController,
+                        navBackStackEntry = navBackStackEntry
+                    )
+                }
             )
         }
         composable<FeedView> {
             FeedViewScreen(
                 modifier = Modifier,
-                onEpisodeClick = onEpisodeClick
+                onEpisodeClick = onEpisodeClick,
+                popBackStack = { navController.popBackStack() },
             )
         }
         composable<FeedGrid> {
@@ -477,20 +336,6 @@ fun BottomBar(
             )
         }
     }
-}
-
-private fun NavBackStackEntry.title(): String? {
-    val dest = this.destination
-
-    return when {
-        dest.hasRoute<BottomBarItem.Discover>() -> this.toRoute<BottomBarItem.Discover>().title
-        dest.hasRoute<BottomBarItem.Library>() -> this.toRoute<BottomBarItem.Library>().title
-        else -> null
-    }
-}
-
-private fun NavHostController.openFeedViewScreen(id: Long) {
-    navigate(FeedView(feedId = id))
 }
 
 private fun Player.setEpisode(data: Episode.Data) {

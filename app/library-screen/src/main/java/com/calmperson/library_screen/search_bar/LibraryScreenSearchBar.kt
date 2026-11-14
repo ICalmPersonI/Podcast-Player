@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.library_screen.Folder
 import com.calmperson.library_screen.episodeList
 import com.calmperson.library_screen.feedList
 import com.calmperson.typography.R
@@ -28,7 +29,7 @@ import com.calmperson.typography.R
 @Composable
 fun LibraryScreenSearchBar(
     modifier: Modifier = Modifier,
-    mode: SearchBarMode,
+    folder: Folder,
     navigateToFeedView: (feedId: Long) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
     expanded: Boolean,
@@ -40,9 +41,9 @@ fun LibraryScreenSearchBar(
     val textFieldValue by viewModel.searchBarTextField.collectAsStateWithLifecycle()
     val searchResult by viewModel.searchResult.collectAsStateWithLifecycle()
 
-    LaunchedEffect(mode) {
+    LaunchedEffect(folder) {
         viewModel.updateSearchBarTextField("")
-        viewModel.setMode(mode)
+        viewModel.setFolder(folder)
     }
 
     Box(

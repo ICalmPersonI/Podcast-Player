@@ -5,7 +5,6 @@ import android.net.Uri
 import android.text.Html
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,6 +15,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,19 +32,22 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,10 +57,12 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -70,6 +77,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -89,6 +97,7 @@ import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import kotlinx.coroutines.CoroutineScope
+import kotlin.OptIn
 import kotlin.time.Duration.Companion.milliseconds
 
 private fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {
@@ -114,15 +123,49 @@ private fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Fl
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopAppBar(
+    modifier: Modifier = Modifier,
+    popBackStack: () -> Unit
+) {
+    TopAppBar(
+        modifier = modifier.fillMaxWidth(),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent
+        ),
+        title = {},
+        navigationIcon = {
+            IconButton(
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .size(48.dp)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = CircleShape
+                    ),
+                onClick = popBackStack
+            ) {
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back"
+                )
+            }
+        }
+    )
+}
 
-@OptIn(UnstableApi::class)
+
 @Composable
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
     playerState: PlayerState.WithMedia,
     player: Player,
     navigateToFeed: (feedId: Long) -> Unit,
-    viewModel: PlayerControlScreenViewModel = hiltViewModel()
+    popBackStack: () -> Unit,
+    viewModel: PlayerControlScreenViewModel = hiltViewModel(),
 ) {
     val episodeId = playerState.mediaId
     LaunchedEffect(episodeId) {
@@ -131,32 +174,48 @@ fun PlayerControlScreen(
 
     val uiState by viewModel.state.collectAsStateWithLifecycle()
 
-    BoxWithConstraints(
-        modifier = modifier
-    ) {
-        when (uiState) {
-            UiState.Idle,
-            UiState.Loading -> {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .align(Alignment.TopCenter)
-                )
-            }
-            is UiState.Error -> {
-                Text((uiState as UiState.Error).message.toString())
-            }
-            is UiState.Success<*> -> {
-                MainContent(
-                    modifier = Modifier.fillMaxSize(),
-                    height = this.maxHeight,
-                    uiState = uiState as UiState.Success<PlayerControlScreenState>,
-                    viewModel = viewModel,
-                    playerState = playerState,
-                    player = player,
-                    navigateToFeed = navigateToFeed
-                )
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                popBackStack = popBackStack
+            )
+        }
+    ) { innerPadding ->
+        BoxWithConstraints(
+            modifier = Modifier.padding(
+                top = 0.dp,
+                start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
+                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
+                bottom = innerPadding.calculateBottomPadding()
+            ).consumeWindowInsets(innerPadding)
+        ) {
+            when (uiState) {
+                UiState.Idle,
+                UiState.Loading -> {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .align(Alignment.TopCenter)
+                    )
+                }
+
+                is UiState.Error -> {
+                    Text((uiState as UiState.Error).message.toString())
+                }
+
+                is UiState.Success<*> -> {
+                    MainContent(
+                        modifier = Modifier.fillMaxSize(),
+                        height = this.maxHeight,
+                        uiState = uiState as UiState.Success<PlayerControlScreenState>,
+                        viewModel = viewModel,
+                        playerState = playerState,
+                        player = player,
+                        navigateToFeed = navigateToFeed
+                    )
+                }
             }
         }
     }
@@ -283,7 +342,7 @@ fun MainContent(
 }
 
 
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun ProgressSliderPane(
     modifier: Modifier,
@@ -446,7 +505,7 @@ private fun ControlButtons(
  * I took the implementation of [androidx.media3.ui.compose.material3.indicator.ProgressSlider]
  * and customized it for my purposes.
  */
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 fun ProgressSlider(
     player: Player?,
