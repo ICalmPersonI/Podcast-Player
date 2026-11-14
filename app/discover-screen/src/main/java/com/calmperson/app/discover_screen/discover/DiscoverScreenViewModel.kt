@@ -2,9 +2,12 @@ package com.calmperson.app.discover_screen.discover
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.app.discover_screen.model.CategoryGroup
+import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Categories
+import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,21 +20,22 @@ class DiscoverScreenViewModel @Inject constructor(
     podcastIndexRepository: PodcastIndexRepository
 ) : ViewModel() {
 
-    val categories: StateFlow<DiscoverScreenState> = podcastIndexRepository.getCategories()
+    val categories: StateFlow<UiState<List<CategoryGroupUiModel>>> = podcastIndexRepository.getCategories()
         .map { result ->
             when (result) {
-                NetworkResult.Loading -> DiscoverScreenState.Loading
-                is NetworkResult.Error -> DiscoverScreenState.Error(result.exception.message ?: "Something went wrong")
-                is NetworkResult.Success<Categories> -> DiscoverScreenState.Ready(result.data.list.toCategoryGroups())
+                NetworkResult.Loading -> UiState.Loading
+                is NetworkResult.Error -> UiState.Error(result.exception.message)
+                is NetworkResult.Success<Categories> -> UiState.Success(
+                    data = result.data.list.toCategoryGroups()
+                )
             }
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = DiscoverScreenState.Loading
+            initialValue = UiState.Loading
         )
 
-    private fun List<Categories.Category>.toCategoryGroups(): List<CategoryGroupUi> {
-
+    private fun List<Categories.Category>.toCategoryGroups(): List<CategoryGroupUiModel> {
         val categoriesById = associateBy { it.id }
 
         val assignedIds = CategoryGroup.entries
@@ -43,7 +47,7 @@ class DiscoverScreenViewModel @Inject constructor(
             .filter { it != CategoryGroup.OTHER }
             .map { group ->
 
-                CategoryGroupUi(
+                CategoryGroupUiModel(
                     group = group,
                     categories = group.categoryIds
                         .mapNotNull(categoriesById::get)
@@ -54,7 +58,7 @@ class DiscoverScreenViewModel @Inject constructor(
 
         return groups + if (unknownCategories.isNotEmpty()) {
             listOf(
-                CategoryGroupUi(
+                CategoryGroupUiModel(
                     group = CategoryGroup.OTHER,
                     categories = unknownCategories
                 )

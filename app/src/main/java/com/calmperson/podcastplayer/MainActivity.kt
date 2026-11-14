@@ -12,26 +12,15 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,14 +28,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -66,7 +52,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
@@ -74,7 +59,7 @@ import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
 import com.calmperson.navigation.FeedGrid
-import com.calmperson.player.PlaybackService
+import com.calmperson.player.PlayerPlaybackService
 import com.calmperson.player.player_control_screen.PlayerControlScreen
 import com.calmperson.player.PlayerMetadata
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
@@ -83,7 +68,6 @@ import com.calmperson.player.PlayerStateListener
 import com.calmperson.player.PlayerViewModel
 import com.calmperson.podcast_details_screen.FeedViewScreen
 import com.calmperson.typography.UiState
-import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
@@ -104,7 +88,7 @@ class MainActivity : ComponentActivity() {
 
         val token = SessionToken(
             this,
-            ComponentName(this, PlaybackService::class.java)
+            ComponentName(this, PlayerPlaybackService::class.java)
         )
         val future = MediaController.Builder(this, token).buildAsync()
 
@@ -166,7 +150,10 @@ fun MainScreen(
             UiState.Idle,
             UiState.Loading -> {}
             is UiState.Error -> {}
-            is UiState.Success<Episode.Data> -> mediaController?.setEpisode((episode as UiState.Success<Episode.Data>).data)
+            is UiState.Success<Episode.Data> -> {
+                val episode = (episode as UiState.Success<Episode.Data>).data
+                mediaController?.setEpisode(episode)
+            }
         }
     }
     PlayerStateListener(
@@ -175,12 +162,13 @@ fun MainScreen(
         onChangeMetadata = { metadata -> playerMetadata = metadata }
     )
 
-
-    var isPlayerScreenOpen by rememberSaveable { mutableStateOf(false) }
+    var isPlayerControlScreenOpen by rememberSaveable { mutableStateOf(false) }
 
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
+        val withMedia = playerState is PlayerState.WithMedia
+
         NavView(
             modifier = Modifier.fillMaxSize(),
             navController = navController,
@@ -189,11 +177,29 @@ fun MainScreen(
                 navController.navigate(FeedView(feedId))
             },
             onEpisodeClick = playerViewModel::requestEpisode,
+            playerMiniControlPane = { modifier ->
+                AnimatedVisibility(
+                    modifier = modifier,
+                    visible = !isPlayerControlScreenOpen && withMedia,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    PlayerMiniControlPane(
+                        modifier = Modifier.wrapContentHeight().fillMaxWidth(),
+                        state = playerState,
+                        metadata = playerMetadata,
+                        player = mediaController!!,
+                        onClick = { isPlayerControlScreenOpen = true }
+                    )
+                }
+            },
+            playerControlScreenBackHandler = {
+                BackHandler(enabled = isPlayerControlScreenOpen) { isPlayerControlScreenOpen = false }
+            }
         )
 
-        val withMedia = playerState is PlayerState.WithMedia
         AnimatedVisibility(
-            visible = isPlayerScreenOpen && withMedia,
+            visible = isPlayerControlScreenOpen && withMedia,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
@@ -202,30 +208,12 @@ fun MainScreen(
                 playerState = playerState as PlayerState.WithMedia,
                 player = mediaController!!,
                 navigateToFeed = { feedId ->
-                    isPlayerScreenOpen = false
+                    isPlayerControlScreenOpen = false
                     navController.navigate(FeedView(feedId))
                 },
                 popBackStack = {
-                    isPlayerScreenOpen = false
+                    isPlayerControlScreenOpen = false
                 }
-            )
-        }
-        BackHandler(enabled = isPlayerScreenOpen) { isPlayerScreenOpen = false }
-
-        AnimatedVisibility(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            visible = !isPlayerScreenOpen && withMedia,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            PlayerMiniControlPane(
-                modifier = Modifier
-                    .wrapContentHeight()
-                    .fillMaxWidth(),
-                state = playerState,
-                metadata = playerMetadata,
-                player = mediaController!!,
-                onClick = { isPlayerScreenOpen = true }
             )
         }
     }
@@ -241,7 +229,10 @@ fun NavView(
     navBackStackEntry: NavBackStackEntry?,
 
     navigateToFeedView: (feedId: Long) -> Unit,
-    onEpisodeClick: (episodeId: Long) -> Unit
+    onEpisodeClick: (episodeId: Long) -> Unit,
+
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerControlScreenBackHandler: @Composable () -> Unit
 ) {
     NavHost(
         modifier = modifier,
@@ -260,7 +251,9 @@ fun NavView(
                         navController = navController,
                         navBackStackEntry = navBackStackEntry
                     )
-                }
+                },
+                playerMiniControlPane = playerMiniControlPane,
+                playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
         composable<BottomBarItem.Library> {
@@ -274,7 +267,9 @@ fun NavView(
                         navController = navController,
                         navBackStackEntry = navBackStackEntry
                     )
-                }
+                },
+                playerMiniControlPane = playerMiniControlPane,
+                playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
         composable<FeedView> {
@@ -282,12 +277,17 @@ fun NavView(
                 modifier = Modifier,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
+                playerMiniControlPane = playerMiniControlPane,
+                playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
         composable<FeedGrid> {
             FeedGridScreen(
                 modifier = Modifier,
-                navigateToFeedView = navigateToFeedView
+                navigateToFeedView = navigateToFeedView,
+                popBackStack = { navController.popBackStack() },
+                playerMiniControlPane = playerMiniControlPane,
+                playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
     }

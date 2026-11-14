@@ -14,4 +14,6 @@
     <string name="unfollow">Unfollow</string>
     <string name="toast_feature_coming_soon">Coming soon!</string>
     <string name="something_went_wrong">Something went wrong.</string>
+    <string name="return_back">Return back</string>
+    <string name="episodes_folder_image">Episodes folder image</string>
 </resources>

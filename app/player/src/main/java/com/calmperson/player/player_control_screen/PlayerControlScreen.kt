@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,7 +58,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,6 +91,8 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.calmperson.player.PlayerState
+import com.calmperson.typography.NetworkError
+import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
@@ -139,8 +141,8 @@ private fun TopAppBar(
         navigationIcon = {
             IconButton(
                 modifier = Modifier
-                    .padding(start = 8.dp)
-                    .size(48.dp)
+                    .padding(start = Dimens.SpacingInternal)
+                    .size(Dimens.MinClickableItemSize)
                     .background(
                         MaterialTheme.colorScheme.surfaceContainerHighest,
                         shape = CircleShape
@@ -148,9 +150,9 @@ private fun TopAppBar(
                 onClick = popBackStack
             ) {
                 Icon(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back"
+                    contentDescription = stringResource(R.string.return_back)
                 )
             }
         }
@@ -182,8 +184,8 @@ fun PlayerControlScreen(
             )
         }
     ) { innerPadding ->
-        BoxWithConstraints(
-            modifier = Modifier.padding(
+        Box(
+            modifier = Modifier.fillMaxSize().padding(
                 top = 0.dp,
                 start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                 end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
@@ -193,28 +195,42 @@ fun PlayerControlScreen(
             when (uiState) {
                 UiState.Idle,
                 UiState.Loading -> {
-                    LinearProgressIndicator(
+                    CircularProgressIndicator(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .align(Alignment.TopCenter)
+                            .size(Dimens.IconSizeL)
+                            .align(Alignment.Center)
                     )
                 }
 
                 is UiState.Error -> {
-                    Text((uiState as UiState.Error).message.toString())
+                    NetworkError(
+                        modifier = Modifier
+                            .wrapContentSize()
+                            .padding(Dimens.SpacingSurface)
+                            .align(Alignment.Center)
+                    )
                 }
 
                 is UiState.Success<*> -> {
-                    MainContent(
-                        modifier = Modifier.fillMaxSize(),
-                        height = this.maxHeight,
-                        uiState = uiState as UiState.Success<PlayerControlScreenState>,
-                        viewModel = viewModel,
-                        playerState = playerState,
-                        player = player,
-                        navigateToFeed = navigateToFeed
-                    )
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxSize().padding(
+                            start = Dimens.SpacingSurface,
+                            top = Dimens.SpacingSurface,
+                            end = Dimens.SpacingSurface
+                        ),
+                    ) {
+                        MainContent(
+                            modifier = Modifier.fillMaxSize(),
+                            height = this.maxHeight,
+                            headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
+                            headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
+                            uiState = (uiState as UiState.Success<PlayerControlScreenState>).data,
+                            viewModel = viewModel,
+                            playerState = playerState,
+                            player = player,
+                            navigateToFeed = navigateToFeed
+                        )
+                    }
                 }
             }
         }
@@ -226,7 +242,9 @@ fun PlayerControlScreen(
 fun MainContent(
     modifier: Modifier,
     height: Dp,
-    uiState: UiState.Success<PlayerControlScreenState>,
+    headerPaddingLeft: Dp,
+    headerPaddingRight: Dp,
+    uiState: PlayerControlScreenState,
     viewModel: PlayerControlScreenViewModel,
     playerState: PlayerState.WithMedia,
     player: Player,
@@ -249,15 +267,19 @@ fun MainContent(
     ) {
         item {
             Header(
-                modifier = Modifier.fillMaxWidth().height(height * 0.55f)
-                    .padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                modifier = Modifier.fillMaxWidth().height(height * 0.6f)
+                    .padding(
+                        top = Dimens.SpacingContent,
+                        start = headerPaddingLeft,
+                        end = headerPaddingRight
+                    )
                     .onGloballyPositioned { coordinates ->
                         headerHeightPx = coordinates.size.height.toFloat()
                     }
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, headerHeightPx)
-                    .clickable { navigateToFeed.invoke(uiState.data.feedId) },
-                artworkUrl = uiState.data.artworkUrl.toUri()
+                    .clickable { navigateToFeed.invoke(uiState.feedId) },
+                artworkUrl = uiState.artworkUrl.toUri()
             )
         }
 
@@ -271,20 +293,23 @@ fun MainContent(
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 Column(
-                    modifier = Modifier.padding(start = 68.dp, end = 68.dp)
+                    modifier = Modifier.padding(
+                        top = Dimens.SpacingContent,
+                        start = headerPaddingLeft,
+                        end = headerPaddingRight
+                    )
                 ) {
                     Text(
                         modifier = Modifier.wrapContentSize(),
-                        text = uiState.data.title,
+                        text = uiState.title,
                         style = MaterialTheme.typography.titleLarge,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
                     )
                     Text(
                         modifier = Modifier.wrapContentSize(),
-                        text = uiState.data.author,
+                        text = uiState.author,
                         style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
@@ -330,7 +355,7 @@ fun MainContent(
                     .fillMaxWidth()
             ) {
                 val description = buildAnnotatedString {
-                    append(Html.fromHtml(uiState.data.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                    append(Html.fromHtml(uiState.description, Html.FROM_HTML_MODE_COMPACT).toString())
                 }
                 Text(
                     text = description.toString(),
@@ -444,56 +469,56 @@ private fun ControlButtons(
     ) {
         val toastText = stringResource(string.toast_feature_coming_soon)
         IconButton(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(Dimens.IconSizeS),
             onClick = { Toast.makeText(context, toastText, Toast.LENGTH_LONG).show() }
         ) {
             Icon(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(Dimens.IconSizeS / 2),
                 imageVector = Icons.Default.Menu,
                 contentDescription = null
             )
         }
         IconButton(
-            modifier = Modifier.size(52.dp),
+            modifier = Modifier.size(Dimens.IconSizeM),
             onClick = { player.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
-                modifier = Modifier.size(45.dp),
+                modifier = Modifier.size(Dimens.IconSizeM * 0.75f),
                 painter = painterResource(drawable.step_backward),
                 contentDescription = null
             )
         }
         IconButton(
             modifier = Modifier
-                .size(84.dp)
+                .size(Dimens.IconSizeL)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
             onClick = { if (player.isPlaying) player.pause() else player.play() },
             enabled = isEnabled,
         ) {
             Icon(
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(Dimens.IconSizeL * 0.75f),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
                 contentDescription = null
             )
         }
         IconButton(
-            modifier = Modifier.size(52.dp),
+            modifier = Modifier.size(Dimens.IconSizeM),
             onClick = { player.seekToNextMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
-                modifier = Modifier.size(45.dp),
+                modifier = Modifier.size(Dimens.IconSizeM * 0.75f),
                 painter = painterResource(drawable.step_forward),
                 contentDescription = null
             )
         }
         IconButton(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(Dimens.IconSizeS),
             onClick = onLikeButtonClick
         ) {
             Icon(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(Dimens.IconSizeS / 2),
                 imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                 contentDescription = null
             )
@@ -521,7 +546,7 @@ fun ProgressSlider(
         var isDragging by remember { mutableStateOf(false) }
         var seekPosition by remember { mutableFloatStateOf(0f) }
 
-        @kotlin.OptIn(ExperimentalMaterial3Api::class)
+        @OptIn(ExperimentalMaterial3Api::class)
         Slider(
             value = if (isDragging) seekPosition else currentPositionProgress,
             onValueChange = {

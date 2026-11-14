@@ -34,7 +34,7 @@ class PlayerControlScreenViewModel @Inject constructor(
         episodeRepository.findById(id).map { it != null }
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
+        started = SharingStarted.WhileSubscribed(5_000),
         initialValue = false
     )
 
@@ -81,24 +81,24 @@ class PlayerControlScreenViewModel @Inject constructor(
         this.episodeId.value = episodeId
     }
 
-    fun like(uiState: UiState.Success<PlayerControlScreenState>) {
+    fun like(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
                 com.calmperson.local_persistence.api.model.Episode(
-                    id = uiState.data.episodeId,
-                    title = uiState.data.title,
-                    author = uiState.data.author,
-                    description = uiState.data.description,
-                    artworkUrl = uiState.data.artworkUrl,
-                    sourceUrl = uiState.data.episodeSourceUrl,
+                    id = uiState.episodeId,
+                    title = uiState.title,
+                    author = uiState.author,
+                    description = uiState.description,
+                    artworkUrl = uiState.artworkUrl,
+                    sourceUrl = uiState.episodeSourceUrl,
                 )
             )
         }
     }
 
-    fun unlike(uiState: UiState.Success<PlayerControlScreenState>) {
+    fun unlike(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
-            val episode = episodeRepository.findById(uiState.data.episodeId).first() ?: return@launch
+            val episode = episodeRepository.findById(uiState.episodeId).first() ?: return@launch
             episodeRepository.remove(episode)
         }
     }

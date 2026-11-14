@@ -1,7 +1,7 @@
 package com.calmperson.app.discover_screen.discover.search_bar
 
-import com.calmperson.podcast_index.api.model.FeedList
+import com.calmperson.app.discover_screen.model.FeedUiModel
 
 data class SearchResult(
-    val feeds: List<FeedList.Feed>
+    val feeds: List<FeedUiModel>
 )

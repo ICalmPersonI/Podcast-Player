@@ -14,7 +14,10 @@ object Dimens {
     // COMPONENT SIZES
     // --------------------------------------------------
 
-    val DefaultIconSize = 40.dp
+    val IconSizeS = 48.dp
+    val IconSizeM = 56.dp
+    val IconSizeL = 84.dp
+
     val MinClickableItemSize = 48.dp
 
     // Slider

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -39,6 +41,9 @@ import androidx.core.graphics.ColorUtils
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
+import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
+import com.calmperson.typography.NetworkError
+import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,9 +54,9 @@ private fun TopAppBar(
 ) {
     var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().padding(bottom = Dimens.SpacingSurface)) {
         TopAppBar(
-            modifier = modifier,
+            modifier = Modifier.wrapContentHeight().fillMaxWidth(),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.onSurface
@@ -60,7 +65,7 @@ private fun TopAppBar(
         )
 
         DiscoveryScreenSearchBar(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
             onExpandedChange = { value -> isSearchBarExpanded = value },
             expanded = isSearchBarExpanded,
             navigateToFeedView = navigateToFeedView
@@ -73,7 +78,9 @@ fun DiscoveryScreen(
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
     navigateToFeedGrid: (categoryId: Long) -> Unit,
-    bottomBar: @Composable (() -> Unit) = { }
+    bottomBar: @Composable (() -> Unit) = { },
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerControlScreenBackHandler: @Composable () -> Unit
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
 
@@ -86,39 +93,62 @@ fun DiscoveryScreen(
         },
         bottomBar = bottomBar
     ) { innerPadding ->
-        Box(
-            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
-            when (state) {
-                DiscoverScreenState.Loading -> {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .align(Alignment.TopCenter)
-                    )
-                }
-                is DiscoverScreenState.Error -> {
-                    Text(text = (state as DiscoverScreenState.Error).message)
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when (state) {
+                    UiState.Idle,
+                    UiState.Loading -> {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .align(Alignment.TopCenter)
+                        )
+                    }
+                    is UiState.Error -> {
+                        NetworkError(
+                            modifier = Modifier
+                                .wrapContentSize()
+                                .padding(Dimens.SpacingSurface)
+                                .align(Alignment.Center)
+                        )
+                    }
 
-                is DiscoverScreenState.Ready -> {
-                    Categories(
-                        modifier = Modifier.fillMaxSize(),
-                        categories = (state as DiscoverScreenState.Ready).categories,
-                        navigateToFeedGrid = navigateToFeedGrid
-                    )
+                    is UiState.Success<List<CategoryGroupUiModel>> -> {
+                        Categories(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    start = Dimens.SpacingSurface,
+                                    end = Dimens.SpacingSurface,
+                                ),
+                            categories = (state as UiState.Success<List<CategoryGroupUiModel>>).data,
+                            navigateToFeedGrid = navigateToFeedGrid
+                        )
+                    }
                 }
             }
+            playerMiniControlPane(
+                Modifier.fillMaxWidth().wrapContentHeight()
+            )
         }
+        playerControlScreenBackHandler()
     }
-
 }
 
 @Composable
 private fun Categories(
     modifier: Modifier,
-    categories: List<CategoryGroupUi>,
+    categories: List<CategoryGroupUiModel>,
     navigateToFeedGrid: (categoryId: Long) -> Unit
 ) {
     LazyVerticalGrid(
@@ -164,7 +194,7 @@ private fun CategoryCard(
         modifier = modifier
             .height(72.dp)
             .clip(RoundedCornerShape(Dimens.RadiusM))
-            .clickable { onClick() },
+            .clickable(onClick = onClick),
         color = cardBgColor,
         shape = RoundedCornerShape(Dimens.RadiusM)
     ) {

@@ -4,7 +4,6 @@ import android.content.Context
 import android.text.Html
 import android.util.Log
 import com.calmperson.typography.R
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -36,13 +35,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
@@ -54,22 +52,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,26 +72,23 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hasRoute
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.navigation.FeedView
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
-import com.calmperson.podcast_details_screen.search_bar.FeedViewScreenSearchBar
+import com.calmperson.typography.NetworkError
+import com.calmperson.typography.NoImage
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
+import com.calmperson.typography.UiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
     modifier: Modifier = Modifier,
-    onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit
 ) {
-    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
     Box(modifier = modifier.fillMaxWidth()) {
         TopAppBar(
             modifier = modifier,
@@ -109,8 +100,8 @@ private fun TopAppBar(
             navigationIcon = {
                 IconButton(
                     modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(48.dp)
+                        .padding(start = Dimens.SpacingInternal)
+                        .size(Dimens.MinClickableItemSize)
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHighest,
                             shape = CircleShape
@@ -118,37 +109,12 @@ private fun TopAppBar(
                     onClick = popBackStack
                 ) {
                     Icon(
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
-                    )
-                }
-            },
-            actions = {
-                IconButton(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .padding(end = 8.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = CircleShape
-                        ),
-                    onClick = { isSearchBarExpanded = true },
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search"
+                        contentDescription = stringResource(R.string.return_back)
                     )
                 }
             }
-        )
-
-        FeedViewScreenSearchBar(
-            modifier = Modifier.fillMaxWidth(),
-            onExpandedChange = { value -> isSearchBarExpanded = value},
-            expanded = isSearchBarExpanded,
-            onEpisodeClick = onEpisodeClick
         )
     }
 }
@@ -158,7 +124,9 @@ fun FeedViewScreen(
     modifier: Modifier,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
     onEpisodeClick: (episodeId: Long) -> Unit,
-    popBackStack: () -> Unit
+    popBackStack: () -> Unit,
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerControlScreenBackHandler: @Composable () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -166,44 +134,68 @@ fun FeedViewScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                onEpisodeClick = onEpisodeClick,
                 popBackStack = popBackStack
             )
         }
     ) { innerPadding ->
-        BoxWithConstraints(
-            modifier = Modifier.padding(
+        Column(
+            modifier = Modifier.fillMaxSize().padding(
                 top = 0.dp,
                 start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
                 end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
                 bottom = innerPadding.calculateBottomPadding()
             ).consumeWindowInsets(innerPadding)
         ) {
-            when (state) {
-                FeedViewScreenState.Loading -> {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .align(Alignment.TopCenter)
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when (state) {
+                    UiState.Idle,
+                    UiState.Loading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .size(Dimens.IconSizeL)
+                                .align(Alignment.Center)
+                        )
+                    }
 
-                is FeedViewScreenState.Error -> {
-                    Text(text = (state as FeedViewScreenState.Error).message)
-                }
+                    is UiState.Error -> {
+                        NetworkError(
+                            modifier = Modifier
+                                .wrapContentSize()
+                                .padding(Dimens.SpacingSurface)
+                                .align(Alignment.Center)
+                        )
+                    }
 
-                is FeedViewScreenState.Ready -> {
-                    EpisodeList(
-                        modifier = Modifier.fillMaxSize(),
-                        height = this.maxHeight,
-                        uiState = state as FeedViewScreenState.Ready,
-                        onEpisodeClick = onEpisodeClick,
-                        viewModel = viewModel
-                    )
+                    is UiState.Success<FeedViewScreenState> -> {
+                        BoxWithConstraints(
+                            modifier = Modifier.fillMaxSize().padding(
+                                start = Dimens.SpacingSurface,
+                                top = Dimens.SpacingSurface,
+                                end = Dimens.SpacingSurface
+                            )
+                        ) {
+                            EpisodeList(
+                                modifier = Modifier.fillMaxSize(),
+                                height = this.maxHeight,
+                                headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
+                                headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
+                                uiState = (state as UiState.Success<*>).data as FeedViewScreenState,
+                                onEpisodeClick = onEpisodeClick,
+                                viewModel = viewModel
+                            )
+                        }
+                    }
                 }
             }
+            playerMiniControlPane(
+                Modifier.fillMaxWidth().wrapContentHeight()
+            )
         }
+        playerControlScreenBackHandler()
     }
 }
 
@@ -238,26 +230,15 @@ private fun Header(
     val context = LocalContext.current
 
     SubcomposeAsyncImage(
-        modifier = modifier
-            .clip(RoundedCornerShape(Dimens.RadiusM)),
+        modifier = modifier.clip(RoundedCornerShape(Dimens.RadiusM)),
         model = ImageRequest.Builder(context)
             .data(imageUrl)
             .crossfade(true)
             .build(),
         loading = { ShimmerBox() },
-        error = {
-            Image(
-                painter = painterResource(R.drawable.no_image),
-                contentDescription = stringResource(string.no_image),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-            )
-        },
+        error = { NoImage() },
         onError = { state ->
-            Log.e(
-                "CoilError",
-                "Error loading image",
-                state.result.throwable
-            )
+            Log.e("CoilError", "Error loading image", state.result.throwable)
         },
         contentScale = ContentScale.Crop,
         contentDescription = stringResource(string.podcast_artwork),
@@ -268,7 +249,9 @@ private fun Header(
 private fun EpisodeList(
     modifier: Modifier,
     height: Dp,
-    uiState: FeedViewScreenState.Ready,
+    headerPaddingLeft: Dp,
+    headerPaddingRight: Dp,
+    uiState: FeedViewScreenState,
     onEpisodeClick: (episodeId: Long) -> Unit,
     viewModel: FeedViewScreenViewModel
 ) {
@@ -293,8 +276,12 @@ private fun EpisodeList(
 
         item {
             Header(
-                modifier = Modifier.fillMaxWidth().height(height * 0.55f)
-                    .padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                modifier = Modifier.fillMaxWidth().height(height * 0.40f)
+                    .padding(
+                        top = Dimens.SpacingContent,
+                        start = headerPaddingLeft,
+                        end = headerPaddingRight
+                    )
                     .onGloballyPositioned { coordinates ->
                         headerHeightPx = coordinates.size.height.toFloat()
                     }
@@ -314,28 +301,34 @@ private fun EpisodeList(
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 Column(
-                    modifier = Modifier.padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                    modifier = Modifier.padding(
+                        start = headerPaddingLeft,
+                        end = headerPaddingRight
+                    )
                 ) {
                     Text(
-                        modifier = Modifier
-                            .wrapContentSize(),
+                        modifier = Modifier.wrapContentSize(),
                         text = uiState.title,
                         style = MaterialTheme.typography.titleLarge,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
                     )
                     Text(
-                        modifier = Modifier
-                            .wrapContentSize(),
+                        modifier = Modifier.wrapContentSize(),
                         text = uiState.author,
                         style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
                 }
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 Row(
-                    modifier = Modifier.padding(start = 68.dp, top = Dimens.SpacingContent, end = 68.dp)
+                    modifier = Modifier.padding(
+                        start = headerPaddingLeft,
+                        end = headerPaddingRight
+                    )
                 ) {
                     FilterChip(
                         selected = isSubscribed,
@@ -423,26 +416,16 @@ fun Episode(
         ) {
             SubcomposeAsyncImage(
                 modifier = Modifier
-                    .size(45.dp)
+                    .size(Dimens.IconSizeS)
                     .clip(RoundedCornerShape(Dimens.RadiusM)),
                 model = ImageRequest.Builder(context)
                     .data(data.artworkUrl)
                     .crossfade(true)
                     .build(),
                 loading = { ShimmerBox() },
-                error = {
-                    Image(
-                        painter = painterResource(R.drawable.no_image),
-                        contentDescription = stringResource(string.no_image),
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-                    )
-                },
+                error = { NoImage() },
                 onError = { state ->
-                    Log.e(
-                        "CoilError",
-                        "Error loading image",
-                        state.result.throwable
-                    )
+                    Log.e("CoilError", "Error loading image", state.result.throwable)
                 },
                 contentScale = ContentScale.Crop,
                 contentDescription = stringResource(string.episode_artwork),
@@ -461,7 +444,7 @@ fun Episode(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 IconButton(
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(Dimens.MinClickableItemSize),
                     onClick = {
                         if (data.isLiked) {
                             viewModel.unlikeEpisode(data)
@@ -471,7 +454,7 @@ fun Episode(
                     },
                 ) {
                     Icon(
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                         imageVector = if (data.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = null
                     )

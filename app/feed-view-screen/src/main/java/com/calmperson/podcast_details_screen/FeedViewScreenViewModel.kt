@@ -37,8 +37,8 @@ class FeedViewScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _state: MutableStateFlow<FeedViewScreenState> = MutableStateFlow(FeedViewScreenState.Loading)
-    val state: StateFlow<FeedViewScreenState>
+    private val _state: MutableStateFlow<UiState<FeedViewScreenState>> = MutableStateFlow(UiState.Loading)
+    val state: StateFlow<UiState<FeedViewScreenState>>
         get() = _state.asStateFlow()
 
     val feedId: Long
@@ -54,19 +54,15 @@ class FeedViewScreenViewModel @Inject constructor(
         viewModelScope.launch {
             podcastIndexRepository.getFeedByFeedId(feedId).flatMapLatest { result ->
                 when (result) {
-                    is NetworkResult.Error -> flowOf(FeedViewScreenState.Error(result.exception.message ?: "Unknown error"))
-                    NetworkResult.Loading -> flowOf(FeedViewScreenState.Loading)
+                    NetworkResult.Loading -> flowOf(UiState.Loading)
+                    is NetworkResult.Error -> flowOf(UiState.Error(result.exception.message))
                     is NetworkResult.Success<com.calmperson.podcast_index.api.model.Feed> -> {
                         val feed = result.data.feed
                         podcastIndexRepository.getEpisodesByFeedId(feedId)
                             .flatMapLatest { result ->
                                 when (result) {
-                                    is NetworkResult.Error -> {
-                                        flowOf(FeedViewScreenState.Error(result.exception.message ?: "Unknown error"))
-                                    }
-                                    NetworkResult.Loading -> {
-                                        flowOf(FeedViewScreenState.Loading)
-                                    }
+                                    NetworkResult.Loading -> flowOf(UiState.Loading)
+                                    is NetworkResult.Error -> flowOf(UiState.Error(result.exception.message))
                                     is NetworkResult.Success<EpisodeList> -> {
                                         val items = result.data.items
                                         val episodeIds = items.map { it.id }
@@ -75,22 +71,19 @@ class FeedViewScreenViewModel @Inject constructor(
                                             val likedSet = likedIdsList.toSet()
 
                                             val uiModels = items.map { item ->
-                                                EpisodeUiModel(
-                                                    id = item.id,
-                                                    title = item.title,
-                                                    description = item.description,
-                                                    artworkUrl = item.artworkUrl,
-                                                    sourceUrl = item.sourceUrl,
+                                                item.toUiModel(
                                                     isLiked = likedSet.contains(item.id)
                                                 )
                                             }
-                                            FeedViewScreenState.Ready(
-                                                feedId = feedId,
-                                                title = feed.title,
-                                                author = feed.author,
-                                                description = feed.author,
-                                                imageUrl = feed.imageUrl,
-                                                episodes = uiModels
+                                            UiState.Success(
+                                                FeedViewScreenState(
+                                                    feedId = feedId,
+                                                    title = feed.title,
+                                                    author = feed.author,
+                                                    description = feed.author,
+                                                    imageUrl = feed.imageUrl,
+                                                    episodes = uiModels
+                                                )
                                             )
                                         }
                                     }
@@ -113,7 +106,7 @@ class FeedViewScreenViewModel @Inject constructor(
             initialValue = false
         )
 
-    fun subscribe(uiState: FeedViewScreenState.Ready) {
+    fun subscribe(uiState: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             feedRepository.put(
                 Feed(
@@ -155,5 +148,14 @@ class FeedViewScreenViewModel @Inject constructor(
             episodeRepository.remove(episode)
         }
     }
+
+    private fun EpisodeList.Episode.toUiModel(isLiked: Boolean): EpisodeUiModel = EpisodeUiModel(
+        id = id,
+        title = title,
+        description = description,
+        artworkUrl = artworkUrl,
+        sourceUrl = sourceUrl,
+        isLiked = isLiked
+    )
 
 }

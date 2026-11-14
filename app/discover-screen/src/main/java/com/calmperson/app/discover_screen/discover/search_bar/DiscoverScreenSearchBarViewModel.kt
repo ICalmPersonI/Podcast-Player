@@ -2,6 +2,7 @@ package com.calmperson.app.discover_screen.discover.search_bar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedList
@@ -40,7 +41,8 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
             _searchBarTextFiled.debounce(100.milliseconds).onEach { query ->
                 podcastIndexRepository.search(query).collect { result ->
                     if (result is NetworkResult.Success<FeedList>) {
-                        _searchResult.value = SearchResult(result.data.feeds)
+                        val feeds = result.data.feeds.map { it.toUiModel() }
+                        _searchResult.value = SearchResult(feeds)
                     } else {
                         _searchResult.value = null
                     }
@@ -48,5 +50,13 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
             }.stateIn(viewModelScope)
         }
     }
+
+    private fun FeedList.Feed.toUiModel(): FeedUiModel = FeedUiModel(
+        id = id,
+        title = title,
+        author = author,
+        description = description,
+        imageUrl = imageUrl
+    )
 
 }

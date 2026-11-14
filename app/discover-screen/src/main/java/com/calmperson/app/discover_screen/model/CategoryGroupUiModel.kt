@@ -1,8 +1,8 @@
-package com.calmperson.app.discover_screen.discover
+package com.calmperson.app.discover_screen.model
 
 import com.calmperson.podcast_index.api.model.Categories
 
-data class CategoryGroupUi(
+data class CategoryGroupUiModel(
     val group: CategoryGroup,
     val categories: List<Categories.Category>
 )

@@ -3,8 +3,12 @@ package com.calmperson.library_screen.search_bar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.library_screen.Folder
+import com.calmperson.library_screen.model.EpisodeUiModel
+import com.calmperson.library_screen.model.FeedUiModel
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
+import com.calmperson.local_persistence.api.model.Episode
+import com.calmperson.local_persistence.api.model.Feed
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -51,8 +55,8 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
                 }
                 withContext(Dispatchers.IO) {
                     _searchResult.value = when (folder) {
-                        Folder.Feeds -> SearchResult.Feeds(feedRepository.findByPrefix(query))
-                        Folder.Episodes -> SearchResult.Episodes(episodeRepository.findByPrefix(query))
+                        Folder.Feeds -> SearchResult.Feeds(feedRepository.findByPrefix(query).map { it.toUiModel() })
+                        Folder.Episodes -> SearchResult.Episodes(episodeRepository.findByPrefix(query).map { it.toUiModel() })
                     }
                 }
 
@@ -67,5 +71,21 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
     fun setFolder(folder: Folder) {
         this.folder.value = folder
     }
+
+    private fun Feed.toUiModel(): FeedUiModel = FeedUiModel(
+        id = id,
+        title = title,
+        author = author,
+        description = description,
+        imageUrl = imageUrl
+    )
+
+    private fun Episode.toUiModel(): EpisodeUiModel = EpisodeUiModel(
+        id = id,
+        title = title,
+        description = description,
+        artworkUrl = artworkUrl,
+        sourceUrl = sourceUrl
+    )
 
 }

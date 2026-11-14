@@ -1,4 +1,4 @@
-package com.calmperson.app.discover_screen.discover
+package com.calmperson.app.discover_screen.model
 
 enum class CategoryGroup(
     val title: String,

@@ -3,7 +3,6 @@ package com.calmperson.library_screen
 import android.content.Context
 import android.text.Html
 import android.util.Log
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -18,9 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,13 +25,14 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.library_screen.model.FeedUiModel
+import com.calmperson.typography.NoImage
 import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
 
 fun LazyListScope.feedList(
-    feeds: List<Feed>,
+    feeds: List<FeedUiModel>,
     context: Context,
     navigateToFeedView: (feedId: Long) -> Unit,
 ) {
@@ -54,7 +52,7 @@ fun LazyListScope.feedList(
 private fun Feed(
     modifier: Modifier = Modifier,
     context: Context,
-    data: Feed
+    data: FeedUiModel
 ) {
     ListItem(
         modifier = modifier,
@@ -64,20 +62,14 @@ private fun Feed(
         leadingContent = {
             SubcomposeAsyncImage(
                 modifier = Modifier
-                    .size(45.dp)
+                    .size(Dimens.IconSizeS)
                     .clip(RoundedCornerShape(Dimens.RadiusM)),
                 model = ImageRequest.Builder(context)
                     .data(data.imageUrl)
                     .crossfade(true)
                     .build(),
                 loading = { ShimmerBox() },
-                error = {
-                    Image(
-                        painter = painterResource(R.drawable.no_image),
-                        contentDescription = stringResource(R.string.no_image),
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-                    )
-                },
+                error = { NoImage() },
                 onError = { state ->
                     Log.e("CoilError", "Error loading image", state.result.throwable)
                 },

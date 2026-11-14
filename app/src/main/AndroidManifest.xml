@@ -29,7 +29,7 @@
         </activity>
 
         <service
-            android:name="com.calmperson.player.PlaybackService"
+            android:name="com.calmperson.player.PlayerPlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>

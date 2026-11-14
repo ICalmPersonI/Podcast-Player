@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,8 +69,8 @@ private fun TopAppBar(
 
                 IconButton(
                     modifier = Modifier
-                        .padding(start = 8.dp)
-                        .size(48.dp)
+                        .padding(start = Dimens.SpacingInternal)
+                        .size(Dimens.MinClickableItemSize)
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHighest,
                             shape = CircleShape
@@ -75,9 +78,9 @@ private fun TopAppBar(
                     onClick = popBackStack
                 ) {
                     Icon(
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.return_back)
                     )
                 }
             }
@@ -102,6 +105,8 @@ fun LibraryScreen(
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerControlScreenBackHandler: @Composable () -> Unit,
     viewModel: LibraryScreenViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -129,38 +134,48 @@ fun LibraryScreen(
         },
         bottomBar = bottomBar
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
-            LazyColumn(
-                modifier = modifier
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
-                if (folder is Folder.Episodes) {
-                    episodeList(
-                        episodes = episodes,
+                LazyColumn(
+                    modifier = modifier
+                ) {
+                    if (folder is Folder.Episodes) {
+                        episodeList(
+                            episodes = episodes,
+                            context = context,
+                            onEpisodeClick = onEpisodeClick
+                        )
+
+                        return@LazyColumn
+                    }
+
+                    stickyHeader {
+                        EpisodesFolder(onClick = { folder = Folder.Episodes })
+                        HorizontalDivider(thickness = 1.dp)
+                    }
+
+                    feedList(
+                        feeds = feeds,
                         context = context,
-                        onEpisodeClick = onEpisodeClick
+                        navigateToFeedView = navigateToFeedView
                     )
-
-                    return@LazyColumn
                 }
-
-                stickyHeader {
-                    EpisodesFolder(onClick = { folder = Folder.Episodes })
-                    HorizontalDivider(thickness = 1.dp)
-                }
-
-                feedList(
-                    feeds = feeds,
-                    context = context,
-                    navigateToFeedView = navigateToFeedView
-                )
             }
+            playerMiniControlPane(
+                Modifier.fillMaxWidth().wrapContentHeight()
+            )
         }
+        playerControlScreenBackHandler()
     }
-
     BackHandler(enabled = folder is Folder.Episodes) { folder = Folder.Feeds }
 }
 
@@ -174,7 +189,7 @@ private fun EpisodesFolder(
         leadingContent = {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(Dimens.IconSizeS)
                     .border(
                         width = 2.dp,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -183,9 +198,9 @@ private fun EpisodesFolder(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(Dimens.IconSizeS / 2),
                     painter = painterResource(R.drawable.bookmark),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.episodes_folder_image),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
