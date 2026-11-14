@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
@@ -45,6 +46,7 @@ import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
 import com.calmperson.typography.NetworkError
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +79,7 @@ fun DiscoveryScreen(
     modifier: Modifier,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
-    navigateToFeedGrid: (categoryId: Long) -> Unit,
+    navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
     playerControlScreenBackHandler: @Composable () -> Unit
@@ -149,7 +151,7 @@ fun DiscoveryScreen(
 private fun Categories(
     modifier: Modifier,
     categories: List<CategoryGroupUiModel>,
-    navigateToFeedGrid: (categoryId: Long) -> Unit
+    navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -160,7 +162,7 @@ private fun Categories(
         categories.forEach { group ->
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = group.group.title,
+                    text = stringResource(group.group.titleResId),
                     style = MaterialTheme.typography.titleLarge,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
@@ -169,11 +171,14 @@ private fun Categories(
             }
 
             itemsIndexed(group.categories) { index, item ->
+                val title = mapCategoryIdToName(item.id)
                 CategoryCard(
                     modifier = Modifier.wrapContentHeight(),
-                    title = item.name,
+                    title = title,
                     index = index,
-                    onClick = { navigateToFeedGrid.invoke(item.id) }
+                    onClick = {
+                        navigateToFeedGrid.invoke(item.id, title)
+                    }
                 )
             }
         }
@@ -234,4 +239,126 @@ private fun getCategoryCardColor(index: Int): Color {
 
     val colorInt = ColorUtils.HSLToColor(floatArrayOf(hue, saturation, lightness))
     return Color(colorInt)
+}
+
+private val categoryResources = intArrayOf(
+    R.string.category_arts,                 // 1
+    R.string.category_books,                // 2
+    R.string.category_design,               // 3
+    R.string.category_fashion,              // 4
+    R.string.category_beauty,               // 5
+    R.string.category_food,                 // 6
+    R.string.category_performing,           // 7
+    R.string.category_visual,               // 8
+    R.string.category_business,             // 9
+    R.string.category_careers,              // 10
+    R.string.category_entrepreneurship,     // 11
+    R.string.category_investing,            // 12
+    R.string.category_management,           // 13
+    R.string.category_marketing,             // 14
+    R.string.category_non_profit,           // 15
+    R.string.category_comedy,               // 16
+    R.string.category_interviews,           // 17
+    R.string.category_improv,               // 18
+    R.string.category_stand_up,             // 19
+    R.string.category_education,            // 20
+    R.string.category_courses,              // 21
+    R.string.category_how_to,               // 22
+    R.string.category_language,             // 23
+    R.string.category_learning,             // 24
+    R.string.category_self_improvement,     // 25
+    R.string.category_fiction,              // 26
+    R.string.category_drama,                // 27
+    R.string.category_history,              // 28
+    R.string.category_health,               // 29
+    R.string.category_fitness,              // 30
+    R.string.category_alternative,          // 31
+    R.string.category_medicine,             // 32
+    R.string.category_mental,               // 33
+    R.string.category_nutrition,             // 34
+    R.string.category_sexuality,            // 35
+    R.string.category_kids,                 // 36
+    R.string.category_family,               // 37
+    R.string.category_parenting,            // 38
+    R.string.category_pets,                 // 39
+    R.string.category_animals,              // 40
+    R.string.category_stories,              // 41
+    R.string.category_leisure,              // 42
+    R.string.category_animation,            // 43
+    R.string.category_manga,                // 44
+    R.string.category_automotive,           // 45
+    R.string.category_aviation,             // 46
+    R.string.category_crafts,               // 47
+    R.string.category_games,                // 48
+    R.string.category_hobbies,              // 49
+    R.string.category_home,                 // 50
+    R.string.category_garden,               // 51
+    R.string.category_video_games,          // 52
+    R.string.category_music,                // 53
+    R.string.category_commentary,            // 54
+    R.string.category_news,                 // 55
+    R.string.category_daily,                // 56
+    R.string.category_entertainment,         // 57
+    R.string.category_government,           // 58
+    R.string.category_politics,              // 59
+    R.string.category_buddhism,             // 60
+    R.string.category_christianity,         // 61
+    R.string.category_hinduism,             // 62
+    R.string.category_islam,                // 63
+    R.string.category_judaism,              // 64
+    R.string.category_religion,             // 65
+    R.string.category_spirituality,         // 66
+    R.string.category_science,              // 67
+    R.string.category_astronomy,            // 68
+    R.string.category_chemistry,            // 69
+    R.string.category_earth,                // 70
+    R.string.category_life,                 // 71
+    R.string.category_mathematics,          // 72
+    R.string.category_natural,              // 73
+    R.string.category_nature,               // 74
+    R.string.category_physics,              // 75
+    R.string.category_social,               // 76
+    R.string.category_society,              // 77
+    R.string.category_culture,              // 78
+    R.string.category_documentary,          // 79
+    R.string.category_personal,             // 80
+    R.string.category_journals,             // 81
+    R.string.category_philosophy,           // 82
+    R.string.category_places,               // 83
+    R.string.category_travel,               // 84
+    R.string.category_relationships,        // 85
+    R.string.category_sports,               // 86
+    R.string.category_baseball,             // 87
+    R.string.category_basketball,            // 88
+    R.string.category_cricket,              // 89
+    R.string.category_fantasy,              // 90
+    R.string.category_football,             // 91
+    R.string.category_golf,                 // 92
+    R.string.category_hockey,               // 93
+    R.string.category_rugby,                // 94
+    R.string.category_running,              // 95
+    R.string.category_soccer,               // 96
+    R.string.category_swimming,             // 97
+    R.string.category_tennis,               // 98
+    R.string.category_volleyball,           // 99
+    R.string.category_wilderness,           // 100
+    R.string.category_wrestling,            // 101
+    R.string.category_technology,           // 102
+    R.string.category_true_crime,           // 103
+    R.string.category_tv,                   // 104
+    R.string.category_film,                 // 105
+    R.string.category_after_shows,          // 106
+    R.string.category_reviews,              // 107
+    R.string.category_climate,              // 108
+    R.string.category_weather,              // 109
+    R.string.category_tabletop,             // 110
+    R.string.category_role_playing,         // 111
+    R.string.category_cryptocurrency        // 112
+)
+
+@Composable
+fun mapCategoryIdToName(categoryId: Int): String {
+    return stringResource(
+        categoryResources.getOrNull(categoryId - 1) ?: R.string.category_other
+    )
 }

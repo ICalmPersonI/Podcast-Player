@@ -4,7 +4,7 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-sealed interface Folder : Parcelable {
+internal sealed interface Folder : Parcelable {
     @Parcelize
     data object Feeds : Folder
     @Parcelize

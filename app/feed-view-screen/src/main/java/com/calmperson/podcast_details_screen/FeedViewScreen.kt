@@ -82,6 +82,8 @@ import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.UiState
+import com.calmperson.typography.headerFadeModifier
+import com.calmperson.typography.parallaxLayoutModifier
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -196,29 +198,6 @@ fun FeedViewScreen(
             )
         }
         playerControlScreenBackHandler()
-    }
-}
-
-private fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {
-    return layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val scrollOffset = if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset else 0
-        val height = if (rate > 0) scrollOffset / rate else scrollOffset
-
-        layout(placeable.width, placeable.height) {
-            placeable.place(0, height)
-        }
-    }
-}
-
-private fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Float): Modifier {
-    return graphicsLayer {
-        val scrollOffset = if (state.firstVisibleItemIndex == 0) {
-            state.firstVisibleItemScrollOffset.toFloat()
-        } else {
-            headerHeightPx
-        }
-        alpha = (1f - (scrollOffset / headerHeightPx)).coerceIn(0f, 1f)
     }
 }
 
@@ -399,7 +378,7 @@ private fun EpisodeList(
 }
 
 @Composable
-fun Episode(
+private fun Episode(
     modifier: Modifier,
     context: Context,
     data: EpisodeUiModel,

@@ -42,7 +42,7 @@ class PodcastIndexRepositoryImpl(
         service.getCategories()
     }
 
-    override fun trending(categoryId: Long): Flow<NetworkResult<FeedList>> = request {
+    override fun trending(categoryId: Int): Flow<NetworkResult<FeedList>> = request {
         service.getTrendingByCategoryId(categoryId)
     }
 

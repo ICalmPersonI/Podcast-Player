@@ -31,7 +31,7 @@ import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
 
-fun LazyListScope.feedList(
+internal fun LazyListScope.feedList(
     feeds: List<FeedUiModel>,
     context: Context,
     navigateToFeedView: (feedId: Long) -> Unit,

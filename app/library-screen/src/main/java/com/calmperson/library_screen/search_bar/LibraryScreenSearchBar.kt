@@ -27,7 +27,7 @@ import com.calmperson.typography.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreenSearchBar(
+internal fun LibraryScreenSearchBar(
     modifier: Modifier = Modifier,
     folder: Folder,
     navigateToFeedView: (feedId: Long) -> Unit,

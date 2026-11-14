@@ -7,7 +7,7 @@ import com.calmperson.typography.R
 data class FeedView(val feedId: Long)
 
 @Serializable
-data class FeedGrid(val categoryId: Long)
+data class FeedGrid(val categoryId: Int, val title: String)
 
 @Serializable
 sealed class BottomBarItem(val title: String, val iconResId: Int) {

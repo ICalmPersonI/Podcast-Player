@@ -3,7 +3,7 @@ package com.calmperson.local_persistence.impl.entity.map
 import com.calmperson.local_persistence.api.model.Feed
 import com.calmperson.local_persistence.impl.entity.FeedEntity
 
-object FeedMapper {
+internal object FeedMapper {
 
     fun Feed.toEntity(): FeedEntity = FeedEntity(
         id = id,

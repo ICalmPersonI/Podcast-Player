@@ -30,7 +30,7 @@ class PlayerControlScreenViewModel @Inject constructor(
 
     private val episodeId = MutableStateFlow<Long?>(null)
 
-    val isLiked: StateFlow<Boolean> = episodeId.filterNotNull().flatMapLatest { id ->
+    internal val isLiked: StateFlow<Boolean> = episodeId.filterNotNull().flatMapLatest { id ->
         episodeRepository.findById(id).map { it != null }
     }.stateIn(
         scope = viewModelScope,
@@ -38,7 +38,7 @@ class PlayerControlScreenViewModel @Inject constructor(
         initialValue = false
     )
 
-    val state: StateFlow<UiState<PlayerControlScreenState>> = episodeId.filterNotNull().flatMapLatest { id ->
+    internal val state: StateFlow<UiState<PlayerControlScreenState>> = episodeId.filterNotNull().flatMapLatest { id ->
         podcastIndexRepository
             .getEpisodeByEpisodeId(id)
             .flatMapLatest { episodeResult ->
@@ -77,11 +77,11 @@ class PlayerControlScreenViewModel @Inject constructor(
         initialValue = UiState.Idle
     )
 
-    fun updateState(episodeId: Long) {
+    internal fun updateState(episodeId: Long) {
         this.episodeId.value = episodeId
     }
 
-    fun like(uiState: PlayerControlScreenState) {
+    internal fun like(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
                 com.calmperson.local_persistence.api.model.Episode(
@@ -96,7 +96,7 @@ class PlayerControlScreenViewModel @Inject constructor(
         }
     }
 
-    fun unlike(uiState: PlayerControlScreenState) {
+    internal fun unlike(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             val episode = episodeRepository.findById(uiState.episodeId).first() ?: return@launch
             episodeRepository.remove(episode)

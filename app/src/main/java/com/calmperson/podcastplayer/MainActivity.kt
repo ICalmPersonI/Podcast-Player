@@ -2,6 +2,7 @@ package com.calmperson.podcastplayer
 
 import android.content.ComponentName
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -30,6 +31,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,6 +55,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
@@ -139,17 +143,22 @@ fun MainScreen(
     navBackStackEntry: NavBackStackEntry?,
     mediaController: StateFlow<MediaController?>
 ) {
+    val context = LocalContext.current
+
     val playerViewModel: PlayerViewModel = hiltViewModel()
     val episode by playerViewModel.episode.collectAsStateWithLifecycle()
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
     var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
 
+    val playbackFailedMsg = stringResource(com.calmperson.typography.R.string.playback_failed_message)
     LaunchedEffect(episode) {
         when (episode) {
             UiState.Idle,
             UiState.Loading -> {}
-            is UiState.Error -> {}
+            is UiState.Error -> {
+                Toast.makeText(context, playbackFailedMsg, Toast.LENGTH_SHORT).show()
+            }
             is UiState.Success<Episode.Data> -> {
                 val episode = (episode as UiState.Success<Episode.Data>).data
                 mediaController?.setEpisode(episode)
@@ -243,8 +252,8 @@ fun NavView(
             DiscoveryScreen(
                 modifier = Modifier,
                 navigateToFeedView = navigateToFeedView,
-                navigateToFeedGrid = { categoryId ->
-                    navController.navigate(FeedGrid(categoryId))
+                navigateToFeedGrid = { categoryId, title ->
+                    navController.navigate(FeedGrid(categoryId, title))
                 },
                 bottomBar = {
                     BottomBar(
@@ -281,9 +290,11 @@ fun NavView(
                 playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
-        composable<FeedGrid> {
+        composable<FeedGrid> { navBackStackEntry ->
+            val route: FeedGrid = navBackStackEntry.toRoute()
             FeedGridScreen(
                 modifier = Modifier,
+                title = route.title,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,

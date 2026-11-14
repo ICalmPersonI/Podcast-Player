@@ -63,51 +63,52 @@ import com.calmperson.typography.UiState
 @Composable
 private fun TopAppBar(
     modifier: Modifier = Modifier,
-    navigateToFeedView: (feedId: Long) -> Unit,
+    title: String,
     popBackStack: () -> Unit
 ) {
-    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
-    Box(modifier = modifier.fillMaxWidth().padding(bottom = Dimens.SpacingSurface)) {
-        TopAppBar(
-            modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            title = {},
-            navigationIcon = {
-                IconButton(
-                    modifier = Modifier
-                        .padding(start = Dimens.SpacingInternal)
-                        .size(Dimens.MinClickableItemSize)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = CircleShape
-                        ),
-                    onClick = popBackStack
-                ) {
-                    Icon(
-                        modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.return_back)
-                    )
-                }
+    TopAppBar(
+        modifier = modifier.wrapContentHeight().fillMaxWidth(),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        title = {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(start = Dimens.SpacingContent, end = Dimens.SpacingContent),
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1
+            )
+        },
+        navigationIcon = {
+            IconButton(
+                modifier = Modifier
+                    .padding(start = Dimens.SpacingInternal)
+                    .size(Dimens.MinClickableItemSize)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = CircleShape
+                    ),
+                onClick = popBackStack
+            ) {
+                Icon(
+                    modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.return_back)
+                )
             }
-        )
-
-        DiscoveryScreenSearchBar(
-            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-            onExpandedChange = { value -> isSearchBarExpanded = value },
-            expanded = isSearchBarExpanded,
-            navigateToFeedView = navigateToFeedView
-        )
-    }
+        }
+    )
 }
 
 @Composable
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
+    title: String,
     viewModel: FeedGridViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
@@ -121,7 +122,7 @@ fun FeedGridScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                navigateToFeedView = navigateToFeedView,
+                title = title,
                 popBackStack = popBackStack
             )
         },

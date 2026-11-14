@@ -1,6 +1,6 @@
 package com.calmperson.library_screen.model
 
-data class EpisodeUiModel(
+internal data class EpisodeUiModel(
     val id: Long,
     val title: String,
     val description: String,

@@ -1,107 +1,83 @@
 package com.calmperson.app.discover_screen.model
 
-enum class CategoryGroup(
-    val title: String,
-    val categoryIds: Set<Long>
+import com.calmperson.typography.R
+
+internal enum class CategoryGroup(
+    val titleResId: Int,
+    val categoryIds: Set<Int>
 ) {
     ARTS(
-        title = "Arts & Creativity",
-        categoryIds = setOf(
-            1, 2, 3, 4, 5, 6, 7, 8, 47
-        )
+        titleResId = R.string.category_group_arts,
+        categoryIds = setOf(1, 2, 3, 4, 5, 6, 7, 8, 47)
     ),
 
     BUSINESS(
-        title = "Business & Finance",
-        categoryIds = setOf(
-            9, 10, 11, 12, 13, 14, 15, 112
-        )
+        titleResId = R.string.category_group_business,
+        categoryIds = setOf(9, 10, 11, 12, 13, 14, 15, 112)
     ),
 
     COMEDY(
-        title = "Comedy & Entertainment",
-        categoryIds = setOf(
-            16, 17, 18, 19, 57, 104, 105, 106, 107
-        )
+        titleResId = R.string.category_group_comedy,
+        categoryIds = setOf(16, 17, 18, 19, 57, 104, 105, 106, 107)
     ),
 
     EDUCATION(
-        title = "Education & Learning",
-        categoryIds = setOf(
-            20, 21, 22, 23, 24, 25
-        )
+        titleResId = R.string.category_group_education,
+        categoryIds = setOf(20, 21, 22, 23, 24, 25)
     ),
 
     FICTION(
-        title = "Fiction & Literature",
-        categoryIds = setOf(
-            26, 27, 28, 41, 43, 44
-        )
+        titleResId = R.string.category_group_fiction,
+        categoryIds = setOf(26, 27, 28, 41, 43, 44)
     ),
 
     HEALTH(
-        title = "Health & Wellness",
-        categoryIds = setOf(
-            29, 30, 31, 32, 33, 34, 35
-        )
+        titleResId = R.string.category_group_health,
+        categoryIds = setOf(29, 30, 31, 32, 33, 34, 35)
     ),
 
     FAMILY(
-        title = "Family & Relationships",
-        categoryIds = setOf(
-            36, 37, 38, 85
-        )
+        titleResId = R.string.category_group_family,
+        categoryIds = setOf(36, 37, 38, 85)
     ),
 
     ANIMALS(
-        title = "Animals & Pets",
-        categoryIds = setOf(
-            39, 40
-        )
+        titleResId = R.string.category_group_animals,
+        categoryIds = setOf(39, 40)
     ),
 
     LEISURE(
-        title = "Leisure & Hobbies",
-        categoryIds = setOf(
-            42, 45, 46, 48, 49, 50, 51, 52, 110, 111
-        )
+        titleResId = R.string.category_group_leisure,
+        categoryIds = setOf(42, 45, 46, 48, 49, 50, 51, 52, 110, 111)
     ),
 
     MUSIC(
-        title = "Music",
+        titleResId = R.string.category_group_music,
         categoryIds = setOf(53)
     ),
 
     NEWS(
-        title = "News & Politics",
-        categoryIds = setOf(
-            54, 55, 56, 58, 59, 103
-        )
+        titleResId = R.string.category_group_news,
+        categoryIds = setOf(54, 55, 56, 58, 59, 103)
     ),
 
     RELIGION(
-        title = "Religion & Spirituality",
-        categoryIds = setOf(
-            60, 61, 62, 63, 64, 65, 66
-        )
+        titleResId = R.string.category_group_religion,
+        categoryIds = setOf(60, 61, 62, 63, 64, 65, 66)
     ),
 
     SCIENCE(
-        title = "Science & Nature",
-        categoryIds = setOf(
-            67, 68, 69, 70, 71, 72, 73, 74, 75, 108, 109
-        )
+        titleResId = R.string.category_group_science,
+        categoryIds = setOf(67, 68, 69, 70, 71, 72, 73, 74, 75, 108, 109)
     ),
 
     SOCIETY(
-        title = "Society & Culture",
-        categoryIds = setOf(
-            76, 77, 78, 79, 80, 81, 82, 83, 84
-        )
+        titleResId = R.string.category_group_society,
+        categoryIds = setOf(76, 77, 78, 79, 80, 81, 82, 83, 84)
     ),
 
     SPORTS(
-        title = "Sports",
+        titleResId = R.string.category_group_sports,
         categoryIds = setOf(
             86, 87, 88, 89, 90, 91, 92, 93,
             94, 95, 96, 97, 98, 99, 100, 101
@@ -109,12 +85,12 @@ enum class CategoryGroup(
     ),
 
     TECHNOLOGY(
-        title = "Technology",
+        titleResId = R.string.category_group_technology,
         categoryIds = setOf(102)
     ),
 
     OTHER(
-        title = "Other",
+        titleResId = R.string.category_group_other,
         categoryIds = emptySet()
     )
 }

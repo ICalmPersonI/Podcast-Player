@@ -14,5 +14,5 @@ interface PodcastIndexRepository {
     fun getFeedByFeedId(id: Long): Flow<NetworkResult<Feed>>
     fun getEpisodeByEpisodeId(id: Long): Flow<NetworkResult<Episode>>
     fun getCategories(): Flow<NetworkResult<Categories>>
-    fun trending(categoryId: Long): Flow<NetworkResult<FeedList>>
+    fun trending(categoryId: Int): Flow<NetworkResult<FeedList>>
 }

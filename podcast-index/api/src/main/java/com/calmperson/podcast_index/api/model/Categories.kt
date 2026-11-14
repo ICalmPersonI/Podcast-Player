@@ -11,8 +11,6 @@ data class Categories(
     @Serializable
     data class Category(
         @SerialName("id")
-        val id: Long,
-        @SerialName("name")
-        val name: String
+        val id: Int
     )
 }

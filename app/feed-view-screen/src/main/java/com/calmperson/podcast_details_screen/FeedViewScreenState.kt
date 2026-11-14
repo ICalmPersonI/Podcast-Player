@@ -2,7 +2,7 @@ package com.calmperson.podcast_details_screen
 
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 
-data class FeedViewScreenState(
+internal data class FeedViewScreenState(
     val feedId: Long,
     val title: String,
     val author: String,

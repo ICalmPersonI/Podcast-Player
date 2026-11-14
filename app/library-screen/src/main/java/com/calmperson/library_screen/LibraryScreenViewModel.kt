@@ -20,13 +20,13 @@ class LibraryScreenViewModel @Inject constructor(
     episodeRepository: EpisodeRepository
 ) : ViewModel() {
 
-    val feeds = feedRepository.getAll().map { list -> list.map { it.toUiModel() } }.stateIn(
+    internal val feeds = feedRepository.getAll().map { list -> list.map { it.toUiModel() } }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
 
-    val episodes = episodeRepository.getAll().map { list -> list.map { it.toUiModel() } }.stateIn(
+    internal val episodes = episodeRepository.getAll().map { list -> list.map { it.toUiModel() } }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()

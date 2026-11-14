@@ -38,10 +38,10 @@ class FeedViewScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<UiState<FeedViewScreenState>> = MutableStateFlow(UiState.Loading)
-    val state: StateFlow<UiState<FeedViewScreenState>>
+    internal val state: StateFlow<UiState<FeedViewScreenState>>
         get() = _state.asStateFlow()
 
-    val feedId: Long
+    internal val feedId: Long
 
     init {
         val route = savedStateHandle.toRoute<FeedView>()
@@ -98,7 +98,7 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    val isSubscribed: StateFlow<Boolean> = feedRepository.findById(feedId)
+    internal val isSubscribed: StateFlow<Boolean> = feedRepository.findById(feedId)
         .map { it != null }
         .stateIn(
             scope = viewModelScope,
@@ -106,7 +106,7 @@ class FeedViewScreenViewModel @Inject constructor(
             initialValue = false
         )
 
-    fun subscribe(uiState: FeedViewScreenState) {
+    internal fun subscribe(uiState: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             feedRepository.put(
                 Feed(
@@ -120,14 +120,14 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    fun unsubscribe() {
+    internal fun unsubscribe() {
         viewModelScope.launch(Dispatchers.IO) {
             val feed = feedRepository.findById(feedId).first() ?: return@launch
             feedRepository.remove(feed)
         }
     }
 
-    fun likeEpisode(data: EpisodeUiModel, author: String) {
+    internal fun likeEpisode(data: EpisodeUiModel, author: String) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
                 Episode(
@@ -142,7 +142,7 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    fun unlikeEpisode(data: EpisodeUiModel) {
+    internal fun unlikeEpisode(data: EpisodeUiModel) {
         viewModelScope.launch(Dispatchers.IO) {
             val episode = episodeRepository.findById(data.id).first() ?: return@launch
             episodeRepository.remove(episode)

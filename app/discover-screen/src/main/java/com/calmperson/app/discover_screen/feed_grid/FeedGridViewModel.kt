@@ -24,16 +24,16 @@ class FeedGridViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<UiState<List<FeedUiModel>>> = MutableStateFlow(UiState.Loading)
-    val state: StateFlow<UiState<List<FeedUiModel>>>
+    internal val state: StateFlow<UiState<List<FeedUiModel>>>
         get() = _state.asStateFlow()
 
     init {
         val route = savedStateHandle.toRoute<FeedGrid>()
-        val categoryId: Long = route.categoryId
+        val categoryId: Int = route.categoryId
         load(categoryId)
     }
 
-    fun load(categoryId: Long) {
+    internal fun load(categoryId: Int) {
         viewModelScope.launch {
             podcastIndexRepository.trending(categoryId).collect { result ->
                 _state.value = when (result) {

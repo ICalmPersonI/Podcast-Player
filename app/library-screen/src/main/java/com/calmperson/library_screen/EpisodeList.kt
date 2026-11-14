@@ -36,7 +36,7 @@ import com.calmperson.typography.R.string
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
 
-fun LazyListScope.episodeList(
+internal fun LazyListScope.episodeList(
     episodes: List<EpisodeUiModel>,
     context: Context,
     onEpisodeClick: (episodeId: Long) -> Unit,

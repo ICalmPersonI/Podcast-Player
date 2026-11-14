@@ -43,7 +43,7 @@ import com.calmperson.typography.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiscoveryScreenSearchBar(
+internal fun DiscoveryScreenSearchBar(
     modifier: Modifier = Modifier,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,

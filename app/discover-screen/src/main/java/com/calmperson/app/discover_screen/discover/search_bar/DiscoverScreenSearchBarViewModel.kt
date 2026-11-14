@@ -25,14 +25,14 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _searchBarTextFiled: MutableStateFlow<String> = MutableStateFlow("")
-    val searchBarTextField: StateFlow<String>
+    internal val searchBarTextField: StateFlow<String>
         get() = _searchBarTextFiled.asStateFlow()
 
     private val _searchResult: MutableStateFlow<SearchResult?> = MutableStateFlow(null)
-    val searchResult: StateFlow<SearchResult?>
+    internal val searchResult: StateFlow<SearchResult?>
         get() = _searchResult.asStateFlow()
 
-    fun updateSearchBarTextField(value: String) {
+    internal fun updateSearchBarTextField(value: String) {
         _searchBarTextFiled.value = value
     }
 

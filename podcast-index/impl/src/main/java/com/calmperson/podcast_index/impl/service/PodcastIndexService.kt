@@ -29,5 +29,5 @@ interface PodcastIndexService {
     suspend fun getCategories(): Response<Categories>
 
     @GET("podcasts/trending")
-    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Long): Response<FeedList>
+    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Int): Response<FeedList>
 }
