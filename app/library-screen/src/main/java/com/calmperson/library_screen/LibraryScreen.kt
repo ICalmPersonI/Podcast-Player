@@ -41,6 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.calmperson.library_screen.list.episodeList
+import com.calmperson.library_screen.list.feedList
 import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
@@ -152,7 +154,8 @@ fun LibraryScreen(
                         episodeList(
                             episodes = episodes,
                             context = context,
-                            onEpisodeClick = onEpisodeClick
+                            onEpisodeClick = onEpisodeClick,
+                            onDelete = { episodeId -> viewModel.deleteEpisode(episodeId)  }
                         )
 
                         return@LazyColumn
@@ -166,7 +169,8 @@ fun LibraryScreen(
                     feedList(
                         feeds = feeds,
                         context = context,
-                        navigateToFeedView = navigateToFeedView
+                        navigateToFeedView = navigateToFeedView,
+                        onDelete = { feedId -> viewModel.deleteFeed(feedId) }
                     )
                 }
             }

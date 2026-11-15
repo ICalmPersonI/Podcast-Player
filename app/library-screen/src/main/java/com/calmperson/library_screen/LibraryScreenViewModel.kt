@@ -9,15 +9,18 @@ import com.calmperson.local_persistence.api.FeedRepository
 import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.local_persistence.api.model.Feed
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class LibraryScreenViewModel @Inject constructor(
-    feedRepository: FeedRepository,
-    episodeRepository: EpisodeRepository
+    private val feedRepository: FeedRepository,
+    private val episodeRepository: EpisodeRepository
 ) : ViewModel() {
 
     internal val feeds = feedRepository.getAll().map { list -> list.map { it.toUiModel() } }.stateIn(
@@ -31,6 +34,20 @@ class LibraryScreenViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
+
+    internal fun deleteFeed(feedId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val feed = feedRepository.findById(feedId).first() ?: return@launch
+            feedRepository.remove(feed)
+        }
+    }
+
+    internal fun deleteEpisode(episodeId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val episode = episodeRepository.findById(episodeId).first() ?: return@launch
+            episodeRepository.remove(episode)
+        }
+    }
 
     private fun Feed.toUiModel(): FeedUiModel = FeedUiModel(
         id = id,

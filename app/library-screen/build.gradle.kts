@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":app:typography"))
 
     implementation(project(":local-persistence:api"))
+    implementation(libs.androidx.material3)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

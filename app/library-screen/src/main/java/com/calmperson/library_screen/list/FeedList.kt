@@ -1,22 +1,21 @@
-package com.calmperson.library_screen
+package com.calmperson.library_screen.list
 
 import android.content.Context
 import android.text.Html
 import android.util.Log
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
@@ -35,15 +34,26 @@ internal fun LazyListScope.feedList(
     feeds: List<FeedUiModel>,
     context: Context,
     navigateToFeedView: (feedId: Long) -> Unit,
+    onDelete: (episodeId: Long) -> Unit = { }
 ) {
-    itemsIndexed(feeds) { index, item ->
-        Feed(
-            modifier = Modifier.clickable { navigateToFeedView.invoke(item.id) },
-            context = context,
-            data = item
-        )
-        if (index < feeds.lastIndex) {
-            HorizontalDivider(thickness = 1.dp)
+    itemsIndexed(
+        items = feeds,
+        key = { _, feed -> feed.id }
+    ) { index, item ->
+        ListItemSwipeToDismissBox(
+            modifier = Modifier.animateItem(),
+            onDismiss = { onDelete(item.id) }
+        ) {
+            Column {
+                Feed(
+                    modifier = Modifier.clickable { navigateToFeedView.invoke(item.id) },
+                    context = context,
+                    data = item
+                )
+                if (index < feeds.lastIndex) {
+                    HorizontalDivider(thickness = 1.dp)
+                }
+            }
         }
     }
 }
@@ -56,9 +66,6 @@ private fun Feed(
 ) {
     ListItem(
         modifier = modifier,
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent
-        ),
         leadingContent = {
             SubcomposeAsyncImage(
                 modifier = Modifier

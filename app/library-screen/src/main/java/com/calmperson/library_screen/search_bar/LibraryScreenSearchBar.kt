@@ -21,8 +21,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.library_screen.Folder
-import com.calmperson.library_screen.episodeList
-import com.calmperson.library_screen.feedList
+import com.calmperson.library_screen.list.episodeList
+import com.calmperson.library_screen.list.feedList
 import com.calmperson.typography.R
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -1,4 +1,4 @@
-package com.calmperson.library_screen
+package com.calmperson.library_screen.list
 
 import android.content.Context
 import android.text.Html
@@ -40,15 +40,26 @@ internal fun LazyListScope.episodeList(
     episodes: List<EpisodeUiModel>,
     context: Context,
     onEpisodeClick: (episodeId: Long) -> Unit,
+    onDelete: (episodeId: Long) -> Unit = { }
 ) {
-    itemsIndexed(episodes) { index, item ->
-        Episode(
-            modifier = Modifier.clickable { onEpisodeClick.invoke(item.id) },
-            context = context,
-            data = item
-        )
-        if (index < episodes.lastIndex) {
-            HorizontalDivider(thickness = 1.dp)
+    itemsIndexed(
+        items = episodes,
+        key = { _, episode -> episode.id }
+    ) { index, item ->
+        ListItemSwipeToDismissBox(
+            modifier = Modifier.animateItem(),
+            onDismiss = { onDelete(item.id) }
+        ) {
+            Column {
+                Episode(
+                    modifier = Modifier.clickable { onEpisodeClick.invoke(item.id) },
+                    context = context,
+                    data = item
+                )
+                if (index < episodes.lastIndex) {
+                    HorizontalDivider(thickness = 1.dp)
+                }
+            }
         }
     }
 }
