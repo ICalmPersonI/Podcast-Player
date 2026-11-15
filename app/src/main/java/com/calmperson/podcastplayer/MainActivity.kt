@@ -281,9 +281,11 @@ fun NavView(
                 playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
-        composable<FeedView> {
+        composable<FeedView> { navBackStackEntry ->
+            val route: FeedView = navBackStackEntry.toRoute()
             FeedViewScreen(
                 modifier = Modifier,
+                feedId = route.feedId,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,
@@ -294,11 +296,18 @@ fun NavView(
             val route: FeedGrid = navBackStackEntry.toRoute()
             FeedGridScreen(
                 modifier = Modifier,
+                categoryId = route.categoryId,
                 title = route.title,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,
-                playerControlScreenBackHandler = playerControlScreenBackHandler
+                playerControlScreenBackHandler = playerControlScreenBackHandler,
+                bottomBar = {
+                    BottomBar(
+                        navController = navController,
+                        navBackStackEntry = navBackStackEntry
+                    )
+                }
             )
         }
     }

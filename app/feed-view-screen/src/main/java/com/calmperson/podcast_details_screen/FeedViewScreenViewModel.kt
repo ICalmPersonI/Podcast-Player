@@ -1,15 +1,13 @@
 package com.calmperson.podcast_details_screen
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
 import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.local_persistence.api.model.Feed
-import com.calmperson.navigation.FeedView
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
+import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeList
@@ -18,14 +16,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,36 +29,27 @@ import javax.inject.Inject
 class FeedViewScreenViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository,
     private val feedRepository: FeedRepository,
-    private val episodeRepository: EpisodeRepository,
-    savedStateHandle: SavedStateHandle
+    private val episodeRepository: EpisodeRepository
 ) : ViewModel() {
 
-    private val _state: MutableStateFlow<UiState<FeedViewScreenState>> = MutableStateFlow(UiState.Loading)
-    internal val state: StateFlow<UiState<FeedViewScreenState>>
+    private val _state = MutableStateFlow<UiState<FeedViewScreenState, NetworkError>>(UiState.Loading)
+    internal val state: StateFlow<UiState<FeedViewScreenState, NetworkError>>
         get() = _state.asStateFlow()
 
-    internal val feedId: Long
-
-    init {
-        val route = savedStateHandle.toRoute<FeedView>()
-        this.feedId = route.feedId
-        loadFeed()
-    }
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun loadFeed() {
+    internal fun loadFeed(feedId: Long) {
         viewModelScope.launch {
             podcastIndexRepository.getFeedByFeedId(feedId).flatMapLatest { result ->
                 when (result) {
                     NetworkResult.Loading -> flowOf(UiState.Loading)
-                    is NetworkResult.Error -> flowOf(UiState.Error(result.exception.message))
+                    is NetworkResult.Error -> flowOf(UiState.Error(result.error))
                     is NetworkResult.Success<com.calmperson.podcast_index.api.model.Feed> -> {
                         val feed = result.data.feed
                         podcastIndexRepository.getEpisodesByFeedId(feedId)
                             .flatMapLatest { result ->
                                 when (result) {
                                     NetworkResult.Loading -> flowOf(UiState.Loading)
-                                    is NetworkResult.Error -> flowOf(UiState.Error(result.exception.message))
+                                    is NetworkResult.Error -> flowOf(UiState.Error(result.error))
                                     is NetworkResult.Success<EpisodeList> -> {
                                         val items = result.data.items
                                         val episodeIds = items.map { it.id }
@@ -98,31 +85,35 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    internal val isSubscribed: StateFlow<Boolean> = feedRepository.findById(feedId)
-        .map { it != null }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = false
-        )
+    private val _isSubscribed = MutableStateFlow<Boolean>(false)
+    internal val isSubscribed: StateFlow<Boolean>
+        get() = _isSubscribed.asStateFlow()
 
-    internal fun subscribe(uiState: FeedViewScreenState) {
+    internal fun updateIsSubscribed(feedId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            feedRepository.findById(feedId)
+                .map { it != null }
+                .collect { _isSubscribed.value = it }
+        }
+    }
+
+    internal fun subscribe(state: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             feedRepository.put(
                 Feed(
-                    id = uiState.feedId,
-                    title = uiState.title,
-                    author = uiState.author,
-                    description = uiState.description,
-                    imageUrl = uiState.imageUrl
+                    id = state.feedId,
+                    title = state.title,
+                    author = state.author,
+                    description = state.description,
+                    imageUrl = state.imageUrl
                 )
             )
         }
     }
 
-    internal fun unsubscribe() {
+    internal fun unsubscribe(state: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
-            val feed = feedRepository.findById(feedId).first() ?: return@launch
+            val feed = feedRepository.findById(state.feedId).first() ?: return@launch
             feedRepository.remove(feed)
         }
     }

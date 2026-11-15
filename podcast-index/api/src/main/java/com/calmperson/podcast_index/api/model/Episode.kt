@@ -5,9 +5,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Episode(
+    @SerialName("status")
+    override val status: Boolean,
+
+    @SerialName("description")
+    override val description: String,
+
     @SerialName("episode")
     val episode: Episode.Data
-) {
+): ApiResponse {
     @Serializable
     data class Data(
         @SerialName("id")

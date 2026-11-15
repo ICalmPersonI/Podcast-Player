@@ -11,11 +11,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,9 +48,11 @@ internal fun LazyListScope.feedList(
         ) {
             Column {
                 Feed(
-                    modifier = Modifier.clickable { navigateToFeedView.invoke(item.id) },
+                    modifier = Modifier,
                     context = context,
-                    data = item
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    data = item,
+                    navigateToFeedView = navigateToFeedView
                 )
                 if (index < feeds.lastIndex) {
                     HorizontalDivider(thickness = 1.dp)
@@ -59,13 +63,15 @@ internal fun LazyListScope.feedList(
 }
 
 @Composable
-private fun Feed(
+internal fun Feed(
     modifier: Modifier = Modifier,
     context: Context,
-    data: FeedUiModel
+    backgroundColor: Color,
+    data: FeedUiModel,
+    navigateToFeedView: (feedId: Long) -> Unit,
 ) {
     ListItem(
-        modifier = modifier,
+        modifier = modifier.clickable { navigateToFeedView(data.id) },
         leadingContent = {
             SubcomposeAsyncImage(
                 modifier = Modifier
@@ -101,6 +107,9 @@ private fun Feed(
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1
             )
-        }
+        },
+        colors = ListItemDefaults.colors(
+            containerColor = backgroundColor
+        )
     )
 }

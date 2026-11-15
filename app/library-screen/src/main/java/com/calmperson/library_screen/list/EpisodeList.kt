@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
@@ -52,9 +53,11 @@ internal fun LazyListScope.episodeList(
         ) {
             Column {
                 Episode(
-                    modifier = Modifier.clickable { onEpisodeClick.invoke(item.id) },
+                    modifier = Modifier,
                     context = context,
-                    data = item
+                    backgroundColor = MaterialTheme.colorScheme.surface,
+                    data = item,
+                    onEpisodeClick = onEpisodeClick
                 )
                 if (index < episodes.lastIndex) {
                     HorizontalDivider(thickness = 1.dp)
@@ -65,15 +68,18 @@ internal fun LazyListScope.episodeList(
 }
 
 @Composable
-private fun Episode(
+internal fun Episode(
     modifier: Modifier,
     context: Context,
-    data: EpisodeUiModel
+    backgroundColor: Color,
+    data: EpisodeUiModel,
+    onEpisodeClick: (episodeId: Long) -> Unit,
 ) {
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface)
+            .background(backgroundColor)
             .padding(Dimens.SpacingSurface)
+            .clickable { onEpisodeClick.invoke(data.id) }
     ) {
         Row(
             modifier = Modifier.padding(bottom = Dimens.SpacingInternal)

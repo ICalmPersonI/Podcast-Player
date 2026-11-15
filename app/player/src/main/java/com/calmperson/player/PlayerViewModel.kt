@@ -2,6 +2,7 @@ package com.calmperson.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.Episode
@@ -18,8 +19,8 @@ class PlayerViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository
 ) : ViewModel() {
 
-    private val _episode: MutableStateFlow<UiState<Episode.Data>> = MutableStateFlow(UiState.Idle)
-    val episode: StateFlow<UiState<Episode.Data>>
+    private val _episode: MutableStateFlow<UiState<Episode.Data, NetworkError>> = MutableStateFlow(UiState.Idle)
+    val episode: StateFlow<UiState<Episode.Data, NetworkError>>
         get() = _episode.asStateFlow()
 
     fun requestEpisode(episodeId: Long) {
@@ -27,7 +28,7 @@ class PlayerViewModel @Inject constructor(
             podcastIndexRepository.getEpisodeByEpisodeId(episodeId).collect { result ->
                 _episode.value = when (result) {
                     NetworkResult.Loading -> UiState.Loading
-                    is NetworkResult.Error -> UiState.Error(result.exception.message)
+                    is NetworkResult.Error -> UiState.Error(result.error)
                     is NetworkResult.Success<Episode> -> UiState.Success(result.data.episode)
                 }
             }

@@ -6,14 +6,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FeedList(
     @SerialName("status")
-    val status: String,
+    override val status: Boolean,
+
+    @SerialName("description")
+    override val description: String,
 
     @SerialName("feeds")
     val feeds: List<Feed>,
 
     @SerialName("count")
     val count: Int
-) {
+): ApiResponse {
     @Serializable
     data class Feed(
         @SerialName("id")

@@ -43,7 +43,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
-import com.calmperson.typography.NetworkError
+import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R
@@ -77,12 +78,12 @@ private fun TopAppBar(
 @Composable
 fun DiscoveryScreen(
     modifier: Modifier,
-    viewModel: DiscoverScreenViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
     navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit
+    playerControlScreenBackHandler: @Composable () -> Unit,
+    viewModel: DiscoverScreenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
 
@@ -117,11 +118,9 @@ fun DiscoveryScreen(
                         )
                     }
                     is UiState.Error -> {
-                        NetworkError(
-                            modifier = Modifier
-                                .wrapContentSize()
-                                .padding(Dimens.SpacingSurface)
-                                .align(Alignment.Center)
+                        NetworkErrorPlaceholder(
+                            error = (state as UiState.Error<NetworkError>).error,
+                            onRetry = { viewModel.loadCategories() }
                         )
                     }
 

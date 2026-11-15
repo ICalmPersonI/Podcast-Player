@@ -33,10 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,9 +48,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
 import com.calmperson.app.discover_screen.model.FeedUiModel
-import com.calmperson.typography.NetworkError
+import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.NoImage
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
@@ -108,6 +106,7 @@ private fun TopAppBar(
 @Composable
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
+    categoryId: Int,
     title: String,
     viewModel: FeedGridViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
@@ -116,6 +115,10 @@ fun FeedGridScreen(
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
     playerControlScreenBackHandler: @Composable () -> Unit
 ) {
+    LaunchedEffect(categoryId) {
+        viewModel.loadFeeds(categoryId)
+    }
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -151,11 +154,9 @@ fun FeedGridScreen(
                     }
 
                     is UiState.Error -> {
-                        NetworkError(
-                            modifier = Modifier
-                                .wrapContentSize()
-                                .padding(Dimens.SpacingSurface)
-                                .align(Alignment.Center)
+                        NetworkErrorPlaceholder(
+                            error = (state as UiState.Error<NetworkError>).error,
+                            onRetry = { viewModel.loadFeeds(categoryId) }
                         )
                     }
 

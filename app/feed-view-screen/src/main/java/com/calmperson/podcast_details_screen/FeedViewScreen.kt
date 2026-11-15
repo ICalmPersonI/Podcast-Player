@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -49,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,9 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -76,7 +74,8 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
-import com.calmperson.typography.NetworkError
+import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.NoImage
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
@@ -124,12 +123,18 @@ private fun TopAppBar(
 @Composable
 fun FeedViewScreen(
     modifier: Modifier,
-    viewModel: FeedViewScreenViewModel = hiltViewModel(),
+    feedId: Long,
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit
+    playerControlScreenBackHandler: @Composable () -> Unit,
+    viewModel: FeedViewScreenViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(feedId) {
+        viewModel.loadFeed(feedId)
+        viewModel.updateIsSubscribed(feedId)
+    }
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -164,11 +169,9 @@ fun FeedViewScreen(
                     }
 
                     is UiState.Error -> {
-                        NetworkError(
-                            modifier = Modifier
-                                .wrapContentSize()
-                                .padding(Dimens.SpacingSurface)
-                                .align(Alignment.Center)
+                        NetworkErrorPlaceholder(
+                            error = (state as UiState.Error<NetworkError>).error,
+                            onRetry = { viewModel.loadFeed(feedId) }
                         )
                     }
 
@@ -313,7 +316,7 @@ private fun EpisodeList(
                         selected = isSubscribed,
                         onClick = {
                             if (isSubscribed) {
-                                viewModel.unsubscribe()
+                                viewModel.unsubscribe(uiState)
                             } else {
                                 viewModel.subscribe(uiState)
                             }
@@ -435,7 +438,7 @@ private fun Episode(
                     Icon(
                         modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                         imageVector = if (data.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = null
+                        contentDescription = stringResource(if (data.isLiked) string.unlike_episode else string.like_episode)
                     )
                 }
             }

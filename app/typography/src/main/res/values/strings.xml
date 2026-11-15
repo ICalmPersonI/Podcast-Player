@@ -13,10 +13,25 @@
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
     <string name="toast_feature_coming_soon">Coming soon!</string>
-    <string name="something_went_wrong">Something went wrong.</string>
+    <string name="something_went_wrong">Something went wrong</string>
     <string name="return_back">Return back</string>
     <string name="episodes_folder_image">Episodes folder image</string>
     <string name="playback_failed_message">Couldn\'t play the podcast. Please try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="check_your_internet_connection">Check your internet connection</string>
+    <string name="unable_to_load_content">Unable to load content</string>
+    <string name="unavailable_resource">The resource is unavailable</string>
+
+    <string name="more_options">More options</string>
+    <string name="previous_episode">Play previous episode</string>
+    <string name="play_episode">Play episode</string>
+    <string name="pause_episode">Pause episode</string>
+    <string name="next_episode">Play next episode</string>
+    <string name="like_episode">Like episode</string>
+    <string name="unlike_episode">Unlike episode</string>
+
+    <string name="retry_content">Retry loading content</string>
+    <string name="delete_item">Delete item</string>
 
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>

@@ -19,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.calmperson.typography.R
+import com.calmperson.typography.theme.Dimens
 
 @Composable
 internal fun ListItemSwipeToDismissBox(
@@ -61,12 +63,12 @@ internal fun ListItemSwipeToDismissBox(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(animatedBackgroundColor)
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = Dimens.SpacingContent),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete_item),
                     tint = animatedIconTint
                 )
             }

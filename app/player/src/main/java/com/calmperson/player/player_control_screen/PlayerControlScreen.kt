@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +39,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -64,9 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -91,7 +87,8 @@ import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.calmperson.player.PlayerState
-import com.calmperson.typography.NetworkError
+import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.R.drawable
@@ -153,7 +150,7 @@ fun PlayerControlScreen(
         viewModel.updateState(episodeId)
     }
 
-    val uiState by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
@@ -171,7 +168,7 @@ fun PlayerControlScreen(
                 bottom = innerPadding.calculateBottomPadding()
             ).consumeWindowInsets(innerPadding)
         ) {
-            when (uiState) {
+            when (state) {
                 UiState.Idle,
                 UiState.Loading -> {
                     CircularProgressIndicator(
@@ -182,11 +179,9 @@ fun PlayerControlScreen(
                 }
 
                 is UiState.Error -> {
-                    NetworkError(
-                        modifier = Modifier
-                            .wrapContentSize()
-                            .padding(Dimens.SpacingSurface)
-                            .align(Alignment.Center)
+                    NetworkErrorPlaceholder(
+                        error = (state as UiState.Error<NetworkError>).error,
+                        onRetry = { viewModel.updateState(episodeId) }
                     )
                 }
 
@@ -203,7 +198,7 @@ fun PlayerControlScreen(
                             height = this.maxHeight,
                             headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
                             headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
-                            uiState = (uiState as UiState.Success<PlayerControlScreenState>).data,
+                            state = (state as UiState.Success<PlayerControlScreenState>).data,
                             viewModel = viewModel,
                             playerState = playerState,
                             player = player,
@@ -223,7 +218,7 @@ private fun MainContent(
     height: Dp,
     headerPaddingLeft: Dp,
     headerPaddingRight: Dp,
-    uiState: PlayerControlScreenState,
+    state: PlayerControlScreenState,
     viewModel: PlayerControlScreenViewModel,
     playerState: PlayerState.WithMedia,
     player: Player,
@@ -257,8 +252,8 @@ private fun MainContent(
                     }
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, headerHeightPx)
-                    .clickable { navigateToFeed.invoke(uiState.feedId) },
-                artworkUrl = uiState.artworkUrl.toUri()
+                    .clickable { navigateToFeed.invoke(state.feedId) },
+                artworkUrl = state.artworkUrl.toUri()
             )
         }
 
@@ -281,14 +276,14 @@ private fun MainContent(
                 ) {
                     Text(
                         modifier = Modifier.wrapContentSize(),
-                        text = uiState.title,
+                        text = state.title,
                         style = MaterialTheme.typography.titleLarge,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
                     )
                     Text(
                         modifier = Modifier.wrapContentSize(),
-                        text = uiState.author,
+                        text = state.author,
                         style = MaterialTheme.typography.bodyMedium,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
@@ -311,7 +306,7 @@ private fun MainContent(
                     isEnabled = playerState is PlayerState.Paused || playerState is PlayerState.Playing,
                     player = player,
                     onLikeButtonClick = {
-                        if (isEpisodeLiked) viewModel.unlike(uiState) else viewModel.like(uiState)
+                        if (isEpisodeLiked) viewModel.unlike(state) else viewModel.like(state)
                     }
                 )
                 Spacer(modifier = Modifier.height(Dimens.SpacingContent))
@@ -334,7 +329,7 @@ private fun MainContent(
                     .fillMaxWidth()
             ) {
                 val description = buildAnnotatedString {
-                    append(Html.fromHtml(uiState.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                    append(Html.fromHtml(state.description, Html.FROM_HTML_MODE_COMPACT).toString())
                 }
                 Text(
                     text = description.toString(),
@@ -454,7 +449,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeS / 2),
                 imageVector = Icons.Default.Menu,
-                contentDescription = null
+                contentDescription = stringResource(string.more_options)
             )
         }
         IconButton(
@@ -465,7 +460,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeM * 0.75f),
                 painter = painterResource(drawable.step_backward),
-                contentDescription = null
+                contentDescription = stringResource(string.previous_episode)
             )
         }
         IconButton(
@@ -478,7 +473,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeL * 0.75f),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
-                contentDescription = null
+                contentDescription = stringResource(if (player.isPlaying) string.pause_episode else string.play_episode)
             )
         }
         IconButton(
@@ -489,7 +484,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeM * 0.75f),
                 painter = painterResource(drawable.step_forward),
-                contentDescription = null
+                contentDescription = stringResource(string.next_episode)
             )
         }
         IconButton(
@@ -499,7 +494,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeS / 2),
                 imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                contentDescription = null
+                contentDescription = stringResource(if (isLiked) string.unlike_episode else string.like_episode)
             )
         }
     }

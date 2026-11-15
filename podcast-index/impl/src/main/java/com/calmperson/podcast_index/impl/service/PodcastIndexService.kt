@@ -11,13 +11,13 @@ import retrofit2.http.Query
 
 interface PodcastIndexService {
     @GET("search/byterm")
-    suspend fun search(@Query("q") query: String): Response<FeedList>
+    suspend fun search(@Query("q") query: String, @Query("max") max: Int): Response<FeedList>
 
     @GET("search/byperson")
-    suspend fun searchEpisodes(@Query("q") query: String): Response<EpisodeList>
+    suspend fun searchEpisodes(@Query("q") query: String, @Query("max") max: Int): Response<EpisodeList>
 
     @GET("episodes/byfeedid")
-    suspend fun getEpisodesByFeedId(@Query("id") id: Long): Response<EpisodeList>
+    suspend fun getEpisodesByFeedId(@Query("id") id: Long, @Query("max") max: Int): Response<EpisodeList>
 
     @GET("podcasts/byfeedid")
     suspend fun getFeedByFeedId(@Query("id") id: Long): Response<Feed>
@@ -29,5 +29,5 @@ interface PodcastIndexService {
     suspend fun getCategories(): Response<Categories>
 
     @GET("podcasts/trending")
-    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Int): Response<FeedList>
+    suspend fun getTrendingByCategoryId(@Query("cat") categoryId: Int, @Query("max") max: Int): Response<FeedList>
 }

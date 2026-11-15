@@ -8,14 +8,22 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,13 +37,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.theme.Dimens
 
 fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {
     return layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        val scrollOffset = if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset else 0
+        val scrollOffset =
+            if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset else 0
         val height = if (rate > 0) scrollOffset / rate else scrollOffset
 
         layout(placeable.width, placeable.height) {
@@ -56,22 +67,121 @@ fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Float): Mo
 }
 
 @Composable
-fun NetworkError(
-    modifier: Modifier = Modifier
+fun NetworkErrorPlaceholder(
+    modifier: Modifier = Modifier,
+    error: NetworkError,
+    onRetry: () -> Unit = { }
 ) {
-    Column(modifier = modifier) {
+    when (error) {
+        NetworkError.Connection,
+        NetworkError.Timeout -> TryAgain(modifier = modifier, onRetry = onRetry)
+        is NetworkError.Http -> {
+            when (error.code) {
+                429, in 500..599 -> TryAgain(modifier = modifier, onRetry = onRetry)
+                else -> UnavailableResource(modifier = modifier)
+            }
+        }
+        NetworkError.Serialization,
+        is NetworkError.EmptyBody,
+        is NetworkError.Api,
+        is NetworkError.Unknown -> UnavailableResource(modifier = modifier)
+    }
+}
+
+@Composable
+private fun TryAgain(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(Dimens.SpacingSection),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         Image(
-            modifier = Modifier.fillMaxSize(0.5f).align(Alignment.CenterHorizontally),
-            painter = painterResource(R.drawable.network_off),
+            modifier = Modifier.size(112.dp),
+            painter = painterResource(R.drawable.database_alert),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
         )
-        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingSection))
+
         Text(
-            modifier = Modifier.wrapContentSize().align(Alignment.CenterHorizontally),
             text = stringResource(R.string.something_went_wrong),
             style = MaterialTheme.typography.titleLarge,
-            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
+
+        Text(
+            text = stringResource(R.string.check_your_internet_connection),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingXL))
+
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(Dimens.RadiusM),
+            contentPadding = PaddingValues(horizontal = Dimens.SpacingSection)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.retry_content),
+                modifier = Modifier.size(Dimens.IconSizeS * 0.4f)
+            )
+            Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
+            Text(
+                text = stringResource(R.string.try_again),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnavailableResource(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(Dimens.SpacingSection),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Image(
+            modifier = Modifier.size(112.dp),
+            painter = painterResource(R.drawable.database_error),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingSection))
+
+        Text(
+            text = stringResource(R.string.unable_to_load_content),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
+
+        Text(
+            text = stringResource(R.string.unavailable_resource),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
     }
 }

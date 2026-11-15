@@ -139,7 +139,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.fillMaxSize(0.70f),
                 painter = painterResource(drawable.step_backward),
-                contentDescription = null
+                contentDescription = stringResource(string.previous_episode)
             )
         }
         IconButton(
@@ -149,7 +149,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.fillMaxSize(0.9f),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
-                contentDescription = null
+                contentDescription = stringResource(if (player.isPlaying) string.pause_episode else string.play_episode)
             )
         }
         IconButton(
@@ -159,7 +159,7 @@ private fun ControlButtons(
             Icon(
                 modifier = Modifier.fillMaxSize(0.70f),
                 painter = painterResource(drawable.step_forward),
-                contentDescription = null
+                contentDescription = stringResource(string.next_episode)
             )
         }
     }

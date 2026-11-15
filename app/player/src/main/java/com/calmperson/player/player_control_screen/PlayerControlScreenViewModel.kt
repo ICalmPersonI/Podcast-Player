@@ -3,6 +3,7 @@ package com.calmperson.player.player_control_screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.local_persistence.api.EpisodeRepository
+import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.typography.UiState
@@ -38,20 +39,20 @@ class PlayerControlScreenViewModel @Inject constructor(
         initialValue = false
     )
 
-    internal val state: StateFlow<UiState<PlayerControlScreenState>> = episodeId.filterNotNull().flatMapLatest { id ->
+    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>> = episodeId.filterNotNull().flatMapLatest { id ->
         podcastIndexRepository
             .getEpisodeByEpisodeId(id)
             .flatMapLatest { episodeResult ->
                 when (episodeResult) {
                     is NetworkResult.Loading -> flowOf(UiState.Loading)
-                    is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.exception.message))
+                    is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.error))
                     is NetworkResult.Success -> {
                         val episode = episodeResult.data.episode
 
                         podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
                             when (feedResult) {
                                 is NetworkResult.Loading -> UiState.Loading
-                                is NetworkResult.Error -> UiState.Error(feedResult.exception.message)
+                                is NetworkResult.Error -> UiState.Error(feedResult.error)
                                 is NetworkResult.Success -> {
                                     val feed = feedResult.data.feed
                                     UiState.Success(
