@@ -1,10 +1,10 @@
-package com.calmperson.local_persistence.impl.entity.map
+package com.calmperson.local_persistence.impl.map
 
-import com.calmperson.local_persistence.api.model.Episode
+import com.calmperson.local_persistence.api.model.EpisodeLocal
 import com.calmperson.local_persistence.impl.entity.EpisodeEntity
 
 internal object EpisodeMapper {
-    fun Episode.toEntity(): EpisodeEntity = EpisodeEntity(
+    fun EpisodeLocal.toEntity(): EpisodeEntity = EpisodeEntity(
         id = id,
         author = author,
         title = title,
@@ -13,7 +13,7 @@ internal object EpisodeMapper {
         sourceUrl = sourceUrl
     )
 
-    fun EpisodeEntity.toModel(): Episode = Episode(
+    fun EpisodeEntity.toModel(): EpisodeLocal = EpisodeLocal(
         id = id,
         author = author,
         title = title,

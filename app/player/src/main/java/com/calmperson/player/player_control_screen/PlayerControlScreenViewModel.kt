@@ -47,14 +47,14 @@ class PlayerControlScreenViewModel @Inject constructor(
                     is NetworkResult.Loading -> flowOf(UiState.Loading)
                     is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.error))
                     is NetworkResult.Success -> {
-                        val episode = episodeResult.data.episode
+                        val episode = episodeResult.data
 
                         podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
                             when (feedResult) {
                                 is NetworkResult.Loading -> UiState.Loading
                                 is NetworkResult.Error -> UiState.Error(feedResult.error)
                                 is NetworkResult.Success -> {
-                                    val feed = feedResult.data.feed
+                                    val feed = feedResult.data
                                     UiState.Success(
                                         PlayerControlScreenState(
                                             title = episode.title,
@@ -85,7 +85,7 @@ class PlayerControlScreenViewModel @Inject constructor(
     internal fun like(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
-                com.calmperson.local_persistence.api.model.Episode(
+                com.calmperson.local_persistence.api.model.EpisodeLocal(
                     id = uiState.episodeId,
                     title = uiState.title,
                     author = uiState.author,

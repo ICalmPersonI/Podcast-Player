@@ -44,14 +44,14 @@ class PlayerViewModel @Inject constructor(
                 is NetworkResult.Loading -> flowOf(UiState.Loading)
                 is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.error))
                 is NetworkResult.Success -> {
-                    val episode = episodeResult.data.episode
+                    val episode = episodeResult.data
 
                     podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
                         when (feedResult) {
                             is NetworkResult.Loading -> UiState.Loading
                             is NetworkResult.Error -> UiState.Error(feedResult.error)
                             is NetworkResult.Success -> {
-                                val feed = feedResult.data.feed
+                                val feed = feedResult.data
                                 UiState.Success(
                                     PlayerMetadata(
                                         id = episodeId.toString(),

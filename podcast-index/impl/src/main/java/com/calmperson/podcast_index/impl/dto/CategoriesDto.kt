@@ -1,10 +1,10 @@
-package com.calmperson.podcast_index.api.model
+package com.calmperson.podcast_index.impl.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Categories(
+data class CategoriesDto(
     @SerialName("status")
     override val status: Boolean,
 
@@ -12,7 +12,7 @@ data class Categories(
     override val description: String,
 
     @SerialName("feeds")
-    val list: List<Category>
+    val categories: List<Category>
 ) : ApiResponse {
     @Serializable
     data class Category(

@@ -8,7 +8,7 @@ import com.calmperson.app.discover_screen.model.CategoryId
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
-import com.calmperson.podcast_index.api.model.Categories
+import com.calmperson.podcast_index.api.model.CategoryRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,8 +37,8 @@ class DiscoverScreenViewModel @Inject constructor(
                     when (result) {
                         NetworkResult.Loading -> UiState.Loading
                         is NetworkResult.Error -> UiState.Error(result.error)
-                        is NetworkResult.Success<Categories> -> UiState.Success(
-                            data = result.data.list.toCategoryGroups()
+                        is NetworkResult.Success<List<CategoryRemote>> -> UiState.Success(
+                            data = result.data.toCategoryGroups()
                         )
                     }
                 }.collect { state ->
@@ -47,7 +47,7 @@ class DiscoverScreenViewModel @Inject constructor(
         }
     }
 
-    private fun List<Categories.Category>.toCategoryGroups(): List<CategoryGroupUiModel> {
+    private fun List<CategoryRemote>.toCategoryGroups(): List<CategoryGroupUiModel> {
         val categoriesById = associateBy { it.id }
 
         val assignedIds = CategoryGroup.entries

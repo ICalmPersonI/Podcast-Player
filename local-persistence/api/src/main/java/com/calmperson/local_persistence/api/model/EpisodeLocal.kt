@@ -1,6 +1,6 @@
 package com.calmperson.local_persistence.api.model
 
-data class Episode(
+data class EpisodeLocal(
     val id: Long,
     val author: String,
     val title: String,

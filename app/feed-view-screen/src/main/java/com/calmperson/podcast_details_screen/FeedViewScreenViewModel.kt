@@ -4,13 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
-import com.calmperson.local_persistence.api.model.Episode
-import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.local_persistence.api.model.EpisodeLocal
+import com.calmperson.local_persistence.api.model.FeedLocal
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
-import com.calmperson.podcast_index.api.model.EpisodeList
+import com.calmperson.podcast_index.api.model.EpisodeRemote
+import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -43,15 +44,15 @@ class FeedViewScreenViewModel @Inject constructor(
                 when (result) {
                     NetworkResult.Loading -> flowOf(UiState.Loading)
                     is NetworkResult.Error -> flowOf(UiState.Error(result.error))
-                    is NetworkResult.Success<com.calmperson.podcast_index.api.model.Feed> -> {
-                        val feed = result.data.feed
+                    is NetworkResult.Success<FeedRemote> -> {
+                        val feed = result.data
                         podcastIndexRepository.getEpisodesByFeedId(feedId)
                             .flatMapLatest { result ->
                                 when (result) {
                                     NetworkResult.Loading -> flowOf(UiState.Loading)
                                     is NetworkResult.Error -> flowOf(UiState.Error(result.error))
-                                    is NetworkResult.Success<EpisodeList> -> {
-                                        val items = result.data.items
+                                    is NetworkResult.Success<List<EpisodeRemote>> -> {
+                                        val items = result.data
                                         val episodeIds = items.map { it.id }
 
                                         episodeRepository.observeLikedStatusForIds(episodeIds).map { likedIdsList ->
@@ -85,7 +86,7 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    private val _isSubscribed = MutableStateFlow<Boolean>(false)
+    private val _isSubscribed = MutableStateFlow(false)
     internal val isSubscribed: StateFlow<Boolean>
         get() = _isSubscribed.asStateFlow()
 
@@ -100,7 +101,7 @@ class FeedViewScreenViewModel @Inject constructor(
     internal fun subscribe(state: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             feedRepository.put(
-                Feed(
+                FeedLocal(
                     id = state.feedId,
                     title = state.title,
                     author = state.author,
@@ -121,7 +122,7 @@ class FeedViewScreenViewModel @Inject constructor(
     internal fun likeEpisode(data: EpisodeUiModel, author: String) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
-                Episode(
+                EpisodeLocal(
                     id = data.id,
                     title = data.title,
                     author = author,
@@ -140,7 +141,7 @@ class FeedViewScreenViewModel @Inject constructor(
         }
     }
 
-    private fun EpisodeList.Episode.toUiModel(isLiked: Boolean): EpisodeUiModel = EpisodeUiModel(
+    private fun EpisodeRemote.toUiModel(isLiked: Boolean): EpisodeUiModel = EpisodeUiModel(
         id = id,
         title = title,
         description = description,

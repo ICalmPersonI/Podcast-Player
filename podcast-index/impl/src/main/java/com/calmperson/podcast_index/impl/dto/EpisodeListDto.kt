@@ -1,38 +1,40 @@
-package com.calmperson.podcast_index.api.model
+package com.calmperson.podcast_index.impl.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class FeedList(
+data class EpisodeListDto(
     @SerialName("status")
     override val status: Boolean,
 
     @SerialName("description")
     override val description: String,
 
-    @SerialName("feeds")
-    val feeds: List<Feed>,
+    @SerialName("items")
+    val episodes: List<Episode>,
 
     @SerialName("count")
     val count: Int
 ): ApiResponse {
     @Serializable
-    data class Feed(
+    data class Episode(
         @SerialName("id")
         val id: Long,
 
         @SerialName("title")
         val title: String,
 
-        @SerialName("author")
-        val author: String,
-
         @SerialName("description")
         val description: String,
 
         @SerialName("image")
-        val imageUrl: String
+        val artworkUrl: String,
 
+        @SerialName("enclosureUrl")
+        val sourceUrl: String,
+
+        @SerialName("feedId")
+        val feedId: Long
     )
 }

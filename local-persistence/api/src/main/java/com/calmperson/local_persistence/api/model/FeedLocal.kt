@@ -1,6 +1,6 @@
 package com.calmperson.local_persistence.api.model
 
-data class Feed(
+data class FeedLocal(
     val id: Long,
     val title: String,
     val author: String,

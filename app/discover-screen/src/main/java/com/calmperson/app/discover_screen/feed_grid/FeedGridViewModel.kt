@@ -1,15 +1,12 @@
 package com.calmperson.app.discover_screen.feed_grid
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.model.FeedUiModel
-import com.calmperson.navigation.FeedGrid
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
-import com.calmperson.podcast_index.api.model.FeedList
+import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,15 +30,15 @@ class FeedGridViewModel @Inject constructor(
                 _state.value = when (result) {
                     NetworkResult.Loading -> UiState.Loading
                     is NetworkResult.Error -> UiState.Error(result.error)
-                    is NetworkResult.Success<FeedList> -> UiState.Success(
-                        data = result.data.feeds.map { it.toUiModel() }
+                    is NetworkResult.Success<List<FeedRemote>> -> UiState.Success(
+                        data = result.data.map { it.toUiModel() }
                     )
                 }
             }
         }
     }
 
-    private fun FeedList.Feed.toUiModel(): FeedUiModel = FeedUiModel(
+    private fun FeedRemote.toUiModel(): FeedUiModel = FeedUiModel(
         id = id,
         title = title,
         author = author,

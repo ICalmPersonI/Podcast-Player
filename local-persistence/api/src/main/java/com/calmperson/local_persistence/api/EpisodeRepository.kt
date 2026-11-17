@@ -1,13 +1,13 @@
 package com.calmperson.local_persistence.api
 
-import com.calmperson.local_persistence.api.model.Episode
+import com.calmperson.local_persistence.api.model.EpisodeLocal
 import kotlinx.coroutines.flow.Flow
 
 interface EpisodeRepository {
-    suspend fun put(vararg episode: Episode)
-    suspend fun remove(episode: Episode)
-    fun getAll(): Flow<List<Episode>>
+    suspend fun put(vararg episode: EpisodeLocal)
+    suspend fun remove(episode: EpisodeLocal)
+    fun getAll(): Flow<List<EpisodeLocal>>
     fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>>
-    fun findById(id: Long): Flow<Episode?>
-    suspend fun findByPrefix(prefix: String): List<Episode>
+    fun findById(id: Long): Flow<EpisodeLocal?>
+    suspend fun findByPrefix(prefix: String): List<EpisodeLocal>
 }

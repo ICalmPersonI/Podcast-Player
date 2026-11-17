@@ -1,10 +1,10 @@
-package com.calmperson.podcast_index.api.model
+package com.calmperson.podcast_index.impl.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Feed(
+data class FeedDto(
     @SerialName("status")
     override val status: Boolean,
 
@@ -12,7 +12,7 @@ data class Feed(
     override val description: String,
 
     @SerialName("feed")
-    val feed: Feed.Data
+    val feed: Data
 ): ApiResponse {
     @Serializable
     data class Data(

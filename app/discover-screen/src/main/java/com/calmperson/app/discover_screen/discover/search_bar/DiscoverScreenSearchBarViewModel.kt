@@ -6,7 +6,7 @@ import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
-import com.calmperson.podcast_index.api.model.FeedList
+import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
@@ -57,8 +57,8 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
                 _searchResult.value = when (result) {
                     NetworkResult.Loading -> UiState.Loading
                     is NetworkResult.Error -> UiState.Error(result.error)
-                    is NetworkResult.Success<FeedList> -> {
-                        val feeds = result.data.feeds.map { it.toUiModel() }
+                    is NetworkResult.Success<List<FeedRemote>> -> {
+                        val feeds = result.data.map { it.toUiModel() }
                         UiState.Success(feeds)
                     }
                 }
@@ -66,7 +66,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         }
     }
 
-    private fun FeedList.Feed.toUiModel(): FeedUiModel = FeedUiModel(
+    private fun FeedRemote.toUiModel(): FeedUiModel = FeedUiModel(
         id = id,
         title = title,
         author = author,

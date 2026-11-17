@@ -1,11 +1,11 @@
-package com.calmperson.local_persistence.impl.entity.map
+package com.calmperson.local_persistence.impl.map
 
-import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.local_persistence.api.model.FeedLocal
 import com.calmperson.local_persistence.impl.entity.FeedEntity
 
 internal object FeedMapper {
 
-    fun Feed.toEntity(): FeedEntity = FeedEntity(
+    fun FeedLocal.toEntity(): FeedEntity = FeedEntity(
         id = id,
         title = title,
         author = author,
@@ -13,7 +13,7 @@ internal object FeedMapper {
         imageUrl = imageUrl
     )
 
-    fun FeedEntity.toModel(): Feed = Feed(
+    fun FeedEntity.toModel(): FeedLocal = FeedLocal(
         id = id,
         title = title,
         author = author,
