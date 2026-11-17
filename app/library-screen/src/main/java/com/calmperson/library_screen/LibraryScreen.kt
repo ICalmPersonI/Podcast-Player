@@ -4,13 +4,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -47,30 +54,29 @@ import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
-    modifier: Modifier = Modifier,
     folder: Folder,
     navigateToFeedView: (feedId: Long) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
-        TopAppBar(
-            modifier = modifier,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            title = {},
-            navigationIcon = {
-                if (folder is Folder.Feeds) return@TopAppBar
-
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(Dimens.SpacingSurface),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.MinClickableItemSize),
+            contentAlignment = Alignment.Center
+        ) {
+            if (folder !is Folder.Feeds) {
                 IconButton(
                     modifier = Modifier
-                        .padding(start = Dimens.SpacingInternal)
-                        .size(Dimens.MinClickableItemSize)
+                        .fillMaxSize()
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHighest,
                             shape = CircleShape
@@ -84,14 +90,22 @@ private fun TopAppBar(
                     )
                 }
             }
-        )
+        }
 
         LibraryScreenSearchBar(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .padding(horizontal = Dimens.SpacingContent)
+                .weight(1f),
             folder = folder,
             navigateToFeedView = navigateToFeedView,
             onEpisodeClick = onEpisodeClick
         )
+
+        Box(
+            modifier = Modifier
+                .size(Dimens.MinClickableItemSize),
+            contentAlignment = Alignment.Center
+        ) { }
     }
 }
 

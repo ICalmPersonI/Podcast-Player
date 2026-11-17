@@ -5,12 +5,14 @@ import android.text.Html
 import android.util.Log
 import com.calmperson.typography.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -21,7 +23,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -35,7 +39,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,8 +48,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +58,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -84,39 +84,31 @@ import com.calmperson.typography.UiState
 import com.calmperson.typography.headerFadeModifier
 import com.calmperson.typography.parallaxLayoutModifier
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
-    modifier: Modifier = Modifier,
     popBackStack: () -> Unit
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
-        TopAppBar(
-            modifier = modifier,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            ),
-            title = {},
-            navigationIcon = {
-                IconButton(
-                    modifier = Modifier
-                        .padding(start = Dimens.SpacingInternal)
-                        .size(Dimens.MinClickableItemSize)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                            shape = CircleShape
-                        ),
-                    onClick = popBackStack
-                ) {
-                    Icon(
-                        modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.return_back)
-                    )
-                }
-            }
-        )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(Dimens.SpacingSurface),
+    ) {
+        IconButton(
+            modifier = Modifier
+                .size(Dimens.MinClickableItemSize)
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainerHighest,
+                    shape = CircleShape
+                ).align(Alignment.CenterStart),
+            onClick = popBackStack
+        ) {
+            Icon(
+                modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.return_back)
+            )
+        }
     }
 }
 
@@ -205,7 +197,7 @@ fun FeedViewScreen(
 }
 
 @Composable
-private fun Header(
+private fun Artwork(
     modifier: Modifier,
     imageUrl: String
 ) {
@@ -257,7 +249,7 @@ private fun EpisodeList(
     ) {
 
         item {
-            Header(
+            Artwork(
                 modifier = Modifier.fillMaxWidth().height(height * 0.40f)
                     .padding(
                         top = Dimens.SpacingContent,
@@ -278,12 +270,13 @@ private fun EpisodeList(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .wrapContentHeight()
                     .background(color = MaterialTheme.colorScheme.surface)
                     .onGloballyPositioned { coordinates ->
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+                Spacer(modifier = Modifier.height(Dimens.SpacingSurface))
                 Column(
                     modifier = Modifier.padding(
                         start = headerPaddingLeft,

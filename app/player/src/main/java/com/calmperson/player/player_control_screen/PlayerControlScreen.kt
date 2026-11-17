@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -101,38 +104,32 @@ import kotlinx.coroutines.CoroutineScope
 import kotlin.OptIn
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopAppBar(
-    modifier: Modifier = Modifier,
     popBackStack: () -> Unit
 ) {
-    TopAppBar(
-        modifier = modifier.fillMaxWidth(),
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent
-        ),
-        title = {},
-        navigationIcon = {
-            IconButton(
-                modifier = Modifier
-                    .padding(start = Dimens.SpacingInternal)
-                    .size(Dimens.MinClickableItemSize)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHighest,
-                        shape = CircleShape
-                    ),
-                onClick = popBackStack
-            ) {
-                Icon(
-                    modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.return_back)
-                )
-            }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(Dimens.SpacingSurface),
+    ) {
+        IconButton(
+            modifier = Modifier
+                .size(Dimens.MinClickableItemSize)
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainerHighest,
+                    shape = CircleShape
+                ).align(Alignment.CenterStart),
+            onClick = popBackStack
+        ) {
+            Icon(
+                modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.return_back)
+            )
         }
-    )
+    }
 }
 
 
@@ -196,8 +193,8 @@ fun PlayerControlScreen(
                         MainContent(
                             modifier = Modifier.fillMaxSize(),
                             height = this.maxHeight,
-                            headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
-                            headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal,
+                            headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
+                            headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
                             state = (state as UiState.Success<PlayerControlScreenState>).data,
                             viewModel = viewModel,
                             playerState = playerState,
@@ -267,9 +264,9 @@ private fun MainContent(
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
+                Spacer(modifier = Modifier.height(Dimens.SpacingSurface))
                 Column(
                     modifier = Modifier.padding(
-                        top = Dimens.SpacingContent,
                         start = headerPaddingLeft,
                         end = headerPaddingRight
                     )
