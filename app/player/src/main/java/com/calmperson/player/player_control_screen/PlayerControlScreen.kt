@@ -15,18 +15,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,13 +38,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,7 +55,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -76,7 +67,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -106,13 +96,11 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 private fun TopAppBar(
+    modifier: Modifier = Modifier,
     popBackStack: () -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(Dimens.SpacingSurface),
+        modifier = modifier,
     ) {
         IconButton(
             modifier = Modifier
@@ -132,7 +120,6 @@ private fun TopAppBar(
     }
 }
 
-
 @Composable
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
@@ -149,62 +136,56 @@ fun PlayerControlScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                popBackStack = popBackStack
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier.fillMaxSize().padding(
-                top = 0.dp,
-                start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                bottom = innerPadding.calculateBottomPadding()
-            ).consumeWindowInsets(innerPadding)
-        ) {
-            when (state) {
-                UiState.Idle,
-                UiState.Loading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .size(Dimens.IconSizeL)
-                            .align(Alignment.Center)
-                    )
-                }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        when (state) {
+            UiState.Idle,
+            UiState.Loading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(Dimens.IconSizeL)
+                        .align(Alignment.Center)
+                )
+            }
 
-                is UiState.Error -> {
-                    NetworkErrorPlaceholder(
-                        error = (state as UiState.Error<NetworkError>).error,
-                        onRetry = { viewModel.updateState(episodeId) }
-                    )
-                }
+            is UiState.Error -> {
+                NetworkErrorPlaceholder(
+                    error = (state as UiState.Error<NetworkError>).error,
+                    onRetry = { viewModel.updateState(episodeId) }
+                )
+            }
 
-                is UiState.Success<*> -> {
-                    BoxWithConstraints(
-                        modifier = Modifier.fillMaxSize().padding(
-                            start = Dimens.SpacingSurface,
-                            top = Dimens.SpacingSurface,
-                            end = Dimens.SpacingSurface
-                        ),
-                    ) {
-                        MainContent(
-                            modifier = Modifier.fillMaxSize(),
-                            height = this.maxHeight,
-                            headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
-                            headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
-                            state = (state as UiState.Success<PlayerControlScreenState>).data,
-                            viewModel = viewModel,
-                            playerState = playerState,
-                            player = player,
-                            navigateToFeed = navigateToFeed
-                        )
-                    }
+            is UiState.Success<*> -> {
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxSize().padding(
+                        horizontal = Dimens.SpacingSurface
+                    ),
+                ) {
+                    MainContent(
+                        modifier = Modifier.fillMaxSize(),
+                        height = this.maxHeight,
+                        headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
+                        headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
+                        state = (state as UiState.Success<PlayerControlScreenState>).data,
+                        viewModel = viewModel,
+                        playerState = playerState,
+                        player = player,
+                        navigateToFeed = navigateToFeed
+                    )
                 }
             }
         }
+        TopAppBar(
+            modifier = Modifier.fillMaxWidth()
+                .statusBarsPadding()
+                .padding(Dimens.SpacingSurface)
+                .align(Alignment.TopCenter),
+            popBackStack = popBackStack
+        )
     }
 
 }
@@ -237,7 +218,7 @@ private fun MainContent(
         state = listState,
     ) {
         item {
-            Header(
+            Artwork(
                 modifier = Modifier.fillMaxWidth().height(height * 0.6f)
                     .padding(
                         top = Dimens.SpacingContent,
@@ -264,7 +245,7 @@ private fun MainContent(
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingSurface))
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 Column(
                     modifier = Modifier.padding(
                         start = headerPaddingLeft,
@@ -278,6 +259,7 @@ private fun MainContent(
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
                     )
+                    Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
                     Text(
                         modifier = Modifier.wrapContentSize(),
                         text = state.author,
@@ -286,6 +268,7 @@ private fun MainContent(
                         maxLines = 1
                     )
                 }
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 ProgressSliderPane(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -393,7 +376,7 @@ private fun ProgressSliderPane(
 }
 
 @Composable
-private fun Header(
+private fun Artwork(
     modifier: Modifier,
     artworkUrl: Uri?
 ) {

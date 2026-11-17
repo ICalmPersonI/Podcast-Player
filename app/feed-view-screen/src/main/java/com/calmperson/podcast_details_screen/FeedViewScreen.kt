@@ -5,17 +5,12 @@ import android.text.Html
 import android.util.Log
 import com.calmperson.typography.R
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,9 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -44,7 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -66,7 +59,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,13 +78,11 @@ import com.calmperson.typography.parallaxLayoutModifier
 
 @Composable
 private fun TopAppBar(
+    modifier: Modifier = Modifier,
     popBackStack: () -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(Dimens.SpacingSurface),
+        modifier = modifier,
     ) {
         IconButton(
             modifier = Modifier
@@ -129,71 +119,65 @@ fun FeedViewScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                popBackStack = popBackStack
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(
-                top = 0.dp,
-                start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                bottom = innerPadding.calculateBottomPadding()
-            ).consumeWindowInsets(innerPadding)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                when (state) {
-                    UiState.Idle,
-                    UiState.Loading -> {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .size(Dimens.IconSizeL)
-                                .align(Alignment.Center)
-                        )
-                    }
+            when (state) {
+                UiState.Idle,
+                UiState.Loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .size(Dimens.IconSizeL)
+                            .align(Alignment.Center)
+                    )
+                }
 
-                    is UiState.Error -> {
-                        NetworkErrorPlaceholder(
-                            error = (state as UiState.Error<NetworkError>).error,
-                            onRetry = { viewModel.loadFeed(feedId) }
-                        )
-                    }
+                is UiState.Error -> {
+                    NetworkErrorPlaceholder(
+                        error = (state as UiState.Error<NetworkError>).error,
+                        onRetry = { viewModel.loadFeed(feedId) }
+                    )
+                }
 
-                    is UiState.Success<FeedViewScreenState> -> {
-                        BoxWithConstraints(
-                            modifier = Modifier.fillMaxSize().padding(
-                                start = Dimens.SpacingSurface,
-                                top = Dimens.SpacingSurface,
-                                end = Dimens.SpacingSurface
-                            )
-                        ) {
-                            EpisodeList(
-                                modifier = Modifier.fillMaxSize(),
-                                height = this.maxHeight,
-                                headerPaddingLeft = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
-                                headerPaddingRight = Dimens.MinClickableItemSize + Dimens.SpacingInternal * 3,
-                                uiState = (state as UiState.Success<*>).data as FeedViewScreenState,
-                                onEpisodeClick = onEpisodeClick,
-                                viewModel = viewModel
-                            )
-                        }
+                is UiState.Success<FeedViewScreenState> -> {
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxSize().padding(
+                            horizontal = Dimens.SpacingSurface
+                        )
+                    ) {
+                        EpisodeList(
+                            modifier = Modifier.fillMaxSize(),
+                            height = this.maxHeight,
+                            headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
+                            headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
+                            uiState = (state as UiState.Success<*>).data as FeedViewScreenState,
+                            onEpisodeClick = onEpisodeClick,
+                            viewModel = viewModel
+                        )
                     }
                 }
             }
-            playerMiniControlPane(
-                Modifier.fillMaxWidth().wrapContentHeight()
+            TopAppBar(
+                modifier = Modifier.fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(Dimens.SpacingSurface)
+                    .align(Alignment.TopCenter),
+                popBackStack = popBackStack
             )
         }
-        playerControlScreenBackHandler()
+        playerMiniControlPane(
+            Modifier.fillMaxWidth().wrapContentHeight()
+        )
     }
+    playerControlScreenBackHandler()
 }
 
 @Composable
@@ -276,7 +260,7 @@ private fun EpisodeList(
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
             ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingSurface))
+                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 Column(
                     modifier = Modifier.padding(
                         start = headerPaddingLeft,
@@ -290,6 +274,7 @@ private fun EpisodeList(
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 2
                     )
+                    Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
                     Text(
                         modifier = Modifier.wrapContentSize(),
                         text = uiState.author,
