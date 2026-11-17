@@ -44,7 +44,7 @@ fun PlayerMiniControlPane(
     state: PlayerState,
     metadata: PlayerMetadata,
     player: Player,
-    onClick: () -> Unit = { }
+    onClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -78,7 +78,7 @@ fun PlayerMiniControlPane(
                         .size(Dimens.IconSizeS)
                         .clip(RoundedCornerShape(Dimens.RadiusM)),
                     model = ImageRequest.Builder(context)
-                        .data(metadata.artworkUrl)
+                        .data(metadata.artworkUri)
                         .crossfade(true)
                         .build(),
                     loading = { ShimmerBox() },

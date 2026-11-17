@@ -67,33 +67,27 @@ class PodcastIndexRepositoryImpl(
 
             when {
                 !response.isSuccessful -> {
-                    emit(
-                        NetworkResult.Error(
-                            NetworkError.Http(
-                                code = response.code(),
-                                message = response.message()
-                            )
-                        )
+                    val error = NetworkError.Http(
+                        code = response.code(),
+                        message = response.message()
                     )
+                    logger.log(error)
+                    emit(NetworkResult.Error(error))
                 }
 
                 body == null -> {
-                    emit(
-                        NetworkResult.Error(
-                            NetworkError.EmptyBody(
-                                code = response.code(),
-                                message = response.message()
-                            )
-                        )
+                    val error = NetworkError.EmptyBody(
+                        code = response.code(),
+                        message = response.message()
                     )
+                    logger.log(error)
+                    emit(NetworkResult.Error(error))
                 }
 
                 !body.status -> {
-                    emit(
-                        NetworkResult.Error(
-                            NetworkError.Api(body.description)
-                        )
-                    )
+                    val error = NetworkError.Api(body.description)
+                    logger.log(error)
+                    emit(NetworkResult.Error(error))
                 }
 
                 else -> emit(NetworkResult.Success(body))
@@ -101,7 +95,9 @@ class PodcastIndexRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            emit(NetworkResult.Error(e.toNetworkError()))
+            val error = e.toNetworkError()
+            logger.log(error)
+            emit(NetworkResult.Error(error))
         }
     }.flowOn(Dispatchers.IO)
 

@@ -56,8 +56,6 @@ private fun TopAppBar(
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit
 ) {
-    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
     Box(modifier = modifier.fillMaxWidth()) {
         TopAppBar(
             modifier = modifier,
@@ -89,12 +87,10 @@ private fun TopAppBar(
         )
 
         LibraryScreenSearchBar(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.align(Alignment.Center),
             folder = folder,
             navigateToFeedView = navigateToFeedView,
-            onEpisodeClick = onEpisodeClick,
-            onExpandedChange = { value -> isSearchBarExpanded = value },
-            expanded = isSearchBarExpanded
+            onEpisodeClick = onEpisodeClick
         )
     }
 }

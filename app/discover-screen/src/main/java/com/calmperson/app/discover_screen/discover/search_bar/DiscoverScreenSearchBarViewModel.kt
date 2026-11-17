@@ -3,9 +3,11 @@ package com.calmperson.app.discover_screen.discover.search_bar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.app.discover_screen.model.FeedUiModel
+import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedList
+import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,8 +30,8 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
     internal val searchBarTextField: StateFlow<String>
         get() = _searchBarTextFiled.asStateFlow()
 
-    private val _searchResult: MutableStateFlow<SearchResult?> = MutableStateFlow(null)
-    internal val searchResult: StateFlow<SearchResult?>
+    private val _searchResult = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(UiState.Idle)
+    internal val searchResult: StateFlow<UiState<List<FeedUiModel>, NetworkError>>
         get() = _searchResult.asStateFlow()
 
     internal fun updateSearchBarTextField(value: String) {
@@ -38,16 +40,29 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _searchBarTextFiled.debounce(100.milliseconds).onEach { query ->
-                podcastIndexRepository.search(query).collect { result ->
-                    if (result is NetworkResult.Success<FeedList>) {
+            _searchBarTextFiled.debounce(400.milliseconds)
+                .onEach(::search)
+                .stateIn(viewModelScope)
+        }
+    }
+
+    internal fun search(query: String) {
+        if (query.isBlank()) {
+            _searchResult.value = UiState.Idle
+            return
+        }
+
+        viewModelScope.launch {
+            podcastIndexRepository.search(query).collect { result ->
+                _searchResult.value = when (result) {
+                    NetworkResult.Loading -> UiState.Loading
+                    is NetworkResult.Error -> UiState.Error(result.error)
+                    is NetworkResult.Success<FeedList> -> {
                         val feeds = result.data.feeds.map { it.toUiModel() }
-                        _searchResult.value = SearchResult(feeds)
-                    } else {
-                        _searchResult.value = null
+                        UiState.Success(feeds)
                     }
                 }
-            }.stateIn(viewModelScope)
+            }
         }
     }
 

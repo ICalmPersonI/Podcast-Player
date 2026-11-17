@@ -37,7 +37,6 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -59,7 +58,6 @@ import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoveryScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
-import com.calmperson.podcast_index.api.model.Episode
 import com.calmperson.navigation.BottomBarItem
 import com.calmperson.navigation.FeedView
 import com.calmperson.navigation.FeedGrid
@@ -146,29 +144,29 @@ fun MainScreen(
     val context = LocalContext.current
 
     val playerViewModel: PlayerViewModel = hiltViewModel()
-    val episode by playerViewModel.episode.collectAsStateWithLifecycle()
+    val playerMetadataUiState by playerViewModel.metadataUiState.collectAsStateWithLifecycle()
+    var playerMetadata by remember { mutableStateOf<PlayerMetadata?>(null) }
     val mediaController by mediaController.collectAsStateWithLifecycle()
     var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
-    var playerMetadata by remember { mutableStateOf(PlayerMetadata()) }
 
     val playbackFailedMsg = stringResource(com.calmperson.typography.R.string.playback_failed_message)
-    LaunchedEffect(episode) {
-        when (episode) {
+    LaunchedEffect(playerMetadataUiState) {
+        when (playerMetadataUiState) {
             UiState.Idle,
             UiState.Loading -> {}
             is UiState.Error -> {
                 Toast.makeText(context, playbackFailedMsg, Toast.LENGTH_SHORT).show()
             }
-            is UiState.Success<Episode.Data> -> {
-                val episode = (episode as UiState.Success<Episode.Data>).data
-                mediaController?.setEpisode(episode)
+            is UiState.Success<PlayerMetadata> -> {
+                val metadata = (playerMetadataUiState as UiState.Success<PlayerMetadata>).data
+                mediaController?.setEpisode(metadata)
+                playerMetadata = metadata
             }
         }
     }
     PlayerStateListener(
         player = mediaController,
-        onStateChange = { state -> playerState = state },
-        onChangeMetadata = { metadata -> playerMetadata = metadata }
+        onStateChange = { state -> playerState = state }
     )
 
     var isPlayerControlScreenOpen by rememberSaveable { mutableStateOf(false) }
@@ -189,14 +187,14 @@ fun MainScreen(
             playerMiniControlPane = { modifier ->
                 AnimatedVisibility(
                     modifier = modifier,
-                    visible = !isPlayerControlScreenOpen && withMedia,
+                    visible = !isPlayerControlScreenOpen && withMedia && playerMetadata != null,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
                     PlayerMiniControlPane(
                         modifier = Modifier.wrapContentHeight().fillMaxWidth(),
                         state = playerState,
-                        metadata = playerMetadata,
+                        metadata = playerMetadata!!,
                         player = mediaController!!,
                         onClick = { isPlayerControlScreenOpen = true }
                     )
@@ -358,16 +356,18 @@ fun BottomBar(
     }
 }
 
-private fun Player.setEpisode(data: Episode.Data) {
+@OptIn(UnstableApi::class)
+private fun Player.setEpisode(metadata: PlayerMetadata) {
     val mediaMetadata = MediaMetadata.Builder()
-        .setTitle(data.title)
-        .setDescription(data.description)
-        .setArtworkUri(data.artworkUrl.toUri())
+        .setTitle(metadata.title)
+        .setAuthor(metadata.author)
+        .setDescription(metadata.description)
+        .setArtworkUri(metadata.artworkUri)
         .build()
 
     val mediaItem = MediaItem.Builder()
-        .setMediaId(data.id.toString())
-        .setUri(data.sourceUrl.toUri())
+        .setMediaId(metadata.id)
+        .setUri(metadata.sourceUri)
         .setMediaMetadata(mediaMetadata)
         .build()
 

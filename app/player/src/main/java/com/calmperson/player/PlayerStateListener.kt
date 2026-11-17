@@ -11,10 +11,10 @@ import androidx.media3.common.util.UnstableApi
 @Composable
 fun PlayerStateListener(
     player: Player?,
-    onStateChange: (PlayerState) -> Unit,
-    onChangeMetadata: (PlayerMetadata) -> Unit
+    onStateChange: (PlayerState) -> Unit
 ) {
     DisposableEffect(player) {
+
         fun updateState(player: Player) {
             val mediaItem = player.currentMediaItem
             if (mediaItem == null) {
@@ -45,20 +45,9 @@ fun PlayerStateListener(
         }
 
         val listener = object : Player.Listener {
-
             @OptIn(UnstableApi::class)
             override fun onEvents(player: Player, events: Player.Events) {
                 updateState(player)
-            }
-
-            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                val metadata = PlayerMetadata(
-                    title = mediaMetadata.title?.toString().orEmpty(),
-                    author = mediaMetadata.author?.toString().orEmpty(),
-                    description = mediaMetadata.description?.toString().orEmpty(),
-                    artworkUrl = mediaMetadata.artworkUri
-                )
-                onChangeMetadata(metadata)
             }
         }
 

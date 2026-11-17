@@ -9,14 +9,17 @@ import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
 import com.calmperson.local_persistence.api.model.Episode
 import com.calmperson.local_persistence.api.model.Feed
+import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,34 +38,34 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
     internal val searchBarTextField: StateFlow<String>
         get() = _searchBarTextFiled.asStateFlow()
 
-    private val _searchResult: MutableStateFlow<SearchResult?> = MutableStateFlow(null)
-    internal val searchResult: StateFlow<SearchResult?>
-        get() = _searchResult.asStateFlow()
-
     private val folder: MutableStateFlow<Folder> = MutableStateFlow(Folder.Feeds)
 
-    init {
-        viewModelScope.launch {
-            combine(
-                folder,
-                _searchBarTextFiled.debounce(100.milliseconds)
-            ) { (mode, query) ->
-                Pair(mode as Folder, query as String)
-            }.onEach { (folder, query) ->
-                if (query.isBlank()) {
-                    _searchResult.value = null
-                    return@onEach
-                }
-                withContext(Dispatchers.IO) {
-                    _searchResult.value = when (folder) {
-                        Folder.Feeds -> SearchResult.Feeds(feedRepository.findByPrefix(query).map { it.toUiModel() })
-                        Folder.Episodes -> SearchResult.Episodes(episodeRepository.findByPrefix(query).map { it.toUiModel() })
-                    }
-                }
-
-            }.stateIn(viewModelScope)
+    internal val searchResult: StateFlow<UiState<SearchResult, Nothing>> = combine(
+        folder,
+        _searchBarTextFiled.debounce(400.milliseconds)
+    ) { (folder, query) ->
+        Pair(folder as Folder, query as String)
+    }.map { (folder, query) ->
+        if (query.isBlank()) {
+            return@map UiState.Idle
         }
-    }
+        return@map withContext(Dispatchers.IO) {
+            when (folder) {
+                Folder.Feeds -> {
+                    val feeds = feedRepository.findByPrefix(query).map { it.toUiModel() }
+                    UiState.Success(SearchResult.Feeds(feeds))
+                }
+                Folder.Episodes -> {
+                    val episodes = episodeRepository.findByPrefix(query).map { it.toUiModel() }
+                    UiState.Success(SearchResult.Episodes(episodes))
+                }
+            }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = UiState.Idle
+    )
 
     internal fun updateSearchBarTextField(value: String) {
         _searchBarTextFiled.value = value

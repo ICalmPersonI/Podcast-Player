@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -69,34 +70,36 @@ fun Modifier.headerFadeModifier(state: LazyListState, headerHeightPx: Float): Mo
 @Composable
 fun NetworkErrorPlaceholder(
     modifier: Modifier = Modifier,
+    backgroundColor: Color = MaterialTheme.colorScheme.surface,
     error: NetworkError,
     onRetry: () -> Unit = { }
 ) {
     when (error) {
         NetworkError.Connection,
-        NetworkError.Timeout -> TryAgain(modifier = modifier, onRetry = onRetry)
+        NetworkError.Timeout -> TryAgain(modifier = modifier, onRetry = onRetry, backgroundColor = backgroundColor)
         is NetworkError.Http -> {
             when (error.code) {
-                429, in 500..599 -> TryAgain(modifier = modifier, onRetry = onRetry)
-                else -> UnavailableResource(modifier = modifier)
+                429, in 500..599 -> TryAgain(modifier = modifier, onRetry = onRetry, backgroundColor = backgroundColor)
+                else -> UnavailableResource(modifier = modifier, backgroundColor = backgroundColor)
             }
         }
         NetworkError.Serialization,
         is NetworkError.EmptyBody,
         is NetworkError.Api,
-        is NetworkError.Unknown -> UnavailableResource(modifier = modifier)
+        is NetworkError.Unknown -> UnavailableResource(modifier = modifier, backgroundColor = backgroundColor)
     }
 }
 
 @Composable
 private fun TryAgain(
     modifier: Modifier = Modifier,
+    backgroundColor: Color,
     onRetry: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(backgroundColor)
             .padding(Dimens.SpacingSection),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -149,12 +152,13 @@ private fun TryAgain(
 
 @Composable
 private fun UnavailableResource(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    backgroundColor: Color
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(backgroundColor)
             .padding(Dimens.SpacingSection),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

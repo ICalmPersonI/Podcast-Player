@@ -55,9 +55,11 @@ private fun TopAppBar(
     modifier: Modifier = Modifier,
     navigateToFeedView: (feedId: Long) -> Unit,
 ) {
-    var isSearchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
-    Box(modifier = modifier.fillMaxWidth().padding(bottom = Dimens.SpacingSurface)) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = Dimens.SpacingSurface)
+    ) {
         TopAppBar(
             modifier = Modifier.wrapContentHeight().fillMaxWidth(),
             colors = TopAppBarDefaults.topAppBarColors(
@@ -68,9 +70,7 @@ private fun TopAppBar(
         )
 
         DiscoveryScreenSearchBar(
-            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-            onExpandedChange = { value -> isSearchBarExpanded = value },
-            expanded = isSearchBarExpanded,
+            modifier = Modifier.align(Alignment.Center),
             navigateToFeedView = navigateToFeedView
         )
     }

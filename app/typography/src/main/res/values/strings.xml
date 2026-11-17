@@ -7,9 +7,19 @@
     <string name="episode_artwork">Episode artwork</string>
     <string name="episodes">Episodes</string>
     <string name="about">About</string>
+
     <string name="discover_screen_search_bar_title">What are you curious about?</string>
-    <string name="feed_view_screen_search_bar_title">Search episodes…</string>
+    <string name="discovery_screen_search_bar_idle_title">Search feeds by title, author, or owner</string>
+    <string name="discovery_screen_search_bar_idle_supporting_text">Returns all feeds matching the search terms in the feed title, author, or owner.</string>
+
     <string name="library_screen_search_bar_title">What would you like to find?</string>
+
+    <string name="library_feeds_search_bar_idle_title">Search feeds by title, author, or description</string>
+    <string name="library_feeds_search_bar_idle_supporting_text">Returns all feeds matching the search terms in the feed title, author, or description.</string>
+
+    <string name="library_episodes_search_bar_idle_title">Search episodes by title, author, or description</string>
+    <string name="library_episodes_search_bar_idle_supporting_text">Returns all episodes matching the search terms in the episode title, author, or description.</string>
+
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
     <string name="toast_feature_coming_soon">Coming soon!</string>
@@ -32,6 +42,12 @@
 
     <string name="retry_content">Retry loading content</string>
     <string name="delete_item">Delete item</string>
+    
+    <string name="couldnt_find_anything">Couldn\'t find anything</string>
+    <string name="try_to_search_again">Try to search again using a different spelling or keyword</string>
+
+    <string name="collapse_search_bar">Collapse search bar</string>
+    <string name="clear_search_bar_input_field">Clear search bar input field</string>
 
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>
