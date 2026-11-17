@@ -15,13 +15,13 @@ interface FeedDao {
        OR title LIKE :prefix || '%' 
        OR description LIKE :prefix || '%'
 """)
-    fun findByPrefix(prefix: String): List<FeedEntity>
+    suspend fun findByPrefix(prefix: String): List<FeedEntity>
     @Query("SELECT * FROM feedentity")
     fun getAll(): Flow<List<FeedEntity>>
     @Query("SELECT * FROM feedentity WHERE id == :id")
     fun findById(id: Long): Flow<FeedEntity?>
     @Delete
-    fun delete(entity: FeedEntity)
+    suspend fun delete(entity: FeedEntity)
     @Insert
-    fun insert(vararg entity: FeedEntity)
+    suspend fun insert(vararg entity: FeedEntity)
 }

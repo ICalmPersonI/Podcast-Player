@@ -4,9 +4,9 @@ import com.calmperson.local_persistence.api.model.Feed
 import kotlinx.coroutines.flow.Flow
 
 interface FeedRepository {
-    fun put(vararg feed: Feed)
-    fun remove(feed: Feed)
+    suspend fun put(vararg feed: Feed)
+    suspend fun remove(feed: Feed)
     fun getAll(): Flow<List<Feed>>
     fun findById(id: Long): Flow<Feed?>
-    fun findByPrefix(prefix: String): List<Feed>
+    suspend fun findByPrefix(prefix: String): List<Feed>
 }

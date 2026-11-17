@@ -156,11 +156,15 @@ fun MainScreen(
             UiState.Loading -> {}
             is UiState.Error -> {
                 Toast.makeText(context, playbackFailedMsg, Toast.LENGTH_SHORT).show()
+                mediaController?.stop()
+                mediaController?.clearMediaItems()
             }
             is UiState.Success<PlayerMetadata> -> {
                 val metadata = (playerMetadataUiState as UiState.Success<PlayerMetadata>).data
-                mediaController?.setEpisode(metadata)
                 playerMetadata = metadata
+                if (mediaController?.currentMediaItem?.mediaId != metadata.id) {
+                    mediaController?.setEpisode(metadata)
+                }
             }
         }
     }
@@ -183,7 +187,7 @@ fun MainScreen(
             navigateToFeedView = { feedId ->
                 navController.navigate(FeedView(feedId))
             },
-            onEpisodeClick = playerViewModel::requestEpisode,
+            onEpisodeClick = playerViewModel::setEpisode,
             playerMiniControlPane = { modifier ->
                 AnimatedVisibility(
                     modifier = modifier,

@@ -52,6 +52,12 @@ include(":podcast-index:di")
 project(":podcast-index:api").projectDir = file("podcast-index/api")
 project(":podcast-index:impl").projectDir = file("podcast-index/impl")
 project(":podcast-index:di").projectDir = file("podcast-index/di")
+
+
 include(":local-persistence:api")
 include(":local-persistence:impl")
 include(":local-persistence:di")
+project(":local-persistence:api").projectDir = file("local-persistence/api")
+project(":local-persistence:impl").projectDir = file("local-persistence/impl")
+project(":local-persistence:di").projectDir = file("local-persistence/di")
+include(":local-persistence:impl")

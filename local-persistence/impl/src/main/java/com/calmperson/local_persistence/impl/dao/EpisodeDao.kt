@@ -16,7 +16,7 @@ interface EpisodeDao {
        OR title LIKE :prefix || '%' 
        OR description LIKE :prefix || '%'
 """)
-    fun findByPrefix(prefix: String): List<EpisodeEntity>
+    suspend fun findByPrefix(prefix: String): List<EpisodeEntity>
 
     @Query("SELECT * FROM episodeentity WHERE id == :id")
     fun findById(id: Long): Flow<EpisodeEntity?>
@@ -28,8 +28,8 @@ interface EpisodeDao {
     fun observeLikedStatusForIds(episodeIds: List<Long>): Flow<List<Long>>
 
     @Delete
-    fun delete(entity: EpisodeEntity)
+    suspend fun delete(entity: EpisodeEntity)
 
     @Insert
-    fun insert(vararg entity: EpisodeEntity)
+    suspend fun insert(vararg entity: EpisodeEntity)
 }

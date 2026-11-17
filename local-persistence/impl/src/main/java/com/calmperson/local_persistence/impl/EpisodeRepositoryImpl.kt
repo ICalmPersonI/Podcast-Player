@@ -13,12 +13,12 @@ class EpisodeRepositoryImpl(
     private val dao: EpisodeDao
 ) : EpisodeRepository {
 
-    override fun put(vararg episode: Episode) {
+    override suspend fun put(vararg episode: Episode) {
         val entities = episode.map { it.toEntity() }.toTypedArray()
         dao.insert(*entities)
     }
 
-    override fun remove(episode: Episode) {
+    override suspend fun remove(episode: Episode) {
         dao.delete(episode.toEntity())
     }
 
@@ -34,7 +34,7 @@ class EpisodeRepositoryImpl(
         return dao.findById(id).map { it?.toModel() }
     }
 
-    override fun findByPrefix(prefix: String): List<Episode> {
+    override suspend fun findByPrefix(prefix: String): List<Episode> {
         return dao.findByPrefix(prefix).map { it.toModel() }
     }
 

@@ -12,12 +12,12 @@ class FeedRepositoryImpl(
     private val dao: FeedDao
 ) : FeedRepository {
 
-    override fun put(vararg feed: Feed) {
+    override suspend fun put(vararg feed: Feed) {
         val entities = feed.map { it.toEntity() }.toTypedArray()
         dao.insert(*entities)
     }
 
-    override fun remove(feed: Feed) {
+    override suspend fun remove(feed: Feed) {
         dao.delete(feed.toEntity())
     }
 
@@ -29,7 +29,7 @@ class FeedRepositoryImpl(
         return dao.findById(id).map { it?.toModel() }
     }
 
-    override fun findByPrefix(prefix: String): List<Feed> {
+    override suspend fun findByPrefix(prefix: String): List<Feed> {
         return dao.findByPrefix(prefix).map { it.toModel() }
     }
 
