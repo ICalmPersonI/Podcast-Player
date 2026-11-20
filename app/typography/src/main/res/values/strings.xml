@@ -28,8 +28,6 @@
     <string name="filters">Filters</string>
 
     <string name="order_by">Order by</string>
-    <string name="descend">Descend</string>
-    <string name="ascend">Ascend</string>
 
     <string name="max_items">Max items</string>
     <string name="since">Since</string>
@@ -72,6 +70,8 @@
     <string name="oldest_first">Oldest first</string>
     <string name="n_episodes">%d episodes</string>
     <string name="since_n">Since %s</string>
+
+    <string name="published_at">Published at %s</string>
 
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>

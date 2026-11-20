@@ -1,8 +1,6 @@
 package com.calmperson.podcast_details_screen.episode_list.filter
 
-import android.icu.text.SimpleDateFormat
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -14,14 +12,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.Locale
+import com.calmperson.podcast_details_screen.Utils.formatTimestamp
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
-import java.util.Date
 
 @Composable
 internal fun FilterPane(
@@ -29,15 +26,7 @@ internal fun FilterPane(
     filterState: EpisodeListFilterState,
     onClick: () -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
-
-    val formattedDate = remember(filterState.since, locale) {
-        filterState.since?.let {
-            SimpleDateFormat("MMM dd, yyyy", locale)
-                .format(Date(it))
-        }
-    }
-
+    val locale = Locale.current
     Row(
         modifier = modifier
             .clickable { onClick() }
@@ -54,7 +43,9 @@ internal fun FilterPane(
             text = buildList {
                 add(stringResource(if (filterState.isDescend) R.string.newest_first else R.string.oldest_first))
                 add(stringResource(R.string.n_episodes, filterState.maxItems))
-                formattedDate?.let { add(stringResource(R.string.since_n, it)) }
+                filterState.since?.let {
+                    add(stringResource(R.string.since_n, formatTimestamp(it, locale.platformLocale)))
+                }
             }.joinToString(" · "),
             style = MaterialTheme.typography.titleMedium,
         )

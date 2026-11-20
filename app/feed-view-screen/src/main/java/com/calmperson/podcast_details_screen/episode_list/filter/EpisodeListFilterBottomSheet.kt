@@ -1,7 +1,5 @@
 package com.calmperson.podcast_details_screen.episode_list.filter
 
-import android.icu.text.SimpleDateFormat
-import android.icu.util.TimeZone
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,12 +37,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.intl.Locale
+import com.calmperson.podcast_details_screen.FeedViewScreenViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
+import com.calmperson.podcast_details_screen.Utils.formatTimestamp
+import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
-import java.util.Date
-import java.util.Locale
-
-private val maxItemsOptions = listOf(10, 20, 30, 40, 50)
+import java.time.Year
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,9 +55,10 @@ internal fun EpisodeListFilterBottomSheet(
     filterState: EpisodeListFilterState,
     onDescendChange: (isDescend: Boolean) -> Unit,
     onMaxItemsChange: (max: Int) -> Unit,
-    onSinceChange: (date: Long?) -> Unit,
+    onSinceChange: (timestamp: Duration?) -> Unit,
     onDismissRequest: () -> Unit
 ) {
+    val locale = Locale.current
     var showDatePicker by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
@@ -89,12 +91,12 @@ internal fun EpisodeListFilterBottomSheet(
                 color = MaterialTheme.colorScheme.primary,
             )
             SingleChoiceRadioListItem(
-                label = stringResource(string.descend),
+                label = stringResource(R.string.newest_first),
                 selected = filterState.isDescend,
                 onClick = { onDescendChange(true) }
             )
             SingleChoiceRadioListItem(
-                label = stringResource(string.ascend),
+                label = stringResource(R.string.oldest_first),
                 selected = !filterState.isDescend,
                 onClick = { onDescendChange(false) }
             )
@@ -115,7 +117,7 @@ internal fun EpisodeListFilterBottomSheet(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            maxItemsOptions.forEach { count ->
+            MAX_EPISODES_PER_PAGE_OPTIONS.forEach { count ->
                 SingleChoiceRadioListItem(
                     label = count.toString(),
                     selected = filterState.maxItems == count,
@@ -139,8 +141,9 @@ internal fun EpisodeListFilterBottomSheet(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            val formattedDate =
-                filterState.since?.let(::formatUtcMillisToDate) ?: stringResource(string.any_date)
+            val formattedDate = filterState.since?.let {
+                formatTimestamp(it, locale.platformLocale)
+            } ?: stringResource(string.any_date)
 
             ListItem(
                 modifier = Modifier
@@ -173,7 +176,8 @@ internal fun EpisodeListFilterBottomSheet(
 
     if (showDatePicker) {
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = filterState.since
+            initialSelectedDateMillis = filterState.since?.inWholeMilliseconds,
+            yearRange = 2000..2030
         )
 
         DatePickerDialog(
@@ -181,7 +185,8 @@ internal fun EpisodeListFilterBottomSheet(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onSinceChange(datePickerState.selectedDateMillis)
+                        val seconds = datePickerState.selectedDateMillis?.let { (it / 1000).seconds }
+                        onSinceChange(seconds)
                         showDatePicker = false
                     }
                 ) {
@@ -245,11 +250,4 @@ private fun SingleChoiceRadioListItem(
             containerColor = Color.Transparent
         )
     )
-}
-
-private fun formatUtcMillisToDate(millis: Long): String {
-    val formatter = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
-    return formatter.format(Date(millis))
 }

@@ -36,12 +36,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.calmperson.podcast_details_screen.Utils.formatTimestamp
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
@@ -87,6 +89,7 @@ internal fun LazyListScope.episodeList(
             }
         }
         is UiState.Success<List<EpisodeUiModel>> -> {
+            val locale = Locale.current
             val data = episodes.data
             itemsIndexed(data) { index, episode ->
                 Episode(
@@ -94,6 +97,7 @@ internal fun LazyListScope.episodeList(
                         onEpisodeClick.invoke(episode.id)
                     },
                     context = context,
+                    locale = locale,
                     data = episode,
                     onLike = onLike,
                     onUnlike = onUnlike
@@ -111,6 +115,7 @@ internal fun LazyListScope.episodeList(
 private fun Episode(
     modifier: Modifier,
     context: Context,
+    locale: Locale,
     data: EpisodeUiModel,
     onLike: (EpisodeUiModel) -> Unit,
     onUnlike: (EpisodeUiModel) -> Unit
@@ -177,6 +182,14 @@ private fun Episode(
             style = MaterialTheme.typography.bodySmall,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2
+        )
+        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
+        Text(
+            modifier = Modifier.wrapContentSize(),
+            text = stringResource(string.published_at, formatTimestamp(data.publishedAt, locale.platformLocale)),
+            style = MaterialTheme.typography.bodySmall,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1
         )
     }
 }

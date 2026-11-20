@@ -23,6 +23,7 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
 
 class PodcastIndexRepositoryImpl(
     private val service: PodcastIndexService,
@@ -39,8 +40,8 @@ class PodcastIndexRepositoryImpl(
         map = { list -> list.toModel() }
     )
 
-    override fun getEpisodesByFeedId(id: Long, max: Int, since: Long?): Flow<NetworkResult<List<EpisodeRemote>>> = request(
-        response = { service.getEpisodesByFeedId(id, max, since) },
+    override fun getEpisodesByFeedId(id: Long, max: Int, since: Duration?): Flow<NetworkResult<List<EpisodeRemote>>> = request(
+        response = { service.getEpisodesByFeedId(id, max, since?.inWholeSeconds) },
         map = { list -> list.toModel() }
     )
 

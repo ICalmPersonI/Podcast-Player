@@ -1,5 +1,6 @@
 package com.calmperson.podcast_index.api.model
 
+import kotlin.time.Duration
 
 data class EpisodeRemote(
     val id: Long,
@@ -8,5 +9,5 @@ data class EpisodeRemote(
     val artworkUrl: String,
     val sourceUrl: String,
     val feedId: Long,
-    val releaseDate: Long
+    val publishedAt: Duration
 )

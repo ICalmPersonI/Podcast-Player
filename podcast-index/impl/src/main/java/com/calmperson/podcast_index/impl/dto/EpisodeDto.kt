@@ -35,6 +35,6 @@ data class EpisodeDto(
         val feedId: Long,
 
         @SerialName("datePublished")
-        val releaseDate: Long
+        val publishedAt: Long
     )
 }

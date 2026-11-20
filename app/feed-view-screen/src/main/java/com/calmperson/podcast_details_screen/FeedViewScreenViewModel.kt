@@ -44,6 +44,10 @@ class FeedViewScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
+    companion object {
+        internal val MAX_EPISODES_PER_PAGE_OPTIONS = listOf(10, 20, 30, 40, 50)
+    }
+
     private val feedId: Long
 
     private val _state = MutableStateFlow<UiState<FeedViewScreenState, NetworkError>>(UiState.Loading)
@@ -134,9 +138,9 @@ class FeedViewScreenViewModel @Inject constructor(
                     is NetworkResult.Success<List<EpisodeRemote>> -> {
                         NetworkResult.Success(
                             data = if (filterState.isDescend) {
-                                result.data.sortedByDescending { it.releaseDate }
+                                result.data.sortedByDescending { it.publishedAt }
                             } else {
-                                result.data.sortedBy { it.releaseDate }
+                                result.data.sortedBy { it.publishedAt }
                             }
                         )
                     }
@@ -204,7 +208,7 @@ class FeedViewScreenViewModel @Inject constructor(
         description = description,
         artworkUrl = artworkUrl,
         sourceUrl = sourceUrl,
-        releaseDate = releaseDate,
+        publishedAt = publishedAt,
         isLiked = isLiked
     )
 
