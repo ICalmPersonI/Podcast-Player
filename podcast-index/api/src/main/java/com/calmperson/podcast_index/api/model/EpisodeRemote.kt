@@ -7,5 +7,6 @@ data class EpisodeRemote(
     val description: String,
     val artworkUrl: String,
     val sourceUrl: String,
-    val feedId: Long
+    val feedId: Long,
+    val releaseDate: Long
 )

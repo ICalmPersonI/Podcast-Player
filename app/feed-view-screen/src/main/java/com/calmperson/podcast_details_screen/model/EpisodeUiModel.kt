@@ -7,5 +7,6 @@ internal data class EpisodeUiModel(
     val description: String,
     val artworkUrl: String,
     val sourceUrl: String,
+    val releaseDate: Long,
     val isLiked: Boolean = false
 )

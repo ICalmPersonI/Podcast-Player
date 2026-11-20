@@ -246,28 +246,13 @@ private fun MainContent(
                     }
             ) {
                 Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                Column(
+                Header(
                     modifier = Modifier.padding(
                         start = headerPaddingLeft,
                         end = headerPaddingRight
-                    )
-                ) {
-                    Text(
-                        modifier = Modifier.wrapContentSize(),
-                        text = state.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 2
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
-                    Text(
-                        modifier = Modifier.wrapContentSize(),
-                        text = state.author,
-                        style = MaterialTheme.typography.bodyMedium,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1
-                    )
-                }
+                    ),
+                    state = state
+                )
                 Spacer(modifier = Modifier.height(Dimens.SpacingContent))
                 ProgressSliderPane(
                     modifier = Modifier
@@ -317,6 +302,31 @@ private fun MainContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun Header(
+    modifier: Modifier,
+    state: PlayerControlScreenState
+) {
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.wrapContentSize(),
+            text = state.title,
+            style = MaterialTheme.typography.titleLarge,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 2
+        )
+        Text(
+            modifier = Modifier.wrapContentSize(),
+            text = state.author,
+            style = MaterialTheme.typography.bodyMedium,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1
+        )
     }
 }
 

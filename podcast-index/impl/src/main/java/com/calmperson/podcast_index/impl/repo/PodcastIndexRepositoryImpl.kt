@@ -8,6 +8,8 @@ import com.calmperson.podcast_index.api.model.CategoryRemote
 import com.calmperson.podcast_index.api.model.EpisodeRemote
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.podcast_index.impl.dto.ApiResponse
+import com.calmperson.podcast_index.impl.map.CategoryMapper.toModel
+import com.calmperson.podcast_index.impl.map.EpisodeMapper.toModel
 import com.calmperson.podcast_index.impl.map.FeedMapper.toModel
 import com.calmperson.podcast_index.impl.service.PodcastIndexService
 import kotlinx.coroutines.Dispatchers
@@ -37,8 +39,8 @@ class PodcastIndexRepositoryImpl(
         map = { list -> list.toModel() }
     )
 
-    override fun getEpisodesByFeedId(id: Long, max: Int): Flow<NetworkResult<List<EpisodeRemote>>> = request(
-        response = { service.getEpisodesByFeedId(id, max) },
+    override fun getEpisodesByFeedId(id: Long, max: Int, since: Long?): Flow<NetworkResult<List<EpisodeRemote>>> = request(
+        response = { service.getEpisodesByFeedId(id, max, since) },
         map = { list -> list.toModel() }
     )
 

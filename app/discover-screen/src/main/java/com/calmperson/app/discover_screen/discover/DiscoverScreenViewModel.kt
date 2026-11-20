@@ -11,6 +11,7 @@ import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.CategoryRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,8 +31,11 @@ class DiscoverScreenViewModel @Inject constructor(
     init {
         loadCategories()
     }
+
+    private var categoriesJob: Job? = null
     internal fun loadCategories() {
-        viewModelScope.launch {
+        categoriesJob?.cancel()
+        categoriesJob = viewModelScope.launch {
             podcastIndexRepository.getCategories()
                 .map { result ->
                     when (result) {

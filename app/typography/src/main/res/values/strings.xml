@@ -1,5 +1,10 @@
 <resources>
     <string name="app_name">Podcast Player</string>
+
+    <string name="ok">OK</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+
     <string name="unknown">Unknown</string>
     <string name="description">Description</string>
     <string name="no_image">No image</string>
@@ -19,6 +24,20 @@
 
     <string name="library_episodes_search_bar_idle_title">Search episodes by title, author, or description</string>
     <string name="library_episodes_search_bar_idle_supporting_text">Returns all episodes matching the search terms in the episode title, author, or description.</string>
+
+    <string name="filters">Filters</string>
+
+    <string name="order_by">Order by</string>
+    <string name="descend">Descend</string>
+    <string name="ascend">Ascend</string>
+
+    <string name="max_items">Max items</string>
+    <string name="since">Since</string>
+    <string name="any_date">Any date</string>
+    <string name="tap_to_select_date">Tap to select date</string>
+    <string name="clear_date">Clear date</string>
+
+    <string name="calendar">Calendar</string>
 
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
@@ -48,6 +67,11 @@
 
     <string name="collapse_search_bar">Collapse search bar</string>
     <string name="clear_search_bar_input_field">Clear search bar input field</string>
+
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
+    <string name="n_episodes">%d episodes</string>
+    <string name="since_n">Since %s</string>
 
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>

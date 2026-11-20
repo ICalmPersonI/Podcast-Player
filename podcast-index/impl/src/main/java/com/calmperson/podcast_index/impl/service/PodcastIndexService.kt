@@ -17,7 +17,7 @@ interface PodcastIndexService {
     suspend fun searchEpisodes(@Query("q") query: String, @Query("max") max: Int): Response<EpisodeListDto>
 
     @GET("episodes/byfeedid")
-    suspend fun getEpisodesByFeedId(@Query("id") id: Long, @Query("max") max: Int): Response<EpisodeListDto>
+    suspend fun getEpisodesByFeedId(@Query("id") id: Long, @Query("max") max: Int, @Query("since") since: Long?): Response<EpisodeListDto>
 
     @GET("podcasts/byfeedid")
     suspend fun getFeedByFeedId(@Query("id") id: Long): Response<FeedDto>

@@ -35,6 +35,9 @@ data class EpisodeListDto(
         val sourceUrl: String,
 
         @SerialName("feedId")
-        val feedId: Long
+        val feedId: Long,
+
+        @SerialName("datePublished")
+        val releaseDate: Long
     )
 }

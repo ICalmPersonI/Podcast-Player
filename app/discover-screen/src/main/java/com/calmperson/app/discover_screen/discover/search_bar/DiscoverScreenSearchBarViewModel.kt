@@ -10,6 +10,7 @@ import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,13 +47,16 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         }
     }
 
+    private var searchJob: Job? = null
     internal fun search(query: String) {
+        searchJob?.cancel()
+
         if (query.isBlank()) {
             _searchResult.value = UiState.Idle
             return
         }
 
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             podcastIndexRepository.search(query).collect { result ->
                 _searchResult.value = when (result) {
                     NetworkResult.Loading -> UiState.Loading

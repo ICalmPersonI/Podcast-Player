@@ -21,17 +21,6 @@ internal object FeedMapper {
         )
     }
 
-    fun EpisodeListDto.toModel(): List<EpisodeRemote> = episodes.map { episode ->
-        EpisodeRemote(
-            id = episode .id,
-            title = episode.title,
-            description = episode.description,
-            artworkUrl = episode.artworkUrl,
-            sourceUrl = episode.sourceUrl,
-            feedId = episode.feedId
-        )
-    }
-
     fun FeedDto.toModel(): FeedRemote = FeedRemote(
         id = feed.id,
         title = feed.title,
@@ -39,21 +28,5 @@ internal object FeedMapper {
         description = feed.description,
         imageUrl = feed.imageUrl
     )
-
-    fun EpisodeDto.toModel(): EpisodeRemote = EpisodeRemote(
-        id = episode.id,
-        title = episode.title,
-        description = episode.description,
-        artworkUrl = episode.artworkUrl,
-        sourceUrl = episode.sourceUrl,
-        feedId = episode.feedId
-    )
-
-    fun CategoriesDto.toModel(): List<CategoryRemote> = categories.map { category ->
-        CategoryRemote(
-            id = category.id
-        )
-    }
-
 
 }

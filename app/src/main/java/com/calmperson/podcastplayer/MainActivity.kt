@@ -13,6 +13,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -248,7 +250,11 @@ fun NavView(
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = BottomBarItem.Discover
+        startDestination = BottomBarItem.Discover,
+        enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
+        exitTransition = { slideOutHorizontally(targetOffsetX = { -it }) },
+        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) },
+        popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) }
     ) {
         composable<BottomBarItem.Discover> {
             DiscoveryScreen(
@@ -283,11 +289,9 @@ fun NavView(
                 playerControlScreenBackHandler = playerControlScreenBackHandler
             )
         }
-        composable<FeedView> { navBackStackEntry ->
-            val route: FeedView = navBackStackEntry.toRoute()
+        composable<FeedView> {
             FeedViewScreen(
                 modifier = Modifier,
-                feedId = route.feedId,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,
