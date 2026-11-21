@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.intl.Locale
-import com.calmperson.podcast_details_screen.Utils.formatTimestamp
+import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 

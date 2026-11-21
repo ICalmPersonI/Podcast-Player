@@ -39,11 +39,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.intl.Locale
 import com.calmperson.podcast_details_screen.FeedViewScreenViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
-import com.calmperson.podcast_details_screen.Utils.formatTimestamp
+import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
-import java.time.Year
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -58,8 +57,7 @@ internal fun EpisodeListFilterBottomSheet(
     onSinceChange: (timestamp: Duration?) -> Unit,
     onDismissRequest: () -> Unit
 ) {
-    val locale = Locale.current
-    var showDatePicker by remember { mutableStateOf(false) }
+    var isDatePickerDialogVisible by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         modifier = modifier,
@@ -81,148 +79,54 @@ internal fun EpisodeListFilterBottomSheet(
 
             Spacer(modifier = Modifier.height(Dimens.SpacingSection))
 
-            Text(
-                modifier = Modifier.padding(
-                    start = Dimens.SpacingSurface,
-                    bottom = Dimens.SpacingInternal
-                ),
-                text = stringResource(string.order_by),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            SingleChoiceRadioListItem(
-                label = stringResource(R.string.newest_first),
-                selected = filterState.isDescend,
-                onClick = { onDescendChange(true) }
-            )
-            SingleChoiceRadioListItem(
-                label = stringResource(R.string.oldest_first),
-                selected = !filterState.isDescend,
-                onClick = { onDescendChange(false) }
+            OrderBySection(
+                isDescend = filterState.isDescend,
+                onDescendChange = onDescendChange
             )
 
             HorizontalDivider(
                 modifier = Modifier.padding(
                     horizontal = Dimens.SpacingSurface,
-                    vertical = Dimens.SpacingInternal
+                    vertical = Dimens.SpacingSection
                 )
             )
 
-            Text(
-                modifier = Modifier.padding(
-                    start = Dimens.SpacingSurface,
-                    bottom = Dimens.SpacingInternal
-                ),
-                text = stringResource(string.max_items),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+            MaxEpisodesSection(
+                maxItems = filterState.maxItems,
+                onMaxItemsChange = onMaxItemsChange
             )
-            MAX_EPISODES_PER_PAGE_OPTIONS.forEach { count ->
-                SingleChoiceRadioListItem(
-                    label = count.toString(),
-                    selected = filterState.maxItems == count,
-                    onClick = { onMaxItemsChange(count) }
-                )
-            }
 
             HorizontalDivider(
                 modifier = Modifier.padding(
                     horizontal = Dimens.SpacingSurface,
-                    vertical = Dimens.SpacingInternal
+                    vertical = Dimens.SpacingSection
                 )
             )
 
-            Text(
-                modifier = Modifier.padding(
-                    start = Dimens.SpacingSurface,
-                    bottom = Dimens.SpacingInternal
-                ),
-                text = stringResource(string.since),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            val formattedDate = filterState.since?.let {
-                formatTimestamp(it, locale.platformLocale)
-            } ?: stringResource(string.any_date)
-
-            ListItem(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showDatePicker = true },
-                headlineContent = { Text(text = formattedDate) },
-                supportingContent = { Text(text = stringResource(string.tap_to_select_date)) },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.CalendarToday,
-                        contentDescription = stringResource(string.calendar)
-                    )
-                },
-                trailingContent = {
-                    if (filterState.since != null) {
-                        IconButton(onClick = { onSinceChange(null) }) {
-                            Icon(
-                                imageVector = Icons.Outlined.Clear,
-                                contentDescription = stringResource(string.clear_date)
-                            )
-                        }
-                    }
-                },
-                colors = ListItemDefaults.colors(
-                    containerColor = Color.Transparent
-                )
+            SinceDatePickerSection(
+                modifier = Modifier,
+                since = filterState.since,
+                onClick = { isDatePickerDialogVisible = true },
+                onSinceChange = onSinceChange
             )
         }
     }
 
-    if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = filterState.since?.inWholeMilliseconds,
-            yearRange = 2000..2030
-        )
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val seconds = datePickerState.selectedDateMillis?.let { (it / 1000).seconds }
-                        onSinceChange(seconds)
-                        showDatePicker = false
-                    }
-                ) {
-                    Text(
-                        text = stringResource(string.ok),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    if (isDatePickerDialogVisible) {
+        SinceDataPickerDialog(
+            modifier = Modifier,
+            since = filterState.since,
+            onDismissRequest = { isDatePickerDialogVisible = false },
+            onConfirmButtonClick = { timestamp ->
+                onSinceChange(timestamp)
+                isDatePickerDialogVisible = false
             },
-            dismissButton = {
-                Row {
-                    if (filterState.since != null) {
-                        TextButton(
-                            onClick = {
-                                onSinceChange(null)
-                                showDatePicker = false
-                            }
-                        ) {
-                            Text(
-                                text = stringResource(string.reset),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
-                    }
-                    TextButton(onClick = { showDatePicker = false }) {
-                        Text(
-                            text = stringResource(string.cancel),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+            onDismissButtonClick = {
+                onSinceChange(null)
+                isDatePickerDialogVisible = false
+            },
+            onCancelButtonClick = { isDatePickerDialogVisible = false }
+        )
     }
 }
 
@@ -250,4 +154,172 @@ private fun SingleChoiceRadioListItem(
             containerColor = Color.Transparent
         )
     )
+}
+
+@Composable
+private fun OrderBySection(
+    modifier: Modifier = Modifier,
+    isDescend: Boolean,
+    onDescendChange: (isDescend: Boolean) -> Unit
+) {
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.padding(
+                start = Dimens.SpacingSurface,
+            ),
+            text = stringResource(string.order_by),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        SingleChoiceRadioListItem(
+            label = stringResource(R.string.newest_first),
+            selected = isDescend,
+            onClick = { onDescendChange(true) }
+        )
+        SingleChoiceRadioListItem(
+            label = stringResource(R.string.oldest_first),
+            selected = !isDescend,
+            onClick = { onDescendChange(false) }
+        )
+    }
+}
+
+@Composable
+private fun MaxEpisodesSection(
+    modifier: Modifier = Modifier,
+    maxItems: Int,
+    onMaxItemsChange: (max: Int) -> Unit
+) {
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.padding(
+                start = Dimens.SpacingSurface,
+            ),
+            text = stringResource(string.max_items),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        MAX_EPISODES_PER_PAGE_OPTIONS.forEach { count ->
+            SingleChoiceRadioListItem(
+                label = count.toString(),
+                selected = maxItems == count,
+                onClick = { onMaxItemsChange(count) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SinceDatePickerSection(
+    modifier: Modifier = Modifier,
+    since: Duration?,
+    onClick: () -> Unit,
+    onSinceChange: (Duration?) -> Unit
+) {
+    val locale = Locale.current
+
+    val formattedDate = since?.let {
+        formatTimestamp(it, locale.platformLocale)
+    } ?: stringResource(string.any_date)
+
+    Column(
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.padding(
+                start = Dimens.SpacingSurface,
+            ),
+            text = stringResource(string.since),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+
+        ListItem(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onClick() },
+            headlineContent = { Text(text = formattedDate) },
+            supportingContent = { Text(text = stringResource(string.tap_to_select_date)) },
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Outlined.CalendarToday,
+                    contentDescription = stringResource(string.calendar)
+                )
+            },
+            trailingContent = {
+                if (since != null) {
+                    IconButton(onClick = { onSinceChange(null) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Clear,
+                            contentDescription = stringResource(string.clear_date)
+                        )
+                    }
+                }
+            },
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent
+            )
+        )
+    }
+
+}
+
+@Composable
+private fun SinceDataPickerDialog(
+    modifier: Modifier = Modifier,
+    since: Duration?,
+    onDismissRequest: () -> Unit,
+    onConfirmButtonClick: (timestamp: Duration?) -> Unit,
+    onDismissButtonClick: () -> Unit,
+    onCancelButtonClick: () -> Unit
+) {
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = since?.inWholeMilliseconds,
+        yearRange = 2000..2030
+    )
+
+    DatePickerDialog(
+        modifier = modifier,
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val seconds = datePickerState.selectedDateMillis?.let { (it / 1000).seconds }
+                    onConfirmButtonClick(seconds)
+                }
+            ) {
+                Text(
+                    text = stringResource(string.ok),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        },
+        dismissButton = {
+            Row {
+                if (since != null) {
+                    TextButton(
+                        onClick = onDismissButtonClick
+                    ) {
+                        Text(
+                            text = stringResource(string.reset),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
+                }
+                TextButton(onClick = onCancelButtonClick) {
+                    Text(
+                        text = stringResource(string.cancel),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+    ) {
+        DatePicker(state = datePickerState)
+    }
 }

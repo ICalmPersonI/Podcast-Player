@@ -30,6 +30,9 @@ interface EpisodeDao {
     @Delete
     suspend fun delete(entity: EpisodeEntity)
 
+    @Query("DELETE FROM episodeentity WHERE id == :id")
+    suspend fun deleteById(id: Long)
+
     @Insert
     suspend fun insert(vararg entity: EpisodeEntity)
 }

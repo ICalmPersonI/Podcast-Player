@@ -73,6 +73,12 @@
 
     <string name="published_at">Published at %s</string>
 
+    <string name="liked">Liked!</string>
+    <string name="unliked">Unliked!</string>
+    <string name="subscribed">Followed!</string>
+    <string name="unsubscribed">Unfollowed!</string>
+    <string name="deleted">Deleted!</string>
+
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>
     <string name="category_group_business">Business &amp; Finance</string>

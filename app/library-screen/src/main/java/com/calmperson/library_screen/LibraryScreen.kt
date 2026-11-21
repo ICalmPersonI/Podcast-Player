@@ -1,5 +1,6 @@
 package com.calmperson.library_screen
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,6 +53,7 @@ import com.calmperson.library_screen.list.episodeList
 import com.calmperson.library_screen.list.feedList
 import com.calmperson.library_screen.search_bar.LibraryScreenSearchBar
 import com.calmperson.typography.R
+import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 
 @Composable
@@ -165,7 +167,10 @@ fun LibraryScreen(
                             episodes = episodes,
                             context = context,
                             onEpisodeClick = onEpisodeClick,
-                            onDelete = { episodeId -> viewModel.deleteEpisode(episodeId)  }
+                            onDelete = { episodeId ->
+                                viewModel.deleteEpisode(episodeId)
+                                Toast.makeText(context, string.deleted, Toast.LENGTH_SHORT).show()
+                            }
                         )
 
                         return@LazyColumn
@@ -180,7 +185,10 @@ fun LibraryScreen(
                         feeds = feeds,
                         context = context,
                         navigateToFeedView = navigateToFeedView,
-                        onDelete = { feedId -> viewModel.deleteFeed(feedId) }
+                        onDelete = { feedId ->
+                            viewModel.deleteFeed(feedId)
+                            Toast.makeText(context, string.deleted, Toast.LENGTH_SHORT).show()
+                        }
                     )
                 }
             }

@@ -22,6 +22,9 @@ interface FeedDao {
     fun findById(id: Long): Flow<FeedEntity?>
     @Delete
     suspend fun delete(entity: FeedEntity)
+
+    @Query("DELETE FROM feedentity WHERE id == :id")
+    suspend fun deleteById(id: Long)
     @Insert
     suspend fun insert(vararg entity: FeedEntity)
 }

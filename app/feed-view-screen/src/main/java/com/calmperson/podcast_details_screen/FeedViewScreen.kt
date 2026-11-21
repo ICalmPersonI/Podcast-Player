@@ -2,6 +2,7 @@ package com.calmperson.podcast_details_screen
 
 import android.text.Html
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -119,6 +120,8 @@ fun FeedViewScreen(
     playerControlScreenBackHandler: @Composable () -> Unit,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
+
     val state by viewModel.state.collectAsStateWithLifecycle()
     val episodes by viewModel.episodes.collectAsStateWithLifecycle()
     val isSubscribed by viewModel.isSubscribed.collectAsStateWithLifecycle()
@@ -176,16 +179,28 @@ fun FeedViewScreen(
 
                             state = state,
                             isSubscribed = isSubscribed,
-                            onSubscribe = { viewModel.subscribe(state) },
-                            onUnsubscribe = { viewModel.unsubscribe(state) },
+                            onSubscribe = {
+                                viewModel.subscribe(state)
+                                Toast.makeText(context, string.subscribed, Toast.LENGTH_SHORT).show()
+                            },
+                            onUnsubscribe = {
+                                viewModel.unsubscribe(state)
+                                Toast.makeText(context, string.unsubscribed, Toast.LENGTH_SHORT).show()
+                            },
 
                             onEpisodesFilterPaneClick = { isFilterSheetVisible = true },
                             episodesFilterState = filterState,
                             episodes = episodes,
                             onEpisodeClick = onEpisodeClick,
                             onEpisodeListRetry = { viewModel.loadEpisodes(filterState) },
-                            onLikeEpisode = { data -> viewModel.likeEpisode(data, state.author) },
-                            onUnlikeEpisode = { data -> viewModel.unlikeEpisode(data) }
+                            onLikeEpisode = { data ->
+                                viewModel.likeEpisode(data, state.author)
+                                Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
+                            },
+                            onUnlikeEpisode = { data ->
+                                viewModel.unlikeEpisode(data)
+                                Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
+                            }
                         )
                         if (isFilterSheetVisible) {
                             EpisodeListFilterBottomSheet(
@@ -356,17 +371,15 @@ private fun Content(
 
         val minHeight = height - stickyHeaderHeightDp
         when (selectedTabIndex) {
-            0 -> {
-                episodeList(
-                    episodes = episodes,
-                    context = context,
-                    minHeight = minHeight,
-                    onEpisodeClick = onEpisodeClick,
-                    onLike = onLikeEpisode,
-                    onUnlike = onUnlikeEpisode,
-                    onRetry = onEpisodeListRetry
-                )
-            }
+            0 -> episodeList(
+                episodes = episodes,
+                context = context,
+                availableHeight = minHeight,
+                onEpisodeClick = onEpisodeClick,
+                onLike = onLikeEpisode,
+                onUnlike = onUnlikeEpisode,
+                onRetry = onEpisodeListRetry
+            )
             1 -> item {
                 Text(
                     modifier = Modifier

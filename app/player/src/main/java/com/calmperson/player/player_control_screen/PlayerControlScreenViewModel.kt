@@ -3,18 +3,22 @@ package com.calmperson.player.player_control_screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.local_persistence.api.EpisodeRepository
+import com.calmperson.local_persistence.api.model.EpisodeLocal
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
+import com.calmperson.podcast_index.api.model.EpisodeRemote
+import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
+import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -39,44 +43,41 @@ class PlayerControlScreenViewModel @Inject constructor(
         initialValue = false
     )
 
-    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>> = episodeId.filterNotNull().flatMapLatest { id ->
-        podcastIndexRepository
-            .getEpisodeByEpisodeId(id)
-            .flatMapLatest { episodeResult ->
-                when (episodeResult) {
-                    is NetworkResult.Loading -> flowOf(UiState.Loading)
-                    is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.error))
-                    is NetworkResult.Success -> {
-                        val episode = episodeResult.data
+    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>> = episodeId
+        .filterNotNull()
+        .flatMapLatest(::observeEpisode)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = UiState.Idle
+        )
 
-                        podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
-                            when (feedResult) {
-                                is NetworkResult.Loading -> UiState.Loading
-                                is NetworkResult.Error -> UiState.Error(feedResult.error)
-                                is NetworkResult.Success -> {
-                                    val feed = feedResult.data
-                                    UiState.Success(
-                                        PlayerControlScreenState(
-                                            title = episode.title,
-                                            author = feed.author,
-                                            description = episode.description,
-                                            artworkUrl = episode.artworkUrl,
-                                            episodeSourceUrl = episode.sourceUrl,
-                                            feedId = episode.feedId,
-                                            episodeId = episode.id
-                                        )
-                                    )
-                                }
-                            }
-                        }
+    private fun observeEpisode(id: Long): Flow<UiState<PlayerControlScreenState, NetworkError>> {
+        return podcastIndexRepository.getEpisodeByEpisodeId(id).flatMapLatest { result ->
+            when (result) {
+                is NetworkResult.Loading -> flowOf(UiState.Loading)
+                is NetworkResult.Error -> flowOf(UiState.Error(result.error))
+                is NetworkResult.Success -> {
+                    val episode = result.data
+                    podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
+                        feedResult.toUiState { feed -> episode.toScreenState(feed) }
                     }
                 }
             }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = UiState.Idle
-    )
+        }
+    }
+
+    private fun EpisodeRemote.toScreenState(feed: FeedRemote): PlayerControlScreenState {
+        return PlayerControlScreenState(
+            title = title,
+            author = feed.author,
+            description = description,
+            artworkUrl = artworkUrl,
+            episodeSourceUrl = sourceUrl,
+            feedId = feed.id,
+            episodeId = id
+        )
+    }
 
     internal fun updateState(episodeId: Long) {
         this.episodeId.value = episodeId
@@ -85,7 +86,7 @@ class PlayerControlScreenViewModel @Inject constructor(
     internal fun like(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
             episodeRepository.put(
-                com.calmperson.local_persistence.api.model.EpisodeLocal(
+                EpisodeLocal(
                     id = uiState.episodeId,
                     title = uiState.title,
                     author = uiState.author,
@@ -99,8 +100,7 @@ class PlayerControlScreenViewModel @Inject constructor(
 
     internal fun unlike(uiState: PlayerControlScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
-            val episode = episodeRepository.findById(uiState.episodeId).first() ?: return@launch
-            episodeRepository.remove(episode)
+            episodeRepository.deleteById(uiState.episodeId)
         }
     }
 

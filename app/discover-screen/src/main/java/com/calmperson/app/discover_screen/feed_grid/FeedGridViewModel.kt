@@ -8,6 +8,7 @@ import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
+import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,13 +31,7 @@ class FeedGridViewModel @Inject constructor(
         feedsJob?.cancel()
         feedsJob = viewModelScope.launch {
             podcastIndexRepository.trending(categoryId).collect { result ->
-                _state.value = when (result) {
-                    NetworkResult.Loading -> UiState.Loading
-                    is NetworkResult.Error -> UiState.Error(result.error)
-                    is NetworkResult.Success<List<FeedRemote>> -> UiState.Success(
-                        data = result.data.map { it.toUiModel() }
-                    )
-                }
+                _state.value = result.toUiState { data -> data.map { it.toUiModel() } }
             }
         }
     }

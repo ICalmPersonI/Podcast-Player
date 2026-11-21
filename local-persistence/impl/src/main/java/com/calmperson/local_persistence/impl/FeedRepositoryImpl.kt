@@ -17,7 +17,7 @@ class FeedRepositoryImpl(
         dao.insert(*entities)
     }
 
-    override suspend fun remove(feed: FeedLocal) {
+    override suspend fun delete(feed: FeedLocal) {
         dao.delete(feed.toEntity())
     }
 
@@ -31,6 +31,10 @@ class FeedRepositoryImpl(
 
     override suspend fun findByPrefix(prefix: String): List<FeedLocal> {
         return dao.findByPrefix(prefix).map { it.toModel() }
+    }
+
+    override suspend fun deleteById(id: Long) {
+        dao.deleteById(id)
     }
 
 }

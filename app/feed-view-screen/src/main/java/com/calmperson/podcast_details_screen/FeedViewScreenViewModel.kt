@@ -17,6 +17,7 @@ import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeRemote
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
+import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -45,7 +45,7 @@ class FeedViewScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        internal val MAX_EPISODES_PER_PAGE_OPTIONS = listOf(10, 20, 30, 40, 50)
+        internal val MAX_EPISODES_PER_PAGE_OPTIONS = listOf(10, 25, 50, 100)
     }
 
     private val feedId: Long
@@ -105,22 +105,7 @@ class FeedViewScreenViewModel @Inject constructor(
         feedJob?.cancel()
         feedJob = viewModelScope.launch {
             podcastIndexRepository.getFeedByFeedId(feedId).collect { result ->
-                _state.value = when (result) {
-                    NetworkResult.Loading -> UiState.Loading
-                    is NetworkResult.Error -> UiState.Error(result.error)
-                    is NetworkResult.Success<FeedRemote> -> {
-                        val feed = result.data
-                        UiState.Success(
-                            FeedViewScreenState(
-                                feedId = feedId,
-                                title = feed.title,
-                                author = feed.author,
-                                description = feed.author,
-                                imageUrl = feed.imageUrl
-                            )
-                        )
-                    }
-                }
+                _state.value = result.toUiState { data -> data.toScreenState() }
             }
         }
     }
@@ -135,6 +120,8 @@ class FeedViewScreenViewModel @Inject constructor(
                 since = filterState.since
             ).collect { result ->
                 _episodes.value = when (result) {
+                    is NetworkResult.Loading,
+                    is NetworkResult.Error -> result
                     is NetworkResult.Success<List<EpisodeRemote>> -> {
                         NetworkResult.Success(
                             data = if (filterState.isDescend) {
@@ -144,8 +131,6 @@ class FeedViewScreenViewModel @Inject constructor(
                             }
                         )
                     }
-                    is NetworkResult.Loading,
-                    is NetworkResult.Error -> result
                 }
             }
         }
@@ -175,8 +160,7 @@ class FeedViewScreenViewModel @Inject constructor(
 
     internal fun unsubscribe(state: FeedViewScreenState) {
         viewModelScope.launch(Dispatchers.IO) {
-            val feed = feedRepository.findById(state.feedId).first() ?: return@launch
-            feedRepository.remove(feed)
+            feedRepository.deleteById(state.feedId)
         }
     }
 
@@ -197,8 +181,7 @@ class FeedViewScreenViewModel @Inject constructor(
 
     internal fun unlikeEpisode(data: EpisodeUiModel) {
         viewModelScope.launch(Dispatchers.IO) {
-            val episode = episodeRepository.findById(data.id).first() ?: return@launch
-            episodeRepository.remove(episode)
+            episodeRepository.deleteById(data.id)
         }
     }
 
@@ -210,6 +193,14 @@ class FeedViewScreenViewModel @Inject constructor(
         sourceUrl = sourceUrl,
         publishedAt = publishedAt,
         isLiked = isLiked
+    )
+
+    private fun FeedRemote.toScreenState(): FeedViewScreenState = FeedViewScreenState(
+        feedId = id,
+        title = title,
+        author = author,
+        description = description,
+        imageUrl = imageUrl
     )
 
 }

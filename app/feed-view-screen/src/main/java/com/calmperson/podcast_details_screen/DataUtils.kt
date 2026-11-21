@@ -6,8 +6,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.time.Duration
 
-internal object Utils {
-
+internal object DataUtils {
     fun formatTimestamp(
         duration: Duration,
         locale: Locale,

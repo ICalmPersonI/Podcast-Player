@@ -37,15 +37,13 @@ class LibraryScreenViewModel @Inject constructor(
 
     internal fun deleteFeed(feedId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            val feed = feedRepository.findById(feedId).first() ?: return@launch
-            feedRepository.remove(feed)
+            feedRepository.deleteById(feedId)
         }
     }
 
     internal fun deleteEpisode(episodeId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            val episode = episodeRepository.findById(episodeId).first() ?: return@launch
-            episodeRepository.remove(episode)
+            episodeRepository.deleteById(episodeId)
         }
     }
 

@@ -7,7 +7,10 @@ import com.calmperson.local_persistence.api.PlayerStateRepository
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
+import com.calmperson.podcast_index.api.model.EpisodeRemote
+import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
+import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,29 +48,23 @@ class PlayerViewModel @Inject constructor(
                 is NetworkResult.Error -> flowOf(UiState.Error(episodeResult.error))
                 is NetworkResult.Success -> {
                     val episode = episodeResult.data
-
                     podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
-                        when (feedResult) {
-                            is NetworkResult.Loading -> UiState.Loading
-                            is NetworkResult.Error -> UiState.Error(feedResult.error)
-                            is NetworkResult.Success -> {
-                                val feed = feedResult.data
-                                UiState.Success(
-                                    PlayerMetadata(
-                                        id = episodeId.toString(),
-                                        title = episode.title,
-                                        author = feed.author,
-                                        description = episode.description,
-                                        artworkUri = episode.artworkUrl.toUri(),
-                                        sourceUri = episode.sourceUrl.toUri()
-                                    )
-                                )
-                            }
-                        }
+                        feedResult.toUiState { feed -> episode.toMetadata(feed.author) }
                     }
                 }
             }
         }
+    }
+
+    private fun EpisodeRemote.toMetadata(author: String): PlayerMetadata {
+        return PlayerMetadata(
+            id = id.toString(),
+            title = title,
+            author = author,
+            description = description,
+            artworkUri = artworkUrl.toUri(),
+            sourceUri = sourceUrl.toUri()
+        )
     }
 
     fun setEpisode(episodeId: Long) {

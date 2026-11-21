@@ -18,7 +18,7 @@ class EpisodeRepositoryImpl(
         dao.insert(*entities)
     }
 
-    override suspend fun remove(episode: EpisodeLocal) {
+    override suspend fun delete(episode: EpisodeLocal) {
         dao.delete(episode.toEntity())
     }
 
@@ -36,6 +36,10 @@ class EpisodeRepositoryImpl(
 
     override suspend fun findByPrefix(prefix: String): List<EpisodeLocal> {
         return dao.findByPrefix(prefix).map { it.toModel() }
+    }
+
+    override suspend fun deleteById(id: Long) {
+        dao.deleteById(id)
     }
 
 }

@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.calmperson.podcast_details_screen.Utils.formatTimestamp
+import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
@@ -57,7 +57,7 @@ import com.calmperson.typography.theme.Dimens
 internal fun LazyListScope.episodeList(
     episodes: UiState<List<EpisodeUiModel>, NetworkError>,
     context: Context,
-    minHeight: Dp,
+    availableHeight: Dp,
     onEpisodeClick: (episodeId: Long) -> Unit,
     onLike: (EpisodeUiModel) -> Unit,
     onUnlike: (EpisodeUiModel) -> Unit,
@@ -69,7 +69,7 @@ internal fun LazyListScope.episodeList(
             item {
                 Box(
                     modifier = Modifier
-                        .heightIn(min = minHeight)
+                        .heightIn(min = availableHeight)
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
@@ -82,7 +82,7 @@ internal fun LazyListScope.episodeList(
         is UiState.Error<NetworkError> -> {
             item {
                 NetworkErrorPlaceholder(
-                    modifier = Modifier.heightIn(min = minHeight),
+                    modifier = Modifier.heightIn(min = availableHeight),
                     error = episodes.error,
                     onRetry = onRetry
                 )
