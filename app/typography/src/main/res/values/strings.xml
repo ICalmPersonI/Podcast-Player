@@ -28,6 +28,12 @@
     <string name="filters">Filters</string>
 
     <string name="order_by">Order by</string>
+    <string name="ascending">Ascending</string>
+    <string name="descending">Descending</string>
+    <string name="ascending_order">Ascending order</string>
+    <string name="descending_order">Descending order</string>
+    <string name="newest_first">Newest first</string>
+    <string name="oldest_first">Oldest first</string>
 
     <string name="max_items">Max items</string>
     <string name="since">Since</string>
@@ -66,8 +72,6 @@
     <string name="collapse_search_bar">Collapse search bar</string>
     <string name="clear_search_bar_input_field">Clear search bar input field</string>
 
-    <string name="newest_first">Newest first</string>
-    <string name="oldest_first">Oldest first</string>
     <string name="n_episodes">%d episodes</string>
     <string name="since_n">Since %s</string>
 
@@ -78,6 +82,16 @@
     <string name="subscribed">Followed!</string>
     <string name="unsubscribed">Unfollowed!</string>
     <string name="deleted">Deleted!</string>
+
+    <string name="sort_by">Sort by</string>
+    <string name="sorted_by_title">Sorted by title</string>
+    <string name="sorted_by_release_date">Sorted by release date</string>
+    <string name="sorted_by_author">Sorted by author</string>
+    <string name="sorted_by_saved_date">Sorted by saved date</string>
+    <string name="title">Title</string>
+    <string name="release_date">Release date</string>
+    <string name="author">Author</string>
+    <string name="saved_date">Added date</string>
 
     <!-- Categories -->
     <string name="category_group_arts">Arts &amp; Creativity</string>

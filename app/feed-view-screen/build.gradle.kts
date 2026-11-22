@@ -33,8 +33,6 @@ dependencies {
     implementation(project(":local-persistence:api"))
     implementation(libs.androidx.compose.animation)
 
-    implementation(libs.androidx.material3)
-
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
@@ -45,8 +43,8 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.icons)
-    implementation(libs.androidx.compose.material3.icons.extended)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

@@ -1,15 +1,11 @@
-package com.calmperson.library_screen.list
+package com.calmperson.library_screen.folder.feed
 
 import android.content.Context
 import android.text.Html
 import android.util.Log
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +18,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -31,36 +26,6 @@ import com.calmperson.typography.NoImage
 import com.calmperson.typography.R
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
-
-internal fun LazyListScope.feedList(
-    feeds: List<FeedUiModel>,
-    context: Context,
-    navigateToFeedView: (feedId: Long) -> Unit,
-    onDelete: (episodeId: Long) -> Unit = { }
-) {
-    itemsIndexed(
-        items = feeds,
-        key = { _, feed -> feed.id }
-    ) { index, item ->
-        ListItemSwipeToDismissBox(
-            modifier = Modifier.animateItem(),
-            onDismiss = { onDelete(item.id) }
-        ) {
-            Column {
-                Feed(
-                    modifier = Modifier,
-                    context = context,
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    data = item,
-                    navigateToFeedView = navigateToFeedView
-                )
-                if (index < feeds.lastIndex) {
-                    HorizontalDivider(thickness = 1.dp)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun Feed(

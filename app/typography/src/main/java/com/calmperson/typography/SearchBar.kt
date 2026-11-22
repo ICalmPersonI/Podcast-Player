@@ -68,7 +68,7 @@ fun <T, E : NetworkError> SearchBar(
             transitionSpec = {
                 val enter = fadeIn(animationSpec = tween(220, delayMillis = 90)) + scaleIn(initialScale = 0.8f, animationSpec = tween(220, delayMillis = 90))
                 val exit = fadeOut(animationSpec = tween(90)) + scaleOut(targetScale = 0.8f, animationSpec = tween(90))
-                enter.togetherWith(exit)
+                enter togetherWith exit
             }
         ) { isExpanded ->
             if (isExpanded) {

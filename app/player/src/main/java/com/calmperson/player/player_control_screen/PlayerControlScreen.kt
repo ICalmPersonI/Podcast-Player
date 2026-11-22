@@ -165,7 +165,7 @@ fun PlayerControlScreen(
                         horizontal = Dimens.SpacingSurface
                     ),
                 ) {
-                    MainContent(
+                    Content(
                         modifier = Modifier.fillMaxSize(),
                         height = this.maxHeight,
                         headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
@@ -191,7 +191,7 @@ fun PlayerControlScreen(
 }
 
 @Composable
-private fun MainContent(
+private fun Content(
     modifier: Modifier,
     height: Dp,
     headerPaddingLeft: Dp,
@@ -536,7 +536,7 @@ private fun ProgressSlider(
             thumb = {
                 Box(
                     modifier = Modifier
-                        .size(16.dp)
+                        .size(Dimens.IconSizeS / 2)
                         .background(MaterialTheme.colorScheme.primary, shape = CircleShape)
                 )
             },
@@ -544,7 +544,7 @@ private fun ProgressSlider(
                 SliderDefaults.Track(
                     sliderState = currentSliderState,
                     thumbTrackGapSize = 0.dp,
-                    modifier = Modifier.height(2.dp),
+                    modifier = Modifier.height(Dimens.StrokeWidthM),
                     drawStopIndicator = null
                 )
             }

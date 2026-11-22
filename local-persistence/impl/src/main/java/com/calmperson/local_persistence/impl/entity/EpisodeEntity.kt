@@ -11,5 +11,7 @@ data class EpisodeEntity(
     val title: String,
     val description: String,
     val artworkUrl: String,
-    val sourceUrl: String
+    val sourceUrl: String,
+    val publishedAt: Long,
+    val savedAt: Long
 )

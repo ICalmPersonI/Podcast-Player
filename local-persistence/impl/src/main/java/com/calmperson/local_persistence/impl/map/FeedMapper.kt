@@ -2,6 +2,7 @@ package com.calmperson.local_persistence.impl.map
 
 import com.calmperson.local_persistence.api.model.FeedLocal
 import com.calmperson.local_persistence.impl.entity.FeedEntity
+import kotlin.time.Duration.Companion.milliseconds
 
 internal object FeedMapper {
 
@@ -10,7 +11,8 @@ internal object FeedMapper {
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl,
+        savedAt = savedAt.inWholeMilliseconds
     )
 
     fun FeedEntity.toModel(): FeedLocal = FeedLocal(
@@ -18,7 +20,8 @@ internal object FeedMapper {
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl,
+        savedAt = savedAt.milliseconds
     )
 
 }

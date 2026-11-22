@@ -75,7 +75,8 @@ class PlayerControlScreenViewModel @Inject constructor(
             artworkUrl = artworkUrl,
             episodeSourceUrl = sourceUrl,
             feedId = feed.id,
-            episodeId = id
+            episodeId = id,
+            publishedAt = publishedAt
         )
     }
 
@@ -93,6 +94,7 @@ class PlayerControlScreenViewModel @Inject constructor(
                     description = uiState.description,
                     artworkUrl = uiState.artworkUrl,
                     sourceUrl = uiState.episodeSourceUrl,
+                    publishedAt = uiState.publishedAt
                 )
             )
         }

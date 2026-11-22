@@ -1,4 +1,4 @@
-package com.calmperson.library_screen.list
+package com.calmperson.library_screen.folder
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween

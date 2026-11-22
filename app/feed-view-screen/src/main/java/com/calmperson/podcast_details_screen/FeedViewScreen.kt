@@ -80,7 +80,7 @@ import com.calmperson.typography.headerFadeModifier
 import com.calmperson.typography.parallaxLayoutModifier
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
-import com.calmperson.podcast_details_screen.episode_list.filter.FilterPane
+import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 
 @Composable
@@ -128,7 +128,7 @@ fun FeedViewScreen(
 
     val filterState by viewModel.episodeListFilterState.collectAsStateWithLifecycle()
     val filterSheetState = rememberModalBottomSheetState()
-    var isFilterSheetVisible by remember { mutableStateOf(false) }
+    var isFilterSheetOpen by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -188,7 +188,7 @@ fun FeedViewScreen(
                                 Toast.makeText(context, string.unsubscribed, Toast.LENGTH_SHORT).show()
                             },
 
-                            onEpisodesFilterPaneClick = { isFilterSheetVisible = true },
+                            onEpisodesFilterPaneClick = { isFilterSheetOpen = true },
                             episodesFilterState = filterState,
                             episodes = episodes,
                             onEpisodeClick = onEpisodeClick,
@@ -202,11 +202,11 @@ fun FeedViewScreen(
                                 Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
                             }
                         )
-                        if (isFilterSheetVisible) {
+                        if (isFilterSheetOpen) {
                             EpisodeListFilterBottomSheet(
                                 sheetState = filterSheetState,
                                 filterState = filterState,
-                                onDismissRequest = { isFilterSheetVisible = false },
+                                onDismissRequest = { isFilterSheetOpen = false },
                                 onDescendChange = { isDescend ->
                                     viewModel.updateEpisodeListFilterState(
                                         state = filterState.copy(
@@ -358,7 +358,7 @@ private fun Content(
                     }
                 }
                 if (selectedTabIndex == 0) {
-                    FilterPane(
+                    EpisodeListFilterPane(
                         modifier = Modifier
                             .heightIn(min = Dimens.MinClickableItemSize)
                             .fillMaxWidth(),
@@ -510,8 +510,9 @@ private fun SubscribeFeedButton(
         AnimatedContent(
             targetState = isSubscribed,
             transitionSpec = {
-                fadeIn(animationSpec = tween(150))
-                    .togetherWith(fadeOut(animationSpec = tween(150)))
+                val enter = fadeIn(animationSpec = tween(150))
+                val exit = fadeOut(animationSpec = tween(150))
+                enter togetherWith exit
             },
             label = "subscribe_text_transition"
         ) { subscribed ->

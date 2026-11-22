@@ -1,4 +1,4 @@
-package com.calmperson.library_screen.list
+package com.calmperson.library_screen.folder.episode
 
 import android.content.Context
 import android.text.Html
@@ -12,10 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +24,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -36,36 +32,6 @@ import com.calmperson.typography.NoImage
 import com.calmperson.typography.R.string
 import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.theme.Dimens
-
-internal fun LazyListScope.episodeList(
-    episodes: List<EpisodeUiModel>,
-    context: Context,
-    onEpisodeClick: (episodeId: Long) -> Unit,
-    onDelete: (episodeId: Long) -> Unit = { }
-) {
-    itemsIndexed(
-        items = episodes,
-        key = { _, episode -> episode.id }
-    ) { index, item ->
-        ListItemSwipeToDismissBox(
-            modifier = Modifier.animateItem(),
-            onDismiss = { onDelete(item.id) }
-        ) {
-            Column {
-                Episode(
-                    modifier = Modifier,
-                    context = context,
-                    backgroundColor = MaterialTheme.colorScheme.surface,
-                    data = item,
-                    onEpisodeClick = onEpisodeClick
-                )
-                if (index < episodes.lastIndex) {
-                    HorizontalDivider(thickness = 1.dp)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun Episode(

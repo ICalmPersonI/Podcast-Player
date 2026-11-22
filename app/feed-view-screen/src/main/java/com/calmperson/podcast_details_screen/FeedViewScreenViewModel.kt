@@ -174,6 +174,7 @@ class FeedViewScreenViewModel @Inject constructor(
                     description = data.description,
                     artworkUrl = data.artworkUrl,
                     sourceUrl = data.sourceUrl,
+                    publishedAt = data.publishedAt
                 )
             )
         }

@@ -10,5 +10,6 @@ data class FeedEntity(
     val title: String,
     val author: String,
     val description: String,
-    val imageUrl: String
+    val imageUrl: String,
+    val savedAt: Long
 )

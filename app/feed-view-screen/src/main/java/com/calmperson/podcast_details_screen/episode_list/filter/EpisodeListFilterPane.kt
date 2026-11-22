@@ -21,7 +21,7 @@ import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
 
 @Composable
-internal fun FilterPane(
+internal fun EpisodeListFilterPane(
     modifier: Modifier = Modifier,
     filterState: EpisodeListFilterState,
     onClick: () -> Unit,

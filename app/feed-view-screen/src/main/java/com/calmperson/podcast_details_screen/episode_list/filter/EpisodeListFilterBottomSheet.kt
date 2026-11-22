@@ -42,6 +42,7 @@ import com.calmperson.podcast_details_screen.FeedViewScreenViewModel.Companion.M
 import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.typography.R
 import com.calmperson.typography.R.string
+import com.calmperson.typography.SingleChoiceRadioListItem
 import com.calmperson.typography.theme.Dimens
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -131,32 +132,6 @@ internal fun EpisodeListFilterBottomSheet(
 }
 
 @Composable
-private fun SingleChoiceRadioListItem(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    ListItem(
-        headlineContent = { Text(text = label) },
-        leadingContent = {
-            RadioButton(
-                selected = selected,
-                onClick = null
-            )
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                role = Role.RadioButton,
-                onClick = onClick
-            ),
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent
-        )
-    )
-}
-
-@Composable
 private fun OrderBySection(
     modifier: Modifier = Modifier,
     isDescend: Boolean,
@@ -174,12 +149,12 @@ private fun OrderBySection(
             color = MaterialTheme.colorScheme.primary,
         )
         SingleChoiceRadioListItem(
-            label = stringResource(R.string.newest_first),
+            label = stringResource(string.newest_first),
             selected = isDescend,
             onClick = { onDescendChange(true) }
         )
         SingleChoiceRadioListItem(
-            label = stringResource(R.string.oldest_first),
+            label = stringResource(string.oldest_first),
             selected = !isDescend,
             onClick = { onDescendChange(false) }
         )

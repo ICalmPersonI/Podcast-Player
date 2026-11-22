@@ -15,5 +15,5 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.converter.kotlinx.serialization)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
 }

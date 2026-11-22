@@ -2,7 +2,7 @@ package com.calmperson.library_screen.search_bar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.library_screen.Folder
+import com.calmperson.library_screen.folder.Folder
 import com.calmperson.library_screen.model.EpisodeUiModel
 import com.calmperson.library_screen.model.FeedUiModel
 import com.calmperson.local_persistence.api.EpisodeRepository
@@ -50,11 +50,11 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         return@map withContext(Dispatchers.IO) {
             when (folder) {
                 Folder.Feeds -> {
-                    val feeds = feedRepository.findByPrefix(query).map { it.toUiModel() }
+                    val feeds = feedRepository.findBy(query).map { it.toUiModel() }
                     UiState.Success(SearchResult.Feeds(feeds))
                 }
                 Folder.Episodes -> {
-                    val episodes = episodeRepository.findByPrefix(query).map { it.toUiModel() }
+                    val episodes = episodeRepository.findBy(query).map { it.toUiModel() }
                     UiState.Success(SearchResult.Episodes(episodes))
                 }
             }
@@ -78,15 +78,19 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl,
+        savedAt = savedAt,
     )
 
     private fun EpisodeLocal.toUiModel(): EpisodeUiModel = EpisodeUiModel(
         id = id,
         title = title,
+        author = author,
         description = description,
         artworkUrl = artworkUrl,
-        sourceUrl = sourceUrl
+        sourceUrl = sourceUrl,
+        publishedAt = publishedAt,
+        savedAt = savedAt
     )
 
 }

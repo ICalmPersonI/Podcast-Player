@@ -26,7 +26,7 @@ dependencies {
     implementation(project(":local-persistence:api"))
     implementation(project(":local-persistence:impl"))
 
-    implementation(libs.androidx.datastore.android)
+    implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)

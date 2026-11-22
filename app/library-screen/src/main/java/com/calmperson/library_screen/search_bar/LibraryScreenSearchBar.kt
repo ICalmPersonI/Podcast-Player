@@ -14,9 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.calmperson.library_screen.Folder
-import com.calmperson.library_screen.list.Episode
-import com.calmperson.library_screen.list.Feed
+import com.calmperson.library_screen.folder.Folder
+import com.calmperson.library_screen.folder.episode.Episode
+import com.calmperson.library_screen.folder.feed.Feed
 import com.calmperson.typography.R
 import com.calmperson.typography.SearchBar
 import com.calmperson.typography.UiState

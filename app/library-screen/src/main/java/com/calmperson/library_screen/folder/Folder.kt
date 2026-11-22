@@ -1,4 +1,4 @@
-package com.calmperson.library_screen
+package com.calmperson.library_screen.folder
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
