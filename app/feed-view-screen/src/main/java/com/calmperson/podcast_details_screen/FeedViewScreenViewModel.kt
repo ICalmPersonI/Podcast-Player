@@ -1,5 +1,6 @@
 package com.calmperson.podcast_details_screen
 
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -152,7 +153,7 @@ class FeedViewScreenViewModel @Inject constructor(
                     title = state.title,
                     author = state.author,
                     description = state.description,
-                    imageUrl = state.imageUrl
+                    imageUrl = state.imageUrl.toString()
                 )
             )
         }
@@ -172,8 +173,8 @@ class FeedViewScreenViewModel @Inject constructor(
                     title = data.title,
                     author = author,
                     description = data.description,
-                    artworkUrl = data.artworkUrl,
-                    sourceUrl = data.sourceUrl,
+                    artworkUrl = data.artworkUrl.toString(),
+                    sourceUrl = data.sourceUrl.toString(),
                     publishedAt = data.publishedAt
                 )
             )
@@ -190,8 +191,8 @@ class FeedViewScreenViewModel @Inject constructor(
         id = id,
         title = title,
         description = description,
-        artworkUrl = artworkUrl,
-        sourceUrl = sourceUrl,
+        artworkUrl = artworkUrl.toUri(),
+        sourceUrl = sourceUrl.toUri(),
         publishedAt = publishedAt,
         isLiked = isLiked
     )
@@ -201,7 +202,7 @@ class FeedViewScreenViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl.toUri()
     )
 
 }

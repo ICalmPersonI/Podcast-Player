@@ -34,9 +34,6 @@ dependencies {
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.ui.compose.material3)
 
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 

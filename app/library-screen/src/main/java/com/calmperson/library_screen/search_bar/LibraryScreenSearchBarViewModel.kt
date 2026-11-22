@@ -1,5 +1,6 @@
 package com.calmperson.library_screen.search_bar
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.library_screen.folder.Folder
@@ -78,7 +79,7 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl,
+        imageUrl = imageUrl.toUri(),
         savedAt = savedAt,
     )
 
@@ -87,8 +88,8 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        artworkUrl = artworkUrl,
-        sourceUrl = sourceUrl,
+        artworkUrl = artworkUrl.toUri(),
+        sourceUrl = sourceUrl.toUri(),
         publishedAt = publishedAt,
         savedAt = savedAt
     )

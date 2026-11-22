@@ -1,5 +1,6 @@
 package com.calmperson.library_screen.folder.episode
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -66,8 +67,8 @@ class EpisodeFolderViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        artworkUrl = artworkUrl,
-        sourceUrl = sourceUrl,
+        artworkUrl = artworkUrl.toUri(),
+        sourceUrl = sourceUrl.toUri(),
         publishedAt = publishedAt,
         savedAt = savedAt
     )

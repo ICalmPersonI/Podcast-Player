@@ -176,8 +176,8 @@ fun LibraryScreen(
             playerMiniControlPane(
                 Modifier.fillMaxWidth().wrapContentHeight()
             )
+            playerControlScreenBackHandler()
         }
-        playerControlScreenBackHandler()
     }
     BackHandler(enabled = folder is Folder.Episodes) { folder = Folder.Feeds }
 }

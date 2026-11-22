@@ -36,13 +36,12 @@ internal fun EpisodeFolder(
     onEpisodeClick: (episodeId: Long) -> Unit,
     viewModel: EpisodeFolderViewModel
 ) {
-    val context = LocalContext.current
-
     val list = viewModel.episodeList.collectAsLazyPagingItems()
     val listFilterState by viewModel.episodeListFilterState.collectAsState()
     val listFilterSheetState = rememberModalBottomSheetState()
     var isListFilterSheetOpen by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
     LazyColumn(
         modifier = modifier
     ) {
@@ -58,7 +57,6 @@ internal fun EpisodeFolder(
 
         episodeList(
             episodes = list,
-            context = context,
             onEpisodeClick = onEpisodeClick,
             onDelete = { episodeId ->
                 viewModel.deleteEpisode(episodeId)
@@ -93,7 +91,6 @@ internal fun EpisodeFolder(
 
 private fun LazyListScope.episodeList(
     episodes: LazyPagingItems<EpisodeUiModel>,
-    context: Context,
     onEpisodeClick: (episodeId: Long) -> Unit,
     onDelete: (episodeId: Long) -> Unit = { }
 ) {
@@ -108,7 +105,6 @@ private fun LazyListScope.episodeList(
                 .wrapContentHeight()
                 .fillMaxWidth()
                 .animateItem(),
-            context = context,
             isHorizontalDividerVisible = index < episodes.itemCount - 1,
             data = item,
             onEpisodeClick = onEpisodeClick,
@@ -120,7 +116,6 @@ private fun LazyListScope.episodeList(
 @Composable
 private fun EpisodeListItem(
     modifier: Modifier = Modifier,
-    context: Context,
     isHorizontalDividerVisible: Boolean,
     data: EpisodeUiModel,
     onEpisodeClick: (episodeId: Long) -> Unit,
@@ -133,7 +128,6 @@ private fun EpisodeListItem(
         Column {
             Episode(
                 modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                context = context,
                 backgroundColor = MaterialTheme.colorScheme.surface,
                 data = data,
                 onEpisodeClick = onEpisodeClick

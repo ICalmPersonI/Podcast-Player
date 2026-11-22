@@ -33,9 +33,6 @@ dependencies {
 
     implementation(libs.androidx.paging.compose)
 
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 

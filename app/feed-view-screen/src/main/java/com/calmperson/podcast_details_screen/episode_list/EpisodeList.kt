@@ -1,6 +1,5 @@
 package com.calmperson.podcast_details_screen.episode_list
 
-import android.content.Context
 import android.text.Html
 import android.util.Log
 import androidx.compose.foundation.background
@@ -40,23 +39,18 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.NoImage
 import com.calmperson.typography.R.string
-import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 
 
 internal fun LazyListScope.episodeList(
     episodes: UiState<List<EpisodeUiModel>, NetworkError>,
-    context: Context,
     availableHeight: Dp,
     onEpisodeClick: (episodeId: Long) -> Unit,
     onLike: (EpisodeUiModel) -> Unit,
@@ -96,8 +90,6 @@ internal fun LazyListScope.episodeList(
                     modifier = Modifier.clickable {
                         onEpisodeClick.invoke(episode.id)
                     },
-                    context = context,
-                    locale = locale,
                     data = episode,
                     onLike = onLike,
                     onUnlike = onUnlike
@@ -114,12 +106,11 @@ internal fun LazyListScope.episodeList(
 @Composable
 private fun Episode(
     modifier: Modifier,
-    context: Context,
-    locale: Locale,
     data: EpisodeUiModel,
     onLike: (EpisodeUiModel) -> Unit,
     onUnlike: (EpisodeUiModel) -> Unit
 ) {
+    val locale = Locale.current
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface)
@@ -128,21 +119,10 @@ private fun Episode(
         Row(
             modifier = Modifier.fillMaxWidth()
         ) {
-            SubcomposeAsyncImage(
-                modifier = Modifier
-                    .size(Dimens.IconSizeS)
-                    .clip(RoundedCornerShape(Dimens.RadiusM)),
-                model = ImageRequest.Builder(context)
-                    .data(data.artworkUrl)
-                    .crossfade(true)
-                    .build(),
-                loading = { ShimmerBox() },
-                error = { NoImage() },
-                onError = { state ->
-                    Log.e("CoilError", "Error loading image", state.result.throwable)
-                },
-                contentScale = ContentScale.Crop,
-                contentDescription = stringResource(string.episode_artwork),
+            AsyncImage(
+                modifier = modifier.size(Dimens.IconSizeS),
+                imageUrl = data.artworkUrl,
+                crossfade = false
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
             Text(

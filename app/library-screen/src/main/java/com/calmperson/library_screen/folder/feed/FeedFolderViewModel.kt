@@ -1,5 +1,6 @@
 package com.calmperson.library_screen.folder.feed
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -65,7 +66,7 @@ class FeedFolderViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl,
+        imageUrl = imageUrl.toUri(),
         savedAt = savedAt
     )
 

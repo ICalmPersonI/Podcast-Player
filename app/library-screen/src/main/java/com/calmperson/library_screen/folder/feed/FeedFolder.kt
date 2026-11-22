@@ -44,7 +44,7 @@ import com.calmperson.typography.theme.Dimens
 
 
 @Composable
-private fun EpisodesFolder(
+private fun EpisodesFolderButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -88,13 +88,12 @@ internal fun FeedFolder(
     onEpisodeFolderClick: () -> Unit,
     viewModel: FeedFolderViewModel
 ) {
-    val context = LocalContext.current
-
     val list = viewModel.feedList.collectAsLazyPagingItems()
     val listFilterState by viewModel.feedListFilterState.collectAsState()
     val listFilterSheetState = rememberModalBottomSheetState()
     var isListFilterSheetOpen by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
     LazyColumn(
         modifier = modifier
     ) {
@@ -111,14 +110,13 @@ internal fun FeedFolder(
                     filterState = listFilterState,
                     onClick = { isListFilterSheetOpen = true }
                 )
-                EpisodesFolder(onClick = onEpisodeFolderClick)
+                EpisodesFolderButton(onClick = onEpisodeFolderClick)
                 HorizontalDivider(thickness = 1.dp)
             }
         }
 
         feedList(
             feeds = list,
-            context = context,
             navigateToFeedView = navigateToFeedView,
             onDelete = { feedId ->
                 viewModel.deleteFeed(feedId)
@@ -152,7 +150,6 @@ internal fun FeedFolder(
 
 private fun LazyListScope.feedList(
     feeds: LazyPagingItems<FeedUiModel>,
-    context: Context,
     navigateToFeedView: (feedId: Long) -> Unit,
     onDelete: (episodeId: Long) -> Unit = { }
 ) {
@@ -166,7 +163,6 @@ private fun LazyListScope.feedList(
                 .wrapContentHeight()
                 .fillMaxWidth()
                 .animateItem(),
-            context = context,
             isHorizontalDividerVisible = index < feeds.itemCount - 1,
             data = item,
             navigateToFeedView = navigateToFeedView,
@@ -179,7 +175,6 @@ private fun LazyListScope.feedList(
 @Composable
 private fun FeedListItem(
     modifier: Modifier = Modifier,
-    context: Context,
     isHorizontalDividerVisible: Boolean,
     data: FeedUiModel,
     navigateToFeedView: (feedId: Long) -> Unit,
@@ -192,7 +187,6 @@ private fun FeedListItem(
         Column {
             Feed(
                 modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                context = context,
                 backgroundColor = MaterialTheme.colorScheme.surface,
                 data = data,
                 navigateToFeedView = navigateToFeedView

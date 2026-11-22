@@ -31,9 +31,6 @@ dependencies {
     implementation(project(":podcast-index:api"))
     implementation(project(":local-persistence:api"))
 
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 

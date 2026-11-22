@@ -1,5 +1,6 @@
 package com.calmperson.app.discover_screen.feed_grid
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.app.discover_screen.model.FeedUiModel
@@ -22,6 +23,10 @@ class FeedGridViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository
 ) : ViewModel() {
 
+    companion object {
+        private const val MAX_FEEDS = 20
+    }
+
     private val _state = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(UiState.Loading)
     internal val state: StateFlow<UiState<List<FeedUiModel>, NetworkError>>
         get() = _state.asStateFlow()
@@ -30,7 +35,7 @@ class FeedGridViewModel @Inject constructor(
     internal fun loadFeeds(categoryId: Int) {
         feedsJob?.cancel()
         feedsJob = viewModelScope.launch {
-            podcastIndexRepository.trending(categoryId).collect { result ->
+            podcastIndexRepository.trending(categoryId, MAX_FEEDS).collect { result ->
                 _state.value = result.toUiState { data -> data.map { it.toUiModel() } }
             }
         }
@@ -41,7 +46,7 @@ class FeedGridViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl.toUri()
     )
 
 }

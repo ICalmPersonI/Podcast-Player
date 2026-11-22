@@ -1,5 +1,6 @@
 package com.calmperson.podcast_details_screen
 
+import android.net.Uri
 import android.text.Html
 import android.util.Log
 import android.widget.Toast
@@ -65,16 +66,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.calmperson.podcast_details_screen.episode_list.episodeList
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.NoImage
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
-import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.UiState
 import com.calmperson.typography.headerFadeModifier
 import com.calmperson.typography.parallaxLayoutModifier
@@ -82,6 +78,7 @@ import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilt
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
+import com.calmperson.typography.AsyncImage
 
 @Composable
 private fun TopAppBar(
@@ -272,8 +269,6 @@ private fun Content(
     onLikeEpisode: (data: EpisodeUiModel) -> Unit,
     onUnlikeEpisode: (data: EpisodeUiModel) -> Unit,
 ) {
-    val context = LocalContext.current
-
     val listState = rememberLazyListState()
     var headerHeightPx by remember { mutableFloatStateOf(0f) }
 
@@ -373,7 +368,6 @@ private fun Content(
         when (selectedTabIndex) {
             0 -> episodeList(
                 episodes = episodes,
-                context = context,
                 availableHeight = minHeight,
                 onEpisodeClick = onEpisodeClick,
                 onLike = onLikeEpisode,
@@ -402,23 +396,11 @@ private fun Content(
 @Composable
 private fun Artwork(
     modifier: Modifier,
-    imageUrl: String
+    imageUrl: Uri
 ) {
-    val context = LocalContext.current
-
-    SubcomposeAsyncImage(
-        modifier = modifier.clip(RoundedCornerShape(Dimens.RadiusM)),
-        model = ImageRequest.Builder(context)
-            .data(imageUrl)
-            .crossfade(true)
-            .build(),
-        loading = { ShimmerBox() },
-        error = { NoImage() },
-        onError = { state ->
-            Log.e("CoilError", "Error loading image", state.result.throwable)
-        },
-        contentScale = ContentScale.Crop,
-        contentDescription = stringResource(string.podcast_artwork),
+    AsyncImage(
+        modifier = modifier,
+        imageUrl = imageUrl
     )
 }
 

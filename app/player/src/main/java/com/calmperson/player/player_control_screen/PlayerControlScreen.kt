@@ -3,9 +3,7 @@ package com.calmperson.player.player_control_screen
 import android.content.Context
 import android.net.Uri
 import android.text.Html
-import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,7 +25,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -54,9 +51,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -76,14 +70,11 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.indicators.ProgressIndicator
 import androidx.media3.ui.compose.indicators.TimeText
-import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.calmperson.player.PlayerState
 import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R
-import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
@@ -390,29 +381,9 @@ private fun Artwork(
     modifier: Modifier,
     artworkUrl: Uri?
 ) {
-    val context = LocalContext.current
-
-    SubcomposeAsyncImage(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.RadiusM)),
-        model = ImageRequest.Builder(context)
-            .data(artworkUrl)
-            .crossfade(true)
-            .build(),
-        loading = { ShimmerBox() },
-        error = {
-            Image(
-                painter = painterResource(drawable.no_image),
-                contentDescription = stringResource(string.no_image),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-            )
-        },
-        onError = { state ->
-            Log.e("CoilError", "Error loading image", state.result.throwable)
-        },
-        contentScale = ContentScale.Crop,
-        contentDescription = stringResource(string.podcast_artwork),
+    AsyncImage(
+        modifier = modifier,
+        imageUrl = artworkUrl
     )
 }
 

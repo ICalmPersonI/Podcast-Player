@@ -1,7 +1,5 @@
 package com.calmperson.app.discover_screen.feed_grid
 
-import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -39,25 +36,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.SubcomposeAsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.NoImage
 import com.calmperson.typography.R
 import com.calmperson.typography.theme.Dimens
-import com.calmperson.typography.ShimmerBox
 import com.calmperson.typography.UiState
 
 @Composable
@@ -199,8 +189,6 @@ private fun FeedGrid(
     data: List<FeedUiModel>,
     navigateToFeedView: (feedId: Long) -> Unit
 ) {
-    val context = LocalContext.current
-
     LazyVerticalGrid(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingContent),
@@ -215,7 +203,6 @@ private fun FeedGrid(
                     .clickable {
                         navigateToFeedView.invoke(item.id)
                     },
-                context = context,
                 data = item
             )
         }
@@ -225,26 +212,16 @@ private fun FeedGrid(
 @Composable
 private fun FeedGridItem(
     modifier: Modifier,
-    context: Context,
     data: FeedUiModel
 ) {
     Column(
         modifier = modifier,
     ) {
-        SubcomposeAsyncImage(
+        AsyncImage(
             modifier = Modifier
                 .height(200.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(Dimens.RadiusM)),
-            model = ImageRequest.Builder(context)
-                .data(data.imageUrl)
-                .crossfade(true)
-                .build(),
-            loading = { ShimmerBox() },
-            error = { NoImage() },
-            onError = { state -> Log.e("CoilError", "Error loading image", state.result.throwable) },
-            contentScale = ContentScale.Crop,
-            contentDescription = stringResource(R.string.podcast_artwork),
+                .fillMaxWidth(),
+            imageUrl = data.imageUrl
         )
         Spacer(modifier = Modifier.height(Dimens.SpacingContent))
         Text(

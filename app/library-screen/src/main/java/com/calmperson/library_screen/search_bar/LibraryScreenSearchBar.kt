@@ -29,8 +29,6 @@ internal fun LibraryScreenSearchBar(
     onEpisodeClick: (episodeId: Long) -> Unit,
     viewModel: LibraryScreenSearchBarViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-
     LaunchedEffect(folder) {
         viewModel.updateSearchBarTextField("")
         viewModel.setFolder(folder)
@@ -75,7 +73,6 @@ internal fun LibraryScreenSearchBar(
                             modifier = Modifier,
                             data = item,
                             backgroundColor = Color.Transparent,
-                            context = context,
                             navigateToFeedView = navigateToFeedView
                         )
                     }
@@ -99,7 +96,6 @@ internal fun LibraryScreenSearchBar(
                             modifier = Modifier,
                             data = item,
                             backgroundColor = Color.Transparent,
-                            context = context,
                             onEpisodeClick = onEpisodeClick
                         )
                     }

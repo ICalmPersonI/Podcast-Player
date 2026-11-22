@@ -1,5 +1,6 @@
 package com.calmperson.app.discover_screen.discover.search_bar
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.app.discover_screen.model.FeedUiModel
@@ -27,6 +28,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class DiscoverScreenSearchBarViewModel @Inject constructor(
     private val podcastIndexRepository: PodcastIndexRepository
 ) : ViewModel() {
+
+    companion object {
+        private const val MAX_ITEMS = 10
+    }
 
     private val _searchBarTextFiled: MutableStateFlow<String> = MutableStateFlow("")
     internal val searchBarTextField: StateFlow<String>
@@ -56,7 +61,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         }
 
         searchJob = viewModelScope.launch {
-            podcastIndexRepository.search(query).collect { result ->
+            podcastIndexRepository.search(query, MAX_ITEMS).collect { result ->
                 _searchResult.value = result.toUiState { data -> data.map { it.toUiModel() } }
             }
         }
@@ -67,7 +72,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl
+        imageUrl = imageUrl.toUri()
     )
 
 }
