@@ -111,8 +111,7 @@ fun FeedGridScreen(
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
-    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -174,7 +173,6 @@ fun FeedGridScreen(
                 Modifier.fillMaxWidth().wrapContentHeight()
             )
         }
-        playerControlScreenBackHandler()
     }
 }
 

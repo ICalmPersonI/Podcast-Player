@@ -9,7 +9,7 @@ import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository
 import com.calmperson.local_persistence.api.model.EpisodeLocal
 import com.calmperson.local_persistence.api.model.FeedLocal
-import com.calmperson.navigation.FeedView
+import com.calmperson.navigation.FeedViewScreen
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
@@ -49,7 +49,7 @@ class FeedViewScreenViewModel @Inject constructor(
         internal val MAX_EPISODES_PER_PAGE_OPTIONS = listOf(10, 25, 50, 100)
     }
 
-    private val feedId: Long = savedStateHandle.toRoute<FeedView>().feedId
+    private val feedId: Long = savedStateHandle.toRoute<FeedViewScreen>().feedId
 
     private val _state = MutableStateFlow<UiState<FeedViewScreenState, NetworkError>>(UiState.Loading)
     internal val state: StateFlow<UiState<FeedViewScreenState, NetworkError>>

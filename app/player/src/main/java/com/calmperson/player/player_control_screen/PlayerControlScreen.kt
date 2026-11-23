@@ -114,17 +114,12 @@ private fun TopAppBar(
 @Composable
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
-    playerState: PlayerState.WithMedia,
-    player: Player,
-    navigateToFeed: (feedId: Long) -> Unit,
+    player: Player?,
+    playerState: PlayerState,
+    navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
     viewModel: PlayerControlScreenViewModel = hiltViewModel(),
 ) {
-    val episodeId = playerState.mediaId
-    LaunchedEffect(episodeId) {
-        viewModel.updateState(episodeId)
-    }
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Box(
@@ -146,7 +141,7 @@ fun PlayerControlScreen(
             is UiState.Error -> {
                 NetworkErrorPlaceholder(
                     error = (state as UiState.Error<NetworkError>).error,
-                    onRetry = { viewModel.updateState(episodeId) }
+                    onRetry = { viewModel.updateState() }
                 )
             }
 
@@ -163,9 +158,9 @@ fun PlayerControlScreen(
                         headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
                         state = (state as UiState.Success<PlayerControlScreenState>).data,
                         viewModel = viewModel,
-                        playerState = playerState,
                         player = player,
-                        navigateToFeed = navigateToFeed
+                        playerState = playerState,
+                        navigateToFeed = navigateToFeedView
                     )
                 }
             }
@@ -189,8 +184,8 @@ private fun Content(
     headerPaddingRight: Dp,
     state: PlayerControlScreenState,
     viewModel: PlayerControlScreenViewModel,
-    playerState: PlayerState.WithMedia,
-    player: Player,
+    player: Player?,
+    playerState: PlayerState,
     navigateToFeed: (feedId: Long) -> Unit
 ) {
     val isEpisodeLiked by viewModel.isLiked.collectAsStateWithLifecycle()
@@ -259,10 +254,16 @@ private fun Content(
                     context = context,
                     isLiked = isEpisodeLiked,
                     isPlaying = playerState is PlayerState.Playing,
-                    isEnabled = playerState is PlayerState.Paused || playerState is PlayerState.Playing,
+                    isEnabled = player != null && (playerState is PlayerState.Paused || playerState is PlayerState.Playing),
                     player = player,
                     onLikeButtonClick = {
-                        if (isEpisodeLiked) viewModel.unlike(state) else viewModel.like(state)
+                        if (isEpisodeLiked) {
+                            viewModel.unlike(state)
+                            Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
+                        } else {
+                            viewModel.like(state)
+                            Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
+                        }
                     }
                 )
                 Spacer(modifier = Modifier.height(Dimens.SpacingContent))
@@ -327,13 +328,13 @@ private fun Header(
 private fun ProgressSliderPane(
     modifier: Modifier,
     state: PlayerState,
-    player: Player
+    player: Player?
 ) {
     val locale = LocalLocale.current.platformLocale
 
     var duration by remember { mutableLongStateOf(0L) }
     LaunchedEffect(state) {
-        duration = if (player.duration != C.TIME_UNSET) player.duration else 0L
+        duration = if (player?.duration != C.TIME_UNSET) (player?.duration ?: 0L) else 0L
     }
 
     Column(
@@ -394,7 +395,7 @@ private fun ControlButtons(
     isLiked: Boolean,
     isPlaying: Boolean,
     isEnabled: Boolean,
-    player: Player,
+    player: Player?,
     onLikeButtonClick: () -> Unit
 ) {
     Row(
@@ -415,7 +416,7 @@ private fun ControlButtons(
         }
         IconButton(
             modifier = Modifier.size(Dimens.IconSizeM),
-            onClick = { player.seekToPreviousMediaItem() },
+            onClick = { player?.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
@@ -428,18 +429,18 @@ private fun ControlButtons(
             modifier = Modifier
                 .size(Dimens.IconSizeL)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
-            onClick = { if (player.isPlaying) player.pause() else player.play() },
+            onClick = { if (isPlaying) player?.pause() else player?.play() },
             enabled = isEnabled,
         ) {
             Icon(
                 modifier = Modifier.size(Dimens.IconSizeL * 0.75f),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
-                contentDescription = stringResource(if (player.isPlaying) string.pause_episode else string.play_episode)
+                contentDescription = stringResource(if (isPlaying) string.pause_episode else string.play_episode)
             )
         }
         IconButton(
             modifier = Modifier.size(Dimens.IconSizeM),
-            onClick = { player.seekToNextMediaItem() },
+            onClick = { player?.seekToNextMediaItem() },
             enabled = isEnabled
         ) {
             Icon(

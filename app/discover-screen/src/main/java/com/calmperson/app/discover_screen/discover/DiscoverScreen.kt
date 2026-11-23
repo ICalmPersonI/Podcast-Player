@@ -70,7 +70,6 @@ fun DiscoveryScreen(
     navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
@@ -130,7 +129,6 @@ fun DiscoveryScreen(
                 Modifier.fillMaxWidth().wrapContentHeight()
             )
         }
-        playerControlScreenBackHandler()
     }
 }
 

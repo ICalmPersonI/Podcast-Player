@@ -34,8 +34,8 @@ fun PlayerMiniControlPane(
     modifier: Modifier = Modifier,
     state: PlayerState,
     metadata: PlayerMetadata,
-    player: Player,
-    onClick: () -> Unit
+    player: Player?,
+    navigateToPlayerControlScreen: () -> Unit
 ) {
     Column(
         modifier = modifier
@@ -60,7 +60,7 @@ fun PlayerMiniControlPane(
         }
 
         ListItem(
-            modifier = Modifier.clickable { onClick.invoke() },
+            modifier = Modifier.clickable { navigateToPlayerControlScreen.invoke() },
             leadingContent = {
                 AsyncImage(
                     modifier = Modifier
@@ -90,7 +90,7 @@ fun PlayerMiniControlPane(
                 ControlButtons(
                     modifier = Modifier.wrapContentWidth(),
                     isPlaying = state is PlayerState.Playing,
-                    isEnabled = state is PlayerState.Paused || state is PlayerState.Playing,
+                    isEnabled = player != null && (state is PlayerState.Paused || state is PlayerState.Playing),
                     player = player
                 )
             }
@@ -104,14 +104,14 @@ private fun ControlButtons(
     modifier: Modifier,
     isPlaying: Boolean,
     isEnabled: Boolean,
-    player: Player
+    player: Player?
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingInternal)
     ) {
         IconButton(
-            onClick = { player.seekToPreviousMediaItem() },
+            onClick = { player?.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
             Icon(
@@ -121,17 +121,17 @@ private fun ControlButtons(
             )
         }
         IconButton(
-            onClick = { if (player.isPlaying) player.pause() else player.play() },
+            onClick = { if (isPlaying) player?.pause() else player?.play() },
             enabled = isEnabled
         ) {
             Icon(
                 modifier = Modifier.fillMaxSize(0.9f),
                 painter = painterResource(if (isPlaying) drawable.pause else drawable.play),
-                contentDescription = stringResource(if (player.isPlaying) string.pause_episode else string.play_episode)
+                contentDescription = stringResource(if (isPlaying) string.pause_episode else string.play_episode)
             )
         }
         IconButton(
-            onClick = { player.seekToNextMediaItem() },
+            onClick = { player?.seekToNextMediaItem() },
             enabled = isEnabled
         ) {
             Icon(

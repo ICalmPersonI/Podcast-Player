@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
@@ -14,7 +13,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +30,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,8 +60,9 @@ import com.calmperson.app.discover_screen.discover.DiscoveryScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.navigation.BottomBarItem
-import com.calmperson.navigation.FeedView
-import com.calmperson.navigation.FeedGrid
+import com.calmperson.navigation.FeedViewScreen
+import com.calmperson.navigation.FeedGridScreen
+import com.calmperson.navigation.PlayerControlScreen
 import com.calmperson.player.PlayerPlaybackService
 import com.calmperson.player.player_control_screen.PlayerControlScreen
 import com.calmperson.player.PlayerMetadata
@@ -145,7 +145,7 @@ fun MainScreen(
 ) {
     val context = LocalContext.current
 
-    val playerViewModel: PlayerViewModel = hiltViewModel()
+    val playerViewModel = hiltViewModel<PlayerViewModel>()
     val playerMetadataUiState by playerViewModel.metadataUiState.collectAsStateWithLifecycle()
     var playerMetadata by remember { mutableStateOf<PlayerMetadata?>(null) }
     val mediaController by mediaController.collectAsStateWithLifecycle()
@@ -175,25 +175,28 @@ fun MainScreen(
         onStateChange = { state -> playerState = state }
     )
 
-    var isPlayerControlScreenOpen by rememberSaveable { mutableStateOf(false) }
-
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
-        val withMedia = playerState is PlayerState.WithMedia
-
         NavView(
             modifier = Modifier.fillMaxSize(),
+
             navController = navController,
             navBackStackEntry = navBackStackEntry,
+
             navigateToFeedView = { feedId ->
-                navController.navigate(FeedView(feedId))
+                navController.navigate(FeedViewScreen(feedId))
             },
             onEpisodeClick = playerViewModel::setEpisode,
+
+            player = mediaController,
+            playerState = playerState,
+
             playerMiniControlPane = { modifier ->
+                val withMedia = playerState as? PlayerState.WithMedia
                 AnimatedVisibility(
                     modifier = modifier,
-                    visible = !isPlayerControlScreenOpen && withMedia && playerMetadata != null,
+                    visible = withMedia != null && playerMetadata != null,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
@@ -201,36 +204,18 @@ fun MainScreen(
                         modifier = Modifier.wrapContentHeight().fillMaxWidth(),
                         state = playerState,
                         metadata = playerMetadata!!,
-                        player = mediaController!!,
-                        onClick = { isPlayerControlScreenOpen = true }
+                        player = mediaController,
+                        navigateToPlayerControlScreen = {
+                            val episodeId = withMedia!!.mediaId
+                            navController.navigate(
+                                PlayerControlScreen(episodeId)
+                            )
+                        }
                     )
                 }
             },
-            playerControlScreenBackHandler = {
-                BackHandler(enabled = isPlayerControlScreenOpen) { isPlayerControlScreenOpen = false }
-            }
         )
-
-        AnimatedVisibility(
-            visible = isPlayerControlScreenOpen && withMedia,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            PlayerControlScreen(
-                modifier = Modifier.fillMaxSize(),
-                playerState = playerState as PlayerState.WithMedia,
-                player = mediaController!!,
-                navigateToFeed = { feedId ->
-                    isPlayerControlScreenOpen = false
-                    navController.navigate(FeedView(feedId))
-                },
-                popBackStack = {
-                    isPlayerControlScreenOpen = false
-                }
-            )
-        }
     }
-
 }
 
 @OptIn(UnstableApi::class)
@@ -244,24 +229,26 @@ fun NavView(
     navigateToFeedView: (feedId: Long) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
 
+    player: Player?,
+    playerState: PlayerState,
+
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit
 ) {
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = BottomBarItem.Discover,
+        startDestination = BottomBarItem.DiscoverScreen,
         enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
         exitTransition = { slideOutHorizontally(targetOffsetX = { -it }) },
         popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) },
         popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) }
     ) {
-        composable<BottomBarItem.Discover> {
+        composable<BottomBarItem.DiscoverScreen> {
             DiscoveryScreen(
-                modifier = Modifier,
+                modifier = Modifier.fillMaxSize(),
                 navigateToFeedView = navigateToFeedView,
                 navigateToFeedGrid = { categoryId, title ->
-                    navController.navigate(FeedGrid(categoryId, title))
+                    navController.navigate(FeedGridScreen(categoryId, title))
                 },
                 bottomBar = {
                     BottomBar(
@@ -269,13 +256,12 @@ fun NavView(
                         navBackStackEntry = navBackStackEntry
                     )
                 },
-                playerMiniControlPane = playerMiniControlPane,
-                playerControlScreenBackHandler = playerControlScreenBackHandler
+                playerMiniControlPane = playerMiniControlPane
             )
         }
-        composable<BottomBarItem.Library> {
+        composable<BottomBarItem.LibraryScreen> {
             LibraryScreen(
-                modifier = Modifier,
+                modifier = Modifier.fillMaxSize(),
                 navigateToFeedView = navigateToFeedView,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
@@ -285,28 +271,39 @@ fun NavView(
                         navBackStackEntry = navBackStackEntry
                     )
                 },
-                playerMiniControlPane = playerMiniControlPane,
-                playerControlScreenBackHandler = playerControlScreenBackHandler
+                playerMiniControlPane = playerMiniControlPane
             )
         }
-        composable<FeedView> {
+        composable<PlayerControlScreen>(
+            enterTransition = { slideInVertically(initialOffsetY = { -it }) },
+            exitTransition = { slideOutVertically(targetOffsetY = { -it }) },
+            popEnterTransition = { slideInVertically(initialOffsetY = { -it }) },
+            popExitTransition = { slideOutVertically(targetOffsetY = { -it }) }
+        ) {
+            PlayerControlScreen(
+                modifier = Modifier.fillMaxSize(),
+                player = player,
+                playerState = playerState,
+                navigateToFeedView = navigateToFeedView,
+                popBackStack = { navController.popBackStack() }
+            )
+        }
+        composable<FeedViewScreen> {
             FeedViewScreen(
-                modifier = Modifier,
+                modifier = Modifier.fillMaxSize(),
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
-                playerMiniControlPane = playerMiniControlPane,
-                playerControlScreenBackHandler = playerControlScreenBackHandler
+                playerMiniControlPane = playerMiniControlPane
             )
         }
-        composable<FeedGrid> { navBackStackEntry ->
-            val route: FeedGrid = navBackStackEntry.toRoute()
+        composable<FeedGridScreen> { navBackStackEntry ->
+            val route: FeedGridScreen = navBackStackEntry.toRoute()
             FeedGridScreen(
-                modifier = Modifier,
+                modifier = Modifier.fillMaxSize(),
                 title = route.title,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,
-                playerControlScreenBackHandler = playerControlScreenBackHandler,
                 bottomBar = {
                     BottomBar(
                         navController = navController,
@@ -327,8 +324,8 @@ fun BottomBar(
         val currentDestination = navBackStackEntry?.destination
 
         listOf(
-            BottomBarItem.Discover,
-            BottomBarItem.Library
+            BottomBarItem.DiscoverScreen,
+            BottomBarItem.LibraryScreen
         ).forEach { screen ->
             val isSelected =
                 currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true

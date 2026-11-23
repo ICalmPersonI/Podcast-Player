@@ -1,9 +1,12 @@
 package com.calmperson.player.player_control_screen
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.model.EpisodeLocal
+import com.calmperson.navigation.PlayerControlScreen
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
@@ -14,11 +17,11 @@ import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -30,39 +33,45 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerControlScreenViewModel @Inject constructor(
     private val episodeRepository: EpisodeRepository,
-    private val podcastIndexRepository: PodcastIndexRepository
+    private val podcastIndexRepository: PodcastIndexRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val episodeId = MutableStateFlow<Long?>(null)
+    private val episodeId = savedStateHandle.toRoute<PlayerControlScreen>().episodeId
 
-    internal val isLiked: StateFlow<Boolean> = episodeId.filterNotNull().flatMapLatest { id ->
-        episodeRepository.findById(id).map { it != null }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = false
-    )
-
-    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>> = episodeId
-        .filterNotNull()
-        .flatMapLatest(::observeEpisode)
+    internal val isLiked: StateFlow<Boolean> = episodeRepository.findById(episodeId)
+        .map { it != null }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = UiState.Idle
+            initialValue = false
         )
 
-    private fun observeEpisode(id: Long): Flow<UiState<PlayerControlScreenState, NetworkError>> {
-        return podcastIndexRepository.getEpisodeByEpisodeId(id).flatMapLatest { result ->
-            when (result) {
-                is NetworkResult.Loading -> flowOf(UiState.Loading)
-                is NetworkResult.Error -> flowOf(UiState.Error(result.error))
-                is NetworkResult.Success -> {
-                    val episode = result.data
-                    podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
-                        feedResult.toUiState { feed -> episode.toScreenState(feed) }
+    private val _state = MutableStateFlow<UiState<PlayerControlScreenState, NetworkError>>(UiState.Idle)
+    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>>
+        get() = _state.asStateFlow()
+
+    init {
+        updateState()
+    }
+
+    private var episodeJob: Job? = null
+    internal fun updateState() {
+        episodeJob?.cancel()
+        episodeJob = viewModelScope.launch {
+            podcastIndexRepository.getEpisodeByEpisodeId(episodeId).flatMapLatest { result ->
+                when (result) {
+                    NetworkResult.Loading -> flowOf(UiState.Loading)
+                    is NetworkResult.Error -> flowOf(UiState.Error(result.error))
+                    is NetworkResult.Success -> {
+                        val episode = result.data
+                        podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
+                            feedResult.toUiState { feed -> episode.toScreenState(feed) }
+                        }
                     }
                 }
+            }.collect { state ->
+                _state.value = state
             }
         }
     }
@@ -78,10 +87,6 @@ class PlayerControlScreenViewModel @Inject constructor(
             episodeId = id,
             publishedAt = publishedAt
         )
-    }
-
-    internal fun updateState(episodeId: Long) {
-        this.episodeId.value = episodeId
     }
 
     internal fun like(uiState: PlayerControlScreenState) {

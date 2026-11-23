@@ -6,9 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.model.FeedUiModel
-import com.calmperson.navigation.FeedGrid
+import com.calmperson.navigation.FeedGridScreen
 import com.calmperson.podcast_index.api.NetworkError
-import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
@@ -31,7 +30,7 @@ class FeedGridViewModel @Inject constructor(
         private const val MAX_FEEDS = 20
     }
 
-    private val categoryId: Int = savedStateHandle.toRoute<FeedGrid>().categoryId
+    private val categoryId: Int = savedStateHandle.toRoute<FeedGridScreen>().categoryId
 
     init {
         loadFeeds()

@@ -107,8 +107,7 @@ fun LibraryScreen(
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
-    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
-    playerControlScreenBackHandler: @Composable () -> Unit
+    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit
 ) {
     val feedFolderViewModel = hiltViewModel<FeedFolderViewModel>()
     val episodeFolderViewModel = hiltViewModel<EpisodeFolderViewModel>()
@@ -176,7 +175,6 @@ fun LibraryScreen(
             playerMiniControlPane(
                 Modifier.fillMaxWidth().wrapContentHeight()
             )
-            playerControlScreenBackHandler()
         }
     }
     BackHandler(enabled = folder is Folder.Episodes) { folder = Folder.Feeds }

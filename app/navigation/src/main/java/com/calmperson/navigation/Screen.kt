@@ -3,16 +3,19 @@ package com.calmperson.navigation
 import kotlinx.serialization.Serializable
 import com.calmperson.typography.R
 
-@Serializable
-data class FeedView(val feedId: Long)
 
 @Serializable
-data class FeedGrid(val categoryId: Int, val title: String)
+data class PlayerControlScreen(val episodeId: Long)
+@Serializable
+data class FeedViewScreen(val feedId: Long)
+
+@Serializable
+data class FeedGridScreen(val categoryId: Int, val title: String)
 
 @Serializable
 sealed class BottomBarItem(val title: String, val iconResId: Int) {
     @Serializable
-    object Discover : BottomBarItem("Discover", R.drawable.home)
+    object DiscoverScreen : BottomBarItem("Discover", R.drawable.home)
     @Serializable
-    object Library : BottomBarItem("Library", R.drawable.library)
+    object LibraryScreen : BottomBarItem("Library", R.drawable.library)
 }
