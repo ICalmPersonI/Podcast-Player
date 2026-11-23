@@ -69,7 +69,7 @@ fun DiscoveryScreen(
     navigateToFeedView: (feedId: Long) -> Unit,
     navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
-    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerMiniControlPane: @Composable () -> Unit,
     viewModel: DiscoverScreenViewModel = hiltViewModel(),
 ) {
     val state by viewModel.categories.collectAsStateWithLifecycle()
@@ -125,9 +125,9 @@ fun DiscoveryScreen(
                     }
                 }
             }
-            playerMiniControlPane(
-                Modifier.fillMaxWidth().wrapContentHeight()
-            )
+            Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+                playerMiniControlPane()
+            }
         }
     }
 }

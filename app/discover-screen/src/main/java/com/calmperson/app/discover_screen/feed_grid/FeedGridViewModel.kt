@@ -32,13 +32,13 @@ class FeedGridViewModel @Inject constructor(
 
     private val categoryId: Int = savedStateHandle.toRoute<FeedGridScreen>().categoryId
 
-    init {
-        loadFeeds()
-    }
-
     private val _state = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(UiState.Loading)
     internal val state: StateFlow<UiState<List<FeedUiModel>, NetworkError>>
         get() = _state.asStateFlow()
+
+    init {
+        loadFeeds()
+    }
 
     private var feedsJob: Job? = null
     internal fun loadFeeds() {

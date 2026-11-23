@@ -113,7 +113,7 @@ fun FeedViewScreen(
     modifier: Modifier,
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
-    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerMiniControlPane: @Composable () -> Unit,
     viewModel: FeedViewScreenViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -238,11 +238,9 @@ fun FeedViewScreen(
                 popBackStack = popBackStack
             )
         }
-        playerMiniControlPane(
-            Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-        )
+        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+            playerMiniControlPane()
+        }
     }
 }
 

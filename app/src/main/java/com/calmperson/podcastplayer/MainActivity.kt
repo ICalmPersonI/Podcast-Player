@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainScreen(
+private fun MainScreen(
     navController: NavHostController,
     navBackStackEntry: NavBackStackEntry?,
     mediaController: StateFlow<MediaController?>
@@ -175,65 +175,72 @@ fun MainScreen(
         onStateChange = { state -> playerState = state }
     )
 
-    Box(
+    NavView(
         modifier = Modifier.fillMaxSize(),
-    ) {
-        NavView(
-            modifier = Modifier.fillMaxSize(),
 
-            navController = navController,
-            navBackStackEntry = navBackStackEntry,
+        navController = navController,
+        navBackStackEntry = navBackStackEntry,
 
-            navigateToFeedView = { feedId ->
-                navController.navigate(FeedViewScreen(feedId))
-            },
-            onEpisodeClick = playerViewModel::setEpisode,
+        navigateToFeedView = { feedId ->
+            navController.navigate(FeedViewScreen(feedId))
+        },
+        navigateToFeedGrid = { categoryId, title ->
+            navController.navigate(FeedGridScreen(categoryId, title))
+        },
+        onEpisodeClick = playerViewModel::setEpisode,
 
-            player = mediaController,
-            playerState = playerState,
+        player = mediaController,
+        playerState = playerState,
 
-            playerMiniControlPane = { modifier ->
-                val withMedia = playerState as? PlayerState.WithMedia
-                AnimatedVisibility(
-                    modifier = modifier,
-                    visible = withMedia != null && playerMetadata != null,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    PlayerMiniControlPane(
-                        modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                        state = playerState,
-                        metadata = playerMetadata!!,
-                        player = mediaController,
-                        navigateToPlayerControlScreen = {
-                            val episodeId = withMedia!!.mediaId
-                            navController.navigate(
-                                PlayerControlScreen(episodeId)
-                            )
-                        }
-                    )
-                }
-            },
-        )
-    }
+        playerMiniControlPane = {
+            val withMedia = playerState as? PlayerState.WithMedia
+            AnimatedVisibility(
+                modifier = Modifier.wrapContentHeight().fillMaxWidth(),
+                visible = withMedia != null && playerMetadata != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                PlayerMiniControlPane(
+                    state = playerState,
+                    metadata = playerMetadata!!,
+                    player = mediaController,
+                    navigateToPlayerControlScreen = {
+                        val episodeId = withMedia!!.mediaId
+                        navController.navigate(
+                            PlayerControlScreen(episodeId)
+                        )
+                    }
+                )
+            }
+        }
+    )
 }
 
 @OptIn(UnstableApi::class)
 @Composable
-fun NavView(
+private fun NavView(
     modifier: Modifier = Modifier,
 
     navController: NavHostController,
     navBackStackEntry: NavBackStackEntry?,
 
     navigateToFeedView: (feedId: Long) -> Unit,
+    navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
 
     player: Player?,
     playerState: PlayerState,
 
-    playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
+    playerMiniControlPane: @Composable () -> Unit,
 ) {
+
+    val bottomAppBar = @Composable {
+        BottomBar(
+            navController = navController,
+            navBackStackEntry = navBackStackEntry
+        )
+    }
+
     NavHost(
         modifier = modifier,
         navController = navController,
@@ -247,15 +254,8 @@ fun NavView(
             DiscoveryScreen(
                 modifier = Modifier.fillMaxSize(),
                 navigateToFeedView = navigateToFeedView,
-                navigateToFeedGrid = { categoryId, title ->
-                    navController.navigate(FeedGridScreen(categoryId, title))
-                },
-                bottomBar = {
-                    BottomBar(
-                        navController = navController,
-                        navBackStackEntry = navBackStackEntry
-                    )
-                },
+                navigateToFeedGrid = navigateToFeedGrid,
+                bottomBar = bottomAppBar,
                 playerMiniControlPane = playerMiniControlPane
             )
         }
@@ -265,12 +265,7 @@ fun NavView(
                 navigateToFeedView = navigateToFeedView,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
-                bottomBar = {
-                    BottomBar(
-                        navController = navController,
-                        navBackStackEntry = navBackStackEntry
-                    )
-                },
+                bottomBar = bottomAppBar,
                 playerMiniControlPane = playerMiniControlPane
             )
         }
@@ -304,19 +299,14 @@ fun NavView(
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane,
-                bottomBar = {
-                    BottomBar(
-                        navController = navController,
-                        navBackStackEntry = navBackStackEntry
-                    )
-                }
+                bottomBar = bottomAppBar
             )
         }
     }
 }
 
 @Composable
-fun BottomBar(
+private fun BottomBar(
     navController: NavHostController,
     navBackStackEntry: NavBackStackEntry?
 ) {
@@ -327,8 +317,9 @@ fun BottomBar(
             BottomBarItem.DiscoverScreen,
             BottomBarItem.LibraryScreen
         ).forEach { screen ->
-            val isSelected =
-                currentDestination?.hierarchy?.any { it.hasRoute(screen::class) } == true
+            val isSelected = currentDestination?.hierarchy?.any {
+                it.hasRoute(screen::class)
+            } == true
 
             NavigationBarItem(
                 icon = {
