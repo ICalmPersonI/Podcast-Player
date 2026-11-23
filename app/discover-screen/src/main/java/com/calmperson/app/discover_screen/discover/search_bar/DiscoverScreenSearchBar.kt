@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,7 +70,7 @@ internal fun DiscoveryScreenSearchBar(
     ) { list ->
         FeedList(
             modifier = Modifier.fillMaxSize(),
-            data = list,
+            list = list,
             navigateToFeedView = navigateToFeedView
         )
     }
@@ -80,13 +79,16 @@ internal fun DiscoveryScreenSearchBar(
 @Composable
 private fun FeedList(
     modifier: Modifier = Modifier,
-    data: List<FeedUiModel>,
+    list: List<FeedUiModel>,
     navigateToFeedView: (feedId: Long) -> Unit,
 ) {
     LazyColumn(
         modifier = modifier,
     ) {
-        items(data) { item ->
+        items(
+            items = list,
+            key = { item -> item.id }
+        ) { item ->
             FeedListItem(
                 modifier = Modifier.clickable {
                     navigateToFeedView.invoke(item.id)

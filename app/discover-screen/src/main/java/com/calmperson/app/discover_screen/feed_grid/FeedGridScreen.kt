@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,7 +106,6 @@ private fun TopAppBar(
 @Composable
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
-    categoryId: Int,
     title: String,
     viewModel: FeedGridViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
@@ -115,10 +114,6 @@ fun FeedGridScreen(
     playerMiniControlPane: @Composable (modifier: Modifier) -> Unit,
     playerControlScreenBackHandler: @Composable () -> Unit
 ) {
-    LaunchedEffect(categoryId) {
-        viewModel.loadFeeds(categoryId)
-    }
-
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -156,7 +151,7 @@ fun FeedGridScreen(
                     is UiState.Error -> {
                         NetworkErrorPlaceholder(
                             error = (state as UiState.Error<NetworkError>).error,
-                            onRetry = { viewModel.loadFeeds(categoryId) }
+                            onRetry = { viewModel.loadFeeds() }
                         )
                     }
 
@@ -169,7 +164,7 @@ fun FeedGridScreen(
                                     end = Dimens.SpacingSurface,
                                     bottom = Dimens.SpacingSurface
                                 ),
-                            data = (state as UiState.Success<List<FeedUiModel>>).data,
+                            list = (state as UiState.Success<List<FeedUiModel>>).data,
                             navigateToFeedView = navigateToFeedView
                         )
                     }
@@ -186,7 +181,7 @@ fun FeedGridScreen(
 @Composable
 private fun FeedGrid(
     modifier: Modifier,
-    data: List<FeedUiModel>,
+    list: List<FeedUiModel>,
     navigateToFeedView: (feedId: Long) -> Unit
 ) {
     LazyVerticalGrid(
@@ -196,7 +191,10 @@ private fun FeedGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(bottom = Dimens.SpacingContent)
     ) {
-        items(data) { item ->
+        items(
+            items = list,
+            key = { item -> item.id }
+        ) { item ->
             FeedGridItem(
                 modifier = Modifier
                     .wrapContentHeight()

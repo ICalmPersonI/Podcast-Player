@@ -1,9 +1,12 @@
 package com.calmperson.app.discover_screen.feed_grid
 
 import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.model.FeedUiModel
+import com.calmperson.navigation.FeedGrid
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
@@ -20,11 +23,18 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FeedGridViewModel @Inject constructor(
-    private val podcastIndexRepository: PodcastIndexRepository
+    private val podcastIndexRepository: PodcastIndexRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     companion object {
         private const val MAX_FEEDS = 20
+    }
+
+    private val categoryId: Int = savedStateHandle.toRoute<FeedGrid>().categoryId
+
+    init {
+        loadFeeds()
     }
 
     private val _state = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(UiState.Loading)
@@ -32,7 +42,7 @@ class FeedGridViewModel @Inject constructor(
         get() = _state.asStateFlow()
 
     private var feedsJob: Job? = null
-    internal fun loadFeeds(categoryId: Int) {
+    internal fun loadFeeds() {
         feedsJob?.cancel()
         feedsJob = viewModelScope.launch {
             podcastIndexRepository.trending(categoryId, MAX_FEEDS).collect { result ->

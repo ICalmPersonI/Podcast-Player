@@ -49,15 +49,13 @@ class FeedViewScreenViewModel @Inject constructor(
         internal val MAX_EPISODES_PER_PAGE_OPTIONS = listOf(10, 25, 50, 100)
     }
 
-    private val feedId: Long
+    private val feedId: Long = savedStateHandle.toRoute<FeedView>().feedId
 
     private val _state = MutableStateFlow<UiState<FeedViewScreenState, NetworkError>>(UiState.Loading)
     internal val state: StateFlow<UiState<FeedViewScreenState, NetworkError>>
         get() = _state.asStateFlow()
 
     init {
-        val route = savedStateHandle.toRoute<FeedView>()
-        this.feedId = route.feedId
         loadFeed()
     }
 

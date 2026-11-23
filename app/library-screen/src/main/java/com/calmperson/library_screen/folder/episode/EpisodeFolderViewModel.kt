@@ -3,7 +3,6 @@ package com.calmperson.library_screen.folder.episode
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import com.calmperson.library_screen.model.EpisodeUiModel
@@ -15,12 +14,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -46,11 +43,7 @@ class EpisodeFolderViewModel @Inject constructor(
         )
     }.map { pagingData ->
         pagingData.map { it.toUiModel() }
-    }.cachedIn(viewModelScope).stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = PagingData.empty()
-    )
+    }.cachedIn(viewModelScope)
 
     internal fun updateEpisodeListFilterState(state: EpisodeListFilterState) {
         _episodeListFilterState.value = state

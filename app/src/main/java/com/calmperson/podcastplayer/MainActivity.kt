@@ -302,7 +302,6 @@ fun NavView(
             val route: FeedGrid = navBackStackEntry.toRoute()
             FeedGridScreen(
                 modifier = Modifier,
-                categoryId = route.categoryId,
                 title = route.title,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },
@@ -381,11 +380,4 @@ private fun Player.setEpisode(metadata: PlayerMetadata) {
 
     setMediaItem(mediaItem)
     prepare()
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PodcastPlayerTheme {
-    }
 }

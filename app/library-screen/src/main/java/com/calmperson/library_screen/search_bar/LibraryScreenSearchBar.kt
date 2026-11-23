@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,7 +67,10 @@ internal fun LibraryScreenSearchBar(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(searchResult) { item ->
+                    items(
+                        items = searchResult,
+                        key = { item -> item.id }
+                    ) { item ->
                         Feed(
                             modifier = Modifier,
                             data = item,
@@ -91,7 +93,10 @@ internal fun LibraryScreenSearchBar(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(searchResult) { item ->
+                    items(
+                        items = searchResult,
+                        key = { item -> item.id }
+                    ) { item ->
                         Episode(
                             modifier = Modifier,
                             data = item,

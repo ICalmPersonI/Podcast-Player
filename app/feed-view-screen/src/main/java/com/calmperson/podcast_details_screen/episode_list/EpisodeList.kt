@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -83,9 +84,11 @@ internal fun LazyListScope.episodeList(
             }
         }
         is UiState.Success<List<EpisodeUiModel>> -> {
-            val locale = Locale.current
-            val data = episodes.data
-            itemsIndexed(data) { index, episode ->
+            val list = episodes.data
+            itemsIndexed(
+                items = list,
+                key = { _, item -> item.id }
+            ) { index, episode ->
                 Episode(
                     modifier = Modifier.clickable {
                         onEpisodeClick.invoke(episode.id)
@@ -95,7 +98,7 @@ internal fun LazyListScope.episodeList(
                     onUnlike = onUnlike
                 )
 
-                if (index < data.lastIndex) {
+                if (index < list.lastIndex) {
                     HorizontalDivider(thickness = 1.dp)
                 }
             }
