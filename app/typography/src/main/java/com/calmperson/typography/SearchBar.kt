@@ -32,6 +32,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.theme.Dimens
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,16 +54,15 @@ import kotlinx.coroutines.launch
 fun <T, E : NetworkError> SearchBar(
     modifier: Modifier = Modifier,
     inputFieldState: TextFieldState,
-    placeHolderText: String,
+    searchBarState: SearchBarState = rememberSearchBarState(),
+    coroutineScope: CoroutineScope = rememberCoroutineScope(),
+    placeholderText: String,
     idlePlaceholderTitle: String,
     idleSupportingText: String,
     onRetry: () -> Unit = { },
     searchResultData: UiState<List<T>, E>,
     searchResultContent: @Composable (List<T>) -> Unit,
 ) {
-    val searchBarState = rememberSearchBarState()
-    val coroutineScope = rememberCoroutineScope()
-
     val leadingIcon = @Composable {
         AnimatedContent(
             targetState = searchBarState.currentValue == SearchBarValue.Expanded,
@@ -136,7 +137,7 @@ fun <T, E : NetworkError> SearchBar(
             },
             placeholder = {
                 Text(
-                    text = placeHolderText,
+                    text = placeholderText,
                     style = MaterialTheme.typography.titleMedium,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1

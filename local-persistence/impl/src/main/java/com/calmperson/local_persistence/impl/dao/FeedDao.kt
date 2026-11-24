@@ -15,9 +15,9 @@ interface FeedDao {
     @Query(
 """
     SELECT * FROM feedentity 
-    WHERE author LIKE :query || '%' 
-       OR title LIKE :query || '%' 
-       OR description LIKE :query || '%'
+    WHERE author LIKE '%' || :query || '%' COLLATE NOCASE
+       OR title LIKE '%' || :query || '%' COLLATE NOCASE
+       OR description LIKE '%' || :query || '%' COLLATE NOCASE
 """
     )
     suspend fun findBy(query: String): List<FeedEntity>

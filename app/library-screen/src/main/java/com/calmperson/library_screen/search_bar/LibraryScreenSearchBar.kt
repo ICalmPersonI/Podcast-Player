@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,7 +22,9 @@ import com.calmperson.library_screen.folder.feed.Feed
 import com.calmperson.typography.R
 import com.calmperson.typography.SearchBar
 import com.calmperson.typography.UiState
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryScreenSearchBar(
     modifier: Modifier = Modifier,
@@ -56,10 +61,14 @@ internal fun LibraryScreenSearchBar(
 
     when (folder) {
         is Folder.Feeds -> {
+            val searchBarState = rememberSearchBarState()
+            val coroutineScope = rememberCoroutineScope()
             SearchBar(
                 modifier = modifier,
                 inputFieldState = inputFieldState,
-                placeHolderText = stringResource(R.string.library_screen_search_bar_title),
+                searchBarState = searchBarState,
+                coroutineScope = coroutineScope,
+                placeholderText = stringResource(R.string.library_screen_search_bar_title),
                 idlePlaceholderTitle = stringResource(R.string.library_feeds_search_bar_idle_title),
                 idleSupportingText = stringResource(R.string.library_feeds_search_bar_idle_supporting_text),
                 searchResultData = (searchResult as UiState<SearchResult.Feeds, Nothing>)
@@ -75,17 +84,26 @@ internal fun LibraryScreenSearchBar(
                             modifier = Modifier,
                             data = item,
                             backgroundColor = Color.Transparent,
-                            navigateToFeedView = navigateToFeedView
+                            navigateToFeedView = { feedId ->
+                                coroutineScope.launch {
+                                    searchBarState.animateToCollapsed()
+                                }
+                                navigateToFeedView(feedId)
+                            }
                         )
                     }
                 }
             }
         }
         is Folder.Episodes -> {
+            val searchBarState = rememberSearchBarState()
+            val coroutineScope = rememberCoroutineScope()
             SearchBar(
                 modifier = modifier,
                 inputFieldState = inputFieldState,
-                placeHolderText = stringResource(R.string.library_screen_search_bar_title),
+                searchBarState = searchBarState,
+                coroutineScope = coroutineScope,
+                placeholderText = stringResource(R.string.library_screen_search_bar_title),
                 idlePlaceholderTitle = stringResource(R.string.library_episodes_search_bar_idle_title),
                 idleSupportingText = stringResource(R.string.library_episodes_search_bar_idle_supporting_text),
                 searchResultData = (searchResult as UiState<SearchResult.Episodes, Nothing>)
@@ -101,7 +119,12 @@ internal fun LibraryScreenSearchBar(
                             modifier = Modifier,
                             data = item,
                             backgroundColor = Color.Transparent,
-                            onEpisodeClick = onEpisodeClick
+                            onEpisodeClick = { episodeId ->
+                                coroutineScope.launch {
+                                    searchBarState.animateToCollapsed()
+                                }
+                                onEpisodeClick(episodeId)
+                            }
                         )
                     }
                 }
