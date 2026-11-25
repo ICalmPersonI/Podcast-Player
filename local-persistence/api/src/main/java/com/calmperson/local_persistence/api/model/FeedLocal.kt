@@ -8,6 +8,6 @@ data class FeedLocal(
     val title: String,
     val author: String,
     val description: String,
-    val imageUrl: String,
+    val artworkUrl: String,
     val savedAt: Duration = System.currentTimeMillis().milliseconds
 )

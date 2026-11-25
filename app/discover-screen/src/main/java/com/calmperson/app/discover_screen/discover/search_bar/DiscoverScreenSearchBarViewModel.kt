@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
-import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
@@ -72,7 +71,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl.toUri()
+        imageUrl = artworkUrl.toUri()
     )
 
 }

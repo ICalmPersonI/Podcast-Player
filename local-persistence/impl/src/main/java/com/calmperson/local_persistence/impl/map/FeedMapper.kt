@@ -11,7 +11,7 @@ internal object FeedMapper {
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl,
+        artworkUrl = artworkUrl,
         savedAt = savedAt.inWholeMilliseconds
     )
 
@@ -20,7 +20,7 @@ internal object FeedMapper {
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl,
+        artworkUrl = artworkUrl,
         savedAt = savedAt.milliseconds
     )
 

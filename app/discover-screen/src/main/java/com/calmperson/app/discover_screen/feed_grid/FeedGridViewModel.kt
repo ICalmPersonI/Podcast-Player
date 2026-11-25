@@ -55,7 +55,7 @@ class FeedGridViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl.toUri()
+        imageUrl = artworkUrl.toUri()
     )
 
 }

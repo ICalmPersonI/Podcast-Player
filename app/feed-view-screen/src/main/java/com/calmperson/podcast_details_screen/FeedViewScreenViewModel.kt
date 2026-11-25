@@ -151,7 +151,7 @@ class FeedViewScreenViewModel @Inject constructor(
                     title = state.title,
                     author = state.author,
                     description = state.description,
-                    imageUrl = state.imageUrl.toString()
+                    artworkUrl = state.artworkUrl.toString()
                 )
             )
         }
@@ -200,7 +200,7 @@ class FeedViewScreenViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = imageUrl.toUri()
+        artworkUrl = artworkUrl.toUri()
     )
 
 }
