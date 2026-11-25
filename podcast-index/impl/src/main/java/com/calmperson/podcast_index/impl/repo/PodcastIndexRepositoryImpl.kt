@@ -30,8 +30,8 @@ class PodcastIndexRepositoryImpl(
     private val logger: NetworkErrorLogger
 ) : PodcastIndexRepository {
 
-    override fun search(query: String, max: Int): Flow<NetworkResult<List<FeedRemote>>> = request(
-        response = { service.search(query, max) },
+    override fun searchFeeds(query: String, max: Int): Flow<NetworkResult<List<FeedRemote>>> = request(
+        response = { service.searchFeeds(query, max) },
         map = { list -> list.toModel() }
     )
 
@@ -60,7 +60,7 @@ class PodcastIndexRepositoryImpl(
         map = { list -> list.toModel() }
     )
 
-    override fun trending(categoryId: Int, max: Int): Flow<NetworkResult<List<FeedRemote>>> = request(
+    override fun getTrendingByCategoryId(categoryId: Int, max: Int): Flow<NetworkResult<List<FeedRemote>>> = request(
         response = { service.getTrendingByCategoryId(categoryId, max) },
         map = { list -> list.toModel() }
     )

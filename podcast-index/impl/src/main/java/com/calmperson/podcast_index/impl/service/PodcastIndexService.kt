@@ -11,7 +11,7 @@ import retrofit2.http.Query
 
 interface PodcastIndexService {
     @GET("search/byterm")
-    suspend fun search(@Query("q") query: String, @Query("max") max: Int): Response<FeedListDto>
+    suspend fun searchFeeds(@Query("q") query: String, @Query("max") max: Int): Response<FeedListDto>
 
     @GET("search/byperson")
     suspend fun searchEpisodes(@Query("q") query: String, @Query("max") max: Int): Response<EpisodeListDto>

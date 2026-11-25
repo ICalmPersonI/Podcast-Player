@@ -44,7 +44,7 @@ class FeedGridViewModel @Inject constructor(
     internal fun loadFeeds() {
         feedsJob?.cancel()
         feedsJob = viewModelScope.launch {
-            podcastIndexRepository.trending(categoryId, MAX_FEEDS).collect { result ->
+            podcastIndexRepository.getTrendingByCategoryId(categoryId, MAX_FEEDS).collect { result ->
                 _state.value = result.toUiState { data -> data.map { it.toUiModel() } }
             }
         }

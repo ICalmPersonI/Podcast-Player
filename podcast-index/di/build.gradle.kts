@@ -31,9 +31,6 @@ dependencies {
 
     implementation(libs.retrofit)
 
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.retrofit.converter.kotlinx.serialization)
-
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 

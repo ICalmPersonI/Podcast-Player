@@ -60,7 +60,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         }
 
         searchJob = viewModelScope.launch {
-            podcastIndexRepository.search(query, MAX_ITEMS).collect { result ->
+            podcastIndexRepository.searchFeeds(query, MAX_ITEMS).collect { result ->
                 _searchResult.value = result.toUiState { data -> data.map { it.toUiModel() } }
             }
         }
