@@ -62,7 +62,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
@@ -81,7 +80,9 @@ import com.calmperson.typography.UiState
 import com.calmperson.typography.headerFadeModifier
 import com.calmperson.typography.parallaxLayoutModifier
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.CoroutineScope
+import java.net.URI
 import kotlin.OptIn
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -217,7 +218,7 @@ private fun Content(
                     .parallaxLayoutModifier(listState, 2)
                     .headerFadeModifier(listState, artworkHeightPx)
                     .clickable { navigateToFeed.invoke(state.feedId) },
-                artworkUrl = state.artworkUrl.toUri()
+                artworkUrl = state.artworkUrl
             )
         }
 
@@ -380,11 +381,11 @@ private fun ProgressSliderPane(
 @Composable
 private fun Artwork(
     modifier: Modifier,
-    artworkUrl: Uri?
+    artworkUrl: URI?
 ) {
     AsyncImage(
         modifier = modifier,
-        imageUrl = artworkUrl
+        imageUrl = artworkUrl?.toAndroidUri()
     )
 }
 

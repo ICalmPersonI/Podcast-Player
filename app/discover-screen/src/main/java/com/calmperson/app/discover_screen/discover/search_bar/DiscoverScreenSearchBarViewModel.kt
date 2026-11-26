@@ -1,6 +1,5 @@
 package com.calmperson.app.discover_screen.discover.search_bar
 
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.app.discover_screen.model.FeedUiModel
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -71,7 +71,7 @@ class DiscoverScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = artworkUrl.toUri()
+        imageUrl = URI(artworkUrl)
     )
 
 }

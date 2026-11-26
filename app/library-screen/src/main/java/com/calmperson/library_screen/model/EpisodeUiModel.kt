@@ -1,6 +1,6 @@
 package com.calmperson.library_screen.model
 
-import android.net.Uri
+import java.net.URI
 import kotlin.time.Duration
 
 internal data class EpisodeUiModel(
@@ -8,8 +8,8 @@ internal data class EpisodeUiModel(
     val title: String,
     val author: String,
     val description: String,
-    val artworkUrl: Uri,
-    val sourceUrl: Uri,
+    val artworkUrl: URI,
+    val sourceUrl: URI,
     val publishedAt: Duration,
     val savedAt: Duration
 )

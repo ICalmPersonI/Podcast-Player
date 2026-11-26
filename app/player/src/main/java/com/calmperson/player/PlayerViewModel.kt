@@ -1,6 +1,5 @@
 package com.calmperson.player
 
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.local_persistence.api.PlayerStateRepository
@@ -8,7 +7,6 @@ import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeRemote
-import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +21,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,8 +61,8 @@ class PlayerViewModel @Inject constructor(
             title = title,
             author = author,
             description = description,
-            artworkUri = artworkUrl.toUri(),
-            sourceUri = sourceUrl.toUri()
+            artworkUrl = URI(artworkUrl),
+            sourceUrl = URI(sourceUrl)
         )
     }
 

@@ -51,6 +51,7 @@ import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.toAndroidUri
 
 
 internal fun LazyListScope.episodeList(
@@ -139,7 +140,7 @@ private fun Episode(
         ) {
             AsyncImage(
                 modifier = modifier.size(Dimens.IconSizeS),
-                imageUrl = data.artworkUrl,
+                imageUrl = data.artworkUrl.toAndroidUri(),
                 crossfade = false
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))

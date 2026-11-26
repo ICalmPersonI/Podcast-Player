@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 
 @HiltViewModel
@@ -81,7 +82,7 @@ class PlayerControlScreenViewModel @Inject constructor(
             title = title,
             author = feed.author,
             description = description,
-            artworkUrl = artworkUrl,
+            artworkUrl = URI(artworkUrl),
             episodeSourceUrl = sourceUrl,
             feedId = feed.id,
             episodeId = id,
@@ -97,7 +98,7 @@ class PlayerControlScreenViewModel @Inject constructor(
                     title = uiState.title,
                     author = uiState.author,
                     description = uiState.description,
-                    artworkUrl = uiState.artworkUrl,
+                    artworkUrl = uiState.artworkUrl.toString(),
                     sourceUrl = uiState.episodeSourceUrl,
                     publishedAt = uiState.publishedAt
                 )

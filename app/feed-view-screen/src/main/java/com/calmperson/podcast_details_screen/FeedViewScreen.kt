@@ -1,6 +1,5 @@
 package com.calmperson.podcast_details_screen
 
-import android.net.Uri
 import android.text.Html
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -75,6 +74,8 @@ import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilt
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.toAndroidUri
+import java.net.URI
 
 @Composable
 private fun TopAppBar(
@@ -388,11 +389,11 @@ private fun Content(
 @Composable
 private fun Artwork(
     modifier: Modifier,
-    imageUrl: Uri
+    imageUrl: URI?
 ) {
     AsyncImage(
         modifier = modifier,
-        imageUrl = imageUrl
+        imageUrl = imageUrl?.toAndroidUri()
     )
 }
 

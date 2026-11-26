@@ -30,6 +30,7 @@ import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.R
 import com.calmperson.typography.SearchBar
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,7 +125,7 @@ private fun FeedListItem(
         leadingContent = {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.imageUrl,
+                imageUrl = data.imageUrl.toAndroidUri(),
                 crossfade = false
             )
         },

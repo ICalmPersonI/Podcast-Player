@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.calmperson.library_screen.model.EpisodeUiModel
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.toAndroidUri
 
 @Composable
 internal fun Episode(
@@ -40,7 +41,7 @@ internal fun Episode(
         ) {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.artworkUrl,
+                imageUrl = data.artworkUrl.toAndroidUri(),
                 crossfade = false
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))

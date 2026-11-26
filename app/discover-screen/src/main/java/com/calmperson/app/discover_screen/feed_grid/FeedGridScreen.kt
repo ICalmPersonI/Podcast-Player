@@ -49,6 +49,7 @@ import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
+import com.calmperson.typography.toAndroidUri
 
 @Composable
 private fun TopAppBar(
@@ -234,7 +235,7 @@ private fun FeedGridItem(
             modifier = Modifier
                 .height(200.dp)
                 .fillMaxWidth(),
-            imageUrl = data.imageUrl
+            imageUrl = data.imageUrl.toAndroidUri()
         )
         Spacer(modifier = Modifier.height(Dimens.SpacingContent))
         Text(

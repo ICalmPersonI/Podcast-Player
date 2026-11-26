@@ -1,6 +1,5 @@
 package com.calmperson.library_screen.folder.episode
 
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -60,8 +60,8 @@ class EpisodeFolderViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        artworkUrl = artworkUrl.toUri(),
-        sourceUrl = sourceUrl.toUri(),
+        artworkUrl = URI(artworkUrl),
+        sourceUrl = URI(sourceUrl),
         publishedAt = publishedAt,
         savedAt = savedAt
     )

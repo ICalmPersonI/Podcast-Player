@@ -1,6 +1,5 @@
 package com.calmperson.library_screen.search_bar
 
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.library_screen.folder.Folder
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import java.net.URI
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -79,7 +79,7 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = artworkUrl.toUri(),
+        imageUrl = URI(artworkUrl),
         savedAt = savedAt,
     )
 
@@ -88,8 +88,8 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        artworkUrl = artworkUrl.toUri(),
-        sourceUrl = sourceUrl.toUri(),
+        artworkUrl = URI(artworkUrl),
+        sourceUrl = URI(sourceUrl),
         publishedAt = publishedAt,
         savedAt = savedAt
     )

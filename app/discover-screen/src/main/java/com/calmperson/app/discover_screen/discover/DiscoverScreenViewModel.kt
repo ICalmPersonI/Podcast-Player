@@ -6,7 +6,6 @@ import com.calmperson.app.discover_screen.model.CategoryGroup
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
 import com.calmperson.app.discover_screen.model.CategoryId
 import com.calmperson.podcast_index.api.NetworkError
-import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.CategoryRemote
 import com.calmperson.typography.UiState
@@ -37,7 +36,9 @@ class DiscoverScreenViewModel @Inject constructor(
         categoriesJob?.cancel()
         categoriesJob = viewModelScope.launch {
             podcastIndexRepository.getCategories().collect { result ->
-                _categories.value = result.toUiState { data -> data.toCategoryGroups() }
+                _categories.value = result.toUiState { data ->
+                    data.toCategoryGroups()
+                }
             }
         }
     }
@@ -55,7 +56,8 @@ class DiscoverScreenViewModel @Inject constructor(
             .map { group ->
                 CategoryGroupUiModel(
                     group = group,
-                    categories = group.categoryIds.mapNotNull(categoriesById::get)
+                    categories = group.categoryIds
+                        .mapNotNull(categoriesById::get)
                         .map { CategoryId(it.id) }
                 )
             }.filter { it.categories.isNotEmpty() }

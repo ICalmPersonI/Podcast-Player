@@ -16,7 +16,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -38,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
@@ -358,12 +358,12 @@ private fun Player.setEpisode(metadata: PlayerMetadata) {
         .setTitle(metadata.title)
         .setAuthor(metadata.author)
         .setDescription(metadata.description)
-        .setArtworkUri(metadata.artworkUri)
+        .setArtworkUri(metadata.artworkUrl.toString().toUri())
         .build()
 
     val mediaItem = MediaItem.Builder()
         .setMediaId(metadata.id)
-        .setUri(metadata.sourceUri)
+        .setUri(metadata.sourceUrl.toString())
         .setMediaMetadata(mediaMetadata)
         .build()
 

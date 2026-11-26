@@ -1,6 +1,5 @@
 package com.calmperson.podcast_details_screen
 
-import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,6 +33,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.net.URI
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -189,8 +189,8 @@ class FeedViewScreenViewModel @Inject constructor(
         id = id,
         title = title,
         description = description,
-        artworkUrl = artworkUrl.toUri(),
-        sourceUrl = sourceUrl.toUri(),
+        artworkUrl = URI(artworkUrl),
+        sourceUrl = URI(sourceUrl),
         publishedAt = publishedAt,
         isLiked = isLiked
     )
@@ -200,7 +200,7 @@ class FeedViewScreenViewModel @Inject constructor(
         title = title,
         author = author,
         description = description,
-        artworkUrl = artworkUrl.toUri()
+        artworkUrl = URI(artworkUrl)
     )
 
 }

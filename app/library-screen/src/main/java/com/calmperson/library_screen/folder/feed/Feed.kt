@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.calmperson.library_screen.model.FeedUiModel
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.theme.Dimens
+import com.calmperson.typography.toAndroidUri
 
 @Composable
 internal fun Feed(
@@ -28,7 +29,7 @@ internal fun Feed(
         leadingContent = {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.imageUrl,
+                imageUrl = data.imageUrl.toAndroidUri(),
                 crossfade = false
             )
         },

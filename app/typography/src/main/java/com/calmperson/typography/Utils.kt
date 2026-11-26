@@ -1,11 +1,14 @@
 package com.calmperson.typography
 
+import android.net.Uri
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.core.net.toUri
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
+import java.net.URI
 
 fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {
     return layout { measurable, constraints ->
@@ -38,3 +41,5 @@ fun <T, R> NetworkResult<T>.toUiState(
     is NetworkResult.Error -> UiState.Error(error)
     is NetworkResult.Success -> UiState.Success(success(this.data))
 }
+
+fun URI.toAndroidUri(): Uri = this.toString().toUri()

@@ -1,6 +1,6 @@
 package com.calmperson.library_screen.model
 
-import android.net.Uri
+import java.net.URI
 import kotlin.time.Duration
 
 internal data class FeedUiModel(
@@ -8,6 +8,6 @@ internal data class FeedUiModel(
     val title: String,
     val author: String,
     val description: String,
-    val imageUrl: Uri,
+    val imageUrl: URI,
     val savedAt: Duration
 )

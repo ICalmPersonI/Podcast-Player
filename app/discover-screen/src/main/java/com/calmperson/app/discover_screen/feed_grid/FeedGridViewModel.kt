@@ -1,12 +1,8 @@
 package com.calmperson.app.discover_screen.feed_grid
 
-import androidx.core.net.toUri
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.model.FeedUiModel
-import com.calmperson.navigation.FeedGridScreen
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
@@ -21,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.net.URI
 
 @HiltViewModel(assistedFactory = FeedGridViewModel.Factory::class)
 class FeedGridViewModel @AssistedInject constructor(
@@ -60,7 +57,7 @@ class FeedGridViewModel @AssistedInject constructor(
         title = title,
         author = author,
         description = description,
-        imageUrl = artworkUrl.toUri()
+        imageUrl = URI(artworkUrl)
     )
 
 }

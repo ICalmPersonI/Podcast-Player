@@ -28,6 +28,7 @@ import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
+import com.calmperson.typography.toAndroidUri
 
 @Composable
 fun PlayerMiniControlPane(
@@ -65,7 +66,7 @@ fun PlayerMiniControlPane(
                 AsyncImage(
                     modifier = Modifier
                         .size(Dimens.IconSizeS),
-                    imageUrl = metadata.artworkUri
+                    imageUrl = metadata.artworkUrl?.toAndroidUri()
                 )
             },
             headlineContent = {
