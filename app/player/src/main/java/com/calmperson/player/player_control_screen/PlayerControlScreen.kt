@@ -193,7 +193,7 @@ private fun Content(
     val context = LocalContext.current
 
     val listState = rememberLazyListState()
-    var headerHeightPx by remember { mutableFloatStateOf(0f) }
+    var artworkHeightPx by remember { mutableFloatStateOf(0f) }
 
     var stickyHeaderHeightPx by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
@@ -212,10 +212,10 @@ private fun Content(
                         end = headerPaddingRight
                     )
                     .onGloballyPositioned { coordinates ->
-                        headerHeightPx = coordinates.size.height.toFloat()
+                        artworkHeightPx = coordinates.size.height.toFloat()
                     }
                     .parallaxLayoutModifier(listState, 2)
-                    .headerFadeModifier(listState, headerHeightPx)
+                    .headerFadeModifier(listState, artworkHeightPx)
                     .clickable { navigateToFeed.invoke(state.feedId) },
                 artworkUrl = state.artworkUrl.toUri()
             )

@@ -163,7 +163,7 @@ fun <T, E : NetworkError> SearchBar(
                 IdlePlaceholder(
                     modifier = modifier
                         .fillMaxSize()
-                        .padding(Dimens.SpacingSection),
+                        .padding(Dimens.SpacingL),
                     title = idlePlaceholderTitle,
                     supportingText = idleSupportingText
                 )
@@ -185,10 +185,12 @@ fun <T, E : NetworkError> SearchBar(
             is UiState.Success<List<T>> -> {
                 val items = searchResultData.data
                 if (items.isEmpty()) {
-                    EmptyList(
+                    EmptyListPlaceholder(
                         modifier = modifier
                             .fillMaxSize()
-                            .padding(Dimens.SpacingSection)
+                            .padding(Dimens.SpacingL),
+                        title = stringResource(R.string.empty_search_result_title),
+                        description = stringResource(R.string.empty_search_result_description)
                     )
                 } else {
                     searchResultContent.invoke(items)
@@ -222,35 +224,6 @@ private fun IdlePlaceholder(
 
         Text(
             text = supportingText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun EmptyList(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Spacer(modifier = Modifier.height(Dimens.SpacingSection))
-
-        Text(
-            text = stringResource(R.string.couldnt_find_anything),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(Dimens.SpacingInternal))
-
-        Text(
-            text = stringResource(R.string.try_to_search_again),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -262,7 +262,7 @@ private fun Content(
     onUnlikeEpisode: (data: EpisodeUiModel) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    var headerHeightPx by remember { mutableFloatStateOf(0f) }
+    var artworkHeightPx by remember { mutableFloatStateOf(0f) }
 
     val tabTitles = listOf(stringResource(string.episodes), stringResource(string.about))
     var selectedTabIndex by remember { mutableIntStateOf(0) }
@@ -287,10 +287,10 @@ private fun Content(
                         end = headerPaddingRight
                     )
                     .onGloballyPositioned { coordinates ->
-                        headerHeightPx = coordinates.size.height.toFloat()
+                        artworkHeightPx = coordinates.size.height.toFloat()
                     }
                     .parallaxLayoutModifier(listState, 2)
-                    .headerFadeModifier(listState, headerHeightPx),
+                    .headerFadeModifier(listState, artworkHeightPx),
                 imageUrl = state.artworkUrl
             )
         }

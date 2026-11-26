@@ -295,6 +295,7 @@ private fun NavView(
             val route: FeedGridScreen = navBackStackEntry.toRoute()
             FeedGridScreen(
                 modifier = Modifier.fillMaxSize(),
+                categoryId = route.categoryId,
                 title = route.title,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() },

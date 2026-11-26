@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -45,8 +44,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.R
+import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
 
@@ -79,7 +79,7 @@ private fun TopAppBar(
                 Icon(
                     modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.return_back)
+                    contentDescription = stringResource(string.return_back)
                 )
             }
         }
@@ -106,13 +106,16 @@ private fun TopAppBar(
 @Composable
 fun FeedGridScreen(
     modifier: Modifier = Modifier,
+    categoryId: Int,
     title: String,
-    viewModel: FeedGridViewModel = hiltViewModel(),
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
     playerMiniControlPane: @Composable () -> Unit
 ) {
+    val viewModel = hiltViewModel<FeedGridViewModel, FeedGridViewModel.Factory>(
+        creationCallback = { factory -> factory.create(categoryId) }
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -155,17 +158,28 @@ fun FeedGridScreen(
                     }
 
                     is UiState.Success<List<FeedUiModel>> -> {
-                        FeedGrid(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(
-                                    start = Dimens.SpacingSurface,
-                                    end = Dimens.SpacingSurface,
-                                    bottom = Dimens.SpacingSurface
-                                ),
-                            list = (state as UiState.Success<List<FeedUiModel>>).data,
-                            navigateToFeedView = navigateToFeedView
-                        )
+                        val feeds = (state as UiState.Success<List<FeedUiModel>>).data
+                        if (feeds.isEmpty()) {
+                            EmptyListPlaceholder(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(Dimens.SpacingL),
+                                title = stringResource(string.empty_feed_list_title),
+                                description = stringResource(string.empty_feed_list_description)
+                            )
+                        } else {
+                            FeedGrid(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(
+                                        start = Dimens.SpacingSurface,
+                                        end = Dimens.SpacingSurface,
+                                        bottom = Dimens.SpacingSurface
+                                    ),
+                                list = feeds,
+                                navigateToFeedView = navigateToFeedView
+                            )
+                        }
                     }
                 }
             }
@@ -187,7 +201,10 @@ private fun FeedGrid(
         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingContent),
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingContent),
         columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(bottom = Dimens.SpacingContent)
+        contentPadding = PaddingValues(
+            top = Dimens.SpacingContent,
+            bottom = Dimens.SpacingContent
+        )
     ) {
         items(
             items = list,

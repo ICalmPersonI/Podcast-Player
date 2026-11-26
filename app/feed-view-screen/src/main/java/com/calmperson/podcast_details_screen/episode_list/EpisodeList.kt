@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -44,7 +45,9 @@ import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.NetworkErrorPlaceholder
+import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
@@ -85,21 +88,33 @@ internal fun LazyListScope.episodeList(
         }
         is UiState.Success<List<EpisodeUiModel>> -> {
             val list = episodes.data
-            itemsIndexed(
-                items = list,
-                key = { _, item -> item.id }
-            ) { index, episode ->
-                Episode(
-                    modifier = Modifier.clickable {
-                        onEpisodeClick.invoke(episode.id)
-                    },
-                    data = episode,
-                    onLike = onLike,
-                    onUnlike = onUnlike
-                )
+            if (list.isEmpty()) {
+                item {
+                    EmptyListPlaceholder(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(Dimens.SpacingL),
+                        title = stringResource(string.empty_episode_list_title),
+                        description = stringResource(string.empty_episode_list_description)
+                    )
+                }
+            } else {
+                itemsIndexed(
+                    items = list,
+                    key = { _, item -> item.id }
+                ) { index, episode ->
+                    Episode(
+                        modifier = Modifier.clickable {
+                            onEpisodeClick.invoke(episode.id)
+                        },
+                        data = episode,
+                        onLike = onLike,
+                        onUnlike = onUnlike
+                    )
 
-                if (index < list.lastIndex) {
-                    HorizontalDivider(thickness = 1.dp)
+                    if (index < list.lastIndex) {
+                        HorizontalDivider(thickness = 1.dp)
+                    }
                 }
             }
         }

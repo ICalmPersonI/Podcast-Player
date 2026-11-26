@@ -5,8 +5,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,21 +24,27 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.calmperson.library_screen.folder.ListItemSwipeToDismissBox
 import com.calmperson.library_screen.model.FeedUiModel
+import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
@@ -83,6 +91,7 @@ private fun EpisodesFolderButton(
 @Composable
 internal fun FeedFolder(
     modifier: Modifier = Modifier,
+    availableHeight: Dp,
     navigateToFeedView: (feedId: Long) -> Unit,
     onEpisodeFolderClick: () -> Unit,
     viewModel: FeedFolderViewModel
@@ -91,6 +100,10 @@ internal fun FeedFolder(
     val listFilterState by viewModel.feedListFilterState.collectAsState()
     val listFilterSheetState = rememberModalBottomSheetState()
     var isListFilterSheetOpen by remember { mutableStateOf(false) }
+
+    var stickyHeaderHeightPx by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+    val stickyHeaderHeightDp = with(density) { stickyHeaderHeightPx.toDp() }
 
     val context = LocalContext.current
     LazyColumn(
@@ -101,6 +114,9 @@ internal fun FeedFolder(
                 modifier = Modifier
                     .wrapContentHeight()
                     .fillMaxWidth()
+                    .onGloballyPositioned { coordinates ->
+                        stickyHeaderHeightPx = coordinates.size.height.toFloat()
+                    }
             ) {
                 FeedListFilterPane(
                     modifier = Modifier
@@ -114,14 +130,27 @@ internal fun FeedFolder(
             }
         }
 
-        feedList(
-            feeds = list,
-            navigateToFeedView = navigateToFeedView,
-            onDelete = { feedId ->
-                viewModel.deleteFeed(feedId)
-                Toast.makeText(context, string.deleted, Toast.LENGTH_SHORT).show()
+        if (list.itemCount == 0) {
+            item {
+                EmptyListPlaceholder(
+                    modifier = Modifier
+                        .heightIn(min = availableHeight - stickyHeaderHeightDp)
+                        .fillMaxWidth()
+                        .padding(Dimens.SpacingL),
+                    title = stringResource(string.empty_feed_folder_title),
+                    description = stringResource(string.empty_feed_folder_description)
+                )
             }
-        )
+        } else {
+            feedList(
+                feeds = list,
+                navigateToFeedView = navigateToFeedView,
+                onDelete = { feedId ->
+                    viewModel.deleteFeed(feedId)
+                    Toast.makeText(context, string.deleted, Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
     }
 
     if (isListFilterSheetOpen) {

@@ -66,8 +66,20 @@
     <string name="retry_content">Retry loading content</string>
     <string name="delete_item">Delete item</string>
     
-    <string name="couldnt_find_anything">Couldn\'t find anything</string>
-    <string name="try_to_search_again">Try to search again using a different spelling or keyword</string>
+    <string name="empty_search_result_title">Couldn\'t find anything</string>
+    <string name="empty_search_result_description">Try to search again using a different spelling or keyword</string>
+
+    <string name="empty_feed_list_title">Nothing to display</string>
+    <string name="empty_feed_list_description">There are currently no feeds to display</string>
+
+    <string name="empty_episode_list_title">Nothing to display</string>
+    <string name="empty_episode_list_description">There are currently no episodes to display</string>
+
+    <string name="empty_feed_folder_title">Nothing here yet</string>
+    <string name="empty_feed_folder_description">Feeds you save will appear here</string>
+
+    <string name="empty_episode_folder_title">Nothing here yet</string>
+    <string name="empty_episode_folder_description">Episodes you save will appear here</string>
 
     <string name="collapse_search_bar">Collapse search bar</string>
     <string name="clear_search_bar_input_field">Clear search bar input field</string>

@@ -12,25 +12,30 @@ import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toUiState
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class FeedGridViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = FeedGridViewModel.Factory::class)
+class FeedGridViewModel @AssistedInject constructor(
     private val podcastIndexRepository: PodcastIndexRepository,
-    savedStateHandle: SavedStateHandle
+    @Assisted private val categoryId: Int
 ) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(categoryId: Int): FeedGridViewModel
+    }
 
     companion object {
         private const val MAX_FEEDS = 20
     }
-
-    private val categoryId: Int = savedStateHandle.toRoute<FeedGridScreen>().categoryId
 
     private val _state = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(UiState.Loading)
     internal val state: StateFlow<UiState<List<FeedUiModel>, NetworkError>>
