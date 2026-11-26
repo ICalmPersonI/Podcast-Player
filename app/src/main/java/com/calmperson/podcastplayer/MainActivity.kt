@@ -283,9 +283,11 @@ private fun NavView(
                 popBackStack = { navController.popBackStack() }
             )
         }
-        composable<FeedViewScreen> {
+        composable<FeedViewScreen> { navBackStackEntry ->
+            val route: FeedViewScreen = navBackStackEntry.toRoute()
             FeedViewScreen(
                 modifier = Modifier.fillMaxSize(),
+                feedId = route.feedId,
                 onEpisodeClick = onEpisodeClick,
                 popBackStack = { navController.popBackStack() },
                 playerMiniControlPane = playerMiniControlPane

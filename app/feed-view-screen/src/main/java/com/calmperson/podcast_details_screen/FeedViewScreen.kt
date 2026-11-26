@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
 import com.calmperson.podcast_details_screen.episode_list.episodeList
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
@@ -108,21 +109,27 @@ private fun TopAppBar(
 @Composable
 fun FeedViewScreen(
     modifier: Modifier,
+    feedId: Long,
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
-    playerMiniControlPane: @Composable () -> Unit,
-    viewModel: FeedViewScreenViewModel = hiltViewModel(),
+    playerMiniControlPane: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
+    val viewModel = hiltViewModel<FeedViewScreenViewModel, FeedViewScreenViewModel.Factory>(
+        creationCallback = { factory -> factory.create(feedId) }
+    )
+    val episodeListViewModel = hiltViewModel<EpisodeListViewModel, EpisodeListViewModel.Factory>(
+        creationCallback = { factory -> factory.create(feedId) }
+    )
 
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val episodes by viewModel.episodes.collectAsStateWithLifecycle()
+    val episodes by episodeListViewModel.episodes.collectAsStateWithLifecycle()
     val isSubscribed by viewModel.isSubscribed.collectAsStateWithLifecycle()
 
-    val filterState by viewModel.episodeListFilterState.collectAsStateWithLifecycle()
+    val filterState by episodeListViewModel.filterState.collectAsStateWithLifecycle()
     val filterSheetState = rememberModalBottomSheetState()
     var isFilterSheetOpen by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -149,7 +156,7 @@ fun FeedViewScreen(
                         error = (state as UiState.Error<NetworkError>).error,
                         onRetry = {
                             viewModel.loadFeed()
-                            viewModel.loadEpisodes(viewModel.episodeListFilterState.value)
+                            episodeListViewModel.loadEpisodes(filterState)
                         }
                     )
                 }
@@ -185,13 +192,13 @@ fun FeedViewScreen(
                             episodesFilterState = filterState,
                             episodes = episodes,
                             onEpisodeClick = onEpisodeClick,
-                            onEpisodeListRetry = { viewModel.loadEpisodes(filterState) },
+                            onEpisodeListRetry = { episodeListViewModel.loadEpisodes(filterState) },
                             onLikeEpisode = { data ->
-                                viewModel.likeEpisode(data, state.author)
+                                episodeListViewModel.likeEpisode(data, state.author)
                                 Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
                             },
                             onUnlikeEpisode = { data ->
-                                viewModel.unlikeEpisode(data)
+                                episodeListViewModel.unlikeEpisode(data)
                                 Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
                             }
                         )
@@ -201,21 +208,21 @@ fun FeedViewScreen(
                                 filterState = filterState,
                                 onDismissRequest = { isFilterSheetOpen = false },
                                 onDescendChange = { isDescend ->
-                                    viewModel.updateEpisodeListFilterState(
+                                    episodeListViewModel.updateEpisodeListFilterState(
                                         state = filterState.copy(
                                             isDescend = isDescend
                                         )
                                     )
                                 },
                                 onMaxItemsChange = { max ->
-                                    viewModel.updateEpisodeListFilterState(
+                                    episodeListViewModel.updateEpisodeListFilterState(
                                         state = filterState.copy(
                                             maxItems = max
                                         )
                                     )
                                 },
                                 onSinceChange = { date ->
-                                    viewModel.updateEpisodeListFilterState(
+                                    episodeListViewModel.updateEpisodeListFilterState(
                                         state = filterState.copy(
                                             since = date
                                         )
