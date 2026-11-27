@@ -1,7 +1,6 @@
 package com.calmperson.podcast_details_screen.episode_list
 
 import android.text.Html
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -18,9 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -33,8 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.Locale
@@ -47,7 +42,6 @@ import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens

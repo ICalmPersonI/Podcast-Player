@@ -2,7 +2,6 @@ package com.calmperson.library_screen.folder.episode
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,7 +32,6 @@ import androidx.paging.compose.itemKey
 import com.calmperson.library_screen.folder.ListItemSwipeToDismissBox
 import com.calmperson.library_screen.model.EpisodeUiModel
 import com.calmperson.typography.EmptyListPlaceholder
-import com.calmperson.typography.R
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 

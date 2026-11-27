@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import com.calmperson.typography.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -63,18 +62,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
 import com.calmperson.podcast_details_screen.episode_list.episodeList
+import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
+import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
+import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
+import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R.string
-import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
 import com.calmperson.typography.headerFadeModifier
 import com.calmperson.typography.parallaxLayoutModifier
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
-import com.calmperson.podcast_details_screen.model.EpisodeUiModel
-import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import java.net.URI
 
@@ -99,7 +98,7 @@ private fun TopAppBar(
             Icon(
                 modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.return_back)
+                contentDescription = stringResource(string.return_back)
             )
         }
     }

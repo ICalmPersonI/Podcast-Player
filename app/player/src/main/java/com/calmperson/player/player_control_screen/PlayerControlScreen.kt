@@ -1,7 +1,6 @@
 package com.calmperson.player.player_control_screen
 
 import android.content.Context
-import android.net.Uri
 import android.text.Html
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -73,7 +72,6 @@ import com.calmperson.player.PlayerState
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.NetworkErrorPlaceholder
-import com.calmperson.typography.R
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
@@ -83,7 +81,6 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.CoroutineScope
 import java.net.URI
-import kotlin.OptIn
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -106,7 +103,7 @@ private fun TopAppBar(
             Icon(
                 modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.return_back)
+                contentDescription = stringResource(string.return_back)
             )
         }
     }
