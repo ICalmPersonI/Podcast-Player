@@ -10,7 +10,6 @@ import com.calmperson.local_persistence.api.filter.FeedSortBy
 import com.calmperson.local_persistence.api.filter.OrderBy
 import com.calmperson.local_persistence.api.model.FeedLocal
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +48,7 @@ class FeedFolderViewModel @Inject constructor(
     }
 
     internal fun deleteFeed(feedId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             feedRepository.deleteById(feedId)
         }
     }

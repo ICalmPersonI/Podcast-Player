@@ -48,16 +48,14 @@ class LibraryScreenSearchBarViewModel @Inject constructor(
         if (query.isBlank()) {
             return@map UiState.Idle
         }
-        return@map withContext(Dispatchers.IO) {
-            when (folder) {
-                Folder.Feeds -> {
-                    val feeds = feedRepository.findBy(query).map { it.toUiModel() }
-                    UiState.Success(SearchResult.Feeds(feeds))
-                }
-                Folder.Episodes -> {
-                    val episodes = episodeRepository.findBy(query).map { it.toUiModel() }
-                    UiState.Success(SearchResult.Episodes(episodes))
-                }
+        when (folder) {
+            Folder.Feeds -> {
+                val feeds = feedRepository.findBy(query).map { it.toUiModel() }
+                UiState.Success(SearchResult.Feeds(feeds))
+            }
+            Folder.Episodes -> {
+                val episodes = episodeRepository.findBy(query).map { it.toUiModel() }
+                UiState.Success(SearchResult.Episodes(episodes))
             }
         }
     }.stateIn(

@@ -10,7 +10,6 @@ import com.calmperson.local_persistence.api.filter.EpisodeSortBy
 import com.calmperson.local_persistence.api.filter.OrderBy
 import com.calmperson.local_persistence.api.model.EpisodeLocal
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,7 +49,7 @@ class EpisodeFolderViewModel @Inject constructor(
     }
 
     internal fun deleteEpisode(episodeId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             episodeRepository.deleteById(episodeId)
         }
     }
