@@ -63,7 +63,7 @@ class FeedViewScreenViewModel @AssistedInject constructor(
         )
 
     internal fun subscribe(state: FeedViewScreenState) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             feedRepository.put(
                 FeedLocal(
                     id = state.feedId,
@@ -77,7 +77,7 @@ class FeedViewScreenViewModel @AssistedInject constructor(
     }
 
     internal fun unsubscribe(state: FeedViewScreenState) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             feedRepository.deleteById(state.feedId)
         }
     }

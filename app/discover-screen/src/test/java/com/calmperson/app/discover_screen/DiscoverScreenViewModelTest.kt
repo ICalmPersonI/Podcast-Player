@@ -9,9 +9,7 @@ import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.CategoryRemote
 import com.calmperson.typography.UiState
-import io.mockk.MockKAnnotations
 import io.mockk.every
-import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
@@ -31,23 +29,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscoverScreenViewModelTest {
 
-    @MockK
-    private lateinit var repository: PodcastIndexRepository
+    private val dispatcher = StandardTestDispatcher()
 
-    private val testDispatcher = StandardTestDispatcher()
+    private val repository = mockk<PodcastIndexRepository>()
 
     @Before
-    fun setup() {
-        Dispatchers.setMain(testDispatcher)
-        MockKAnnotations.init(this)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
     }
 
     private fun createViewModel(): DiscoverScreenViewModel {
@@ -56,196 +48,225 @@ class DiscoverScreenViewModelTest {
         )
     }
 
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @Test
-    fun `initial state should be loading`() = runTest {
+    fun `categories is Loading before categories are loaded`() = runTest(dispatcher) {
+        // Given
         every {
             repository.getCategories()
         } returns flowOf(NetworkResult.Success(emptyList()))
 
-        val viewModel = createViewModel()
+        val vm = createViewModel()
 
+        // When
+        // The scheduled request has not been executed yet.
+
+        // Then
         assertEquals(
             UiState.Loading,
-            viewModel.categories.value
+            vm.categories.value
         )
     }
 
     @Test
-    fun `should emit success with categories grouped correctly`() = runTest {
-        val categories = listOf(
-            createCategoryRemote(id = 1),
-            createCategoryRemote(id = 2),
-            createCategoryRemote(id = 9),
-            createCategoryRemote(id = 16),
-            createCategoryRemote(id = 999),
-            createCategoryRemote(id = 1000)
-        )
+    fun `loadCategories emits Success when categories are loaded and grouped correctly`() =
+        runTest(dispatcher) {
+            // Given
+            val categories = listOf(
+                testCategoryRemote(id = 1),
+                testCategoryRemote(id = 2),
+                testCategoryRemote(id = 9),
+                testCategoryRemote(id = 16),
+                testCategoryRemote(id = 999),
+                testCategoryRemote(id = 1000)
+            )
 
-        every {
-            repository.getCategories()
-        } returns flowOf(NetworkResult.Success(categories))
+            every {
+                repository.getCategories()
+            } returns flowOf(NetworkResult.Success(categories))
 
-        val viewModel = createViewModel()
+            val vm = createViewModel()
 
-        advanceUntilIdle()
+            // When
+            advanceUntilIdle()
 
-        val expectedGroups = listOf(
-            CategoryGroupUiModel(
-                group = CategoryGroup.ARTS,
-                categories = listOf(
-                    CategoryId(1),
-                    CategoryId(2)
-                )
-            ),
-            CategoryGroupUiModel(
-                group = CategoryGroup.BUSINESS,
-                categories = listOf(
-                    CategoryId(9)
-                )
-            ),
-            CategoryGroupUiModel(
-                group = CategoryGroup.COMEDY,
-                categories = listOf(
-                    CategoryId(16)
-                )
-            ),
-            CategoryGroupUiModel(
-                group = CategoryGroup.OTHER,
-                categories = listOf(
-                    CategoryId(999),
-                    CategoryId(1000)
+            // Then
+            val expectedGroups = listOf(
+                CategoryGroupUiModel(
+                    group = CategoryGroup.ARTS,
+                    categories = listOf(
+                        CategoryId(1),
+                        CategoryId(2)
+                    )
+                ),
+                CategoryGroupUiModel(
+                    group = CategoryGroup.BUSINESS,
+                    categories = listOf(
+                        CategoryId(9)
+                    )
+                ),
+                CategoryGroupUiModel(
+                    group = CategoryGroup.COMEDY,
+                    categories = listOf(
+                        CategoryId(16)
+                    )
+                ),
+                CategoryGroupUiModel(
+                    group = CategoryGroup.OTHER,
+                    categories = listOf(
+                        CategoryId(999),
+                        CategoryId(1000)
+                    )
                 )
             )
-        )
 
-        assertEquals(
-            UiState.Success(expectedGroups),
-            viewModel.categories.value
-        )
-    }
+            assertEquals(
+                UiState.Success(expectedGroups),
+                vm.categories.value
+            )
+        }
 
     @Test
-    fun `should emit error when repository returns error`() = runTest {
-        val expectedError = mockk<NetworkError>()
+    fun `loadCategories emits Error when request fails`() = runTest(dispatcher) {
+        // Given
+        val error = mockk<NetworkError>()
 
         every {
             repository.getCategories()
-        } returns flowOf(NetworkResult.Error(expectedError))
+        } returns flowOf(NetworkResult.Error(error))
 
-        val viewModel = createViewModel()
+        val vm = createViewModel()
 
+        // When
         advanceUntilIdle()
 
+        // Then
         assertEquals(
-            UiState.Error(expectedError),
-            viewModel.categories.value
+            UiState.Error(error),
+            vm.categories.value
         )
     }
 
     @Test
-    fun `should request categories from repository`() = runTest {
+    fun `loadCategories requests categories from repository`() = runTest(dispatcher) {
+        // Given
         every {
             repository.getCategories()
         } returns flowOf(NetworkResult.Success(emptyList()))
 
-        createViewModel()
+        val vm = createViewModel()
 
+        // When
         advanceUntilIdle()
 
+        // Then
         verify(exactly = 1) {
             repository.getCategories()
         }
     }
 
     @Test
-    fun `should update state when flow emits multiple results`() = runTest {
-        val categories = listOf(
-            createCategoryRemote(id = 1)
-        )
-        val expectedError = mockk<NetworkError>()
+    fun `loadCategories emits Error when flow emits Success followed by Error`() =
+        runTest(dispatcher) {
+            // Given
+            val categories = listOf(
+                testCategoryRemote(id = 1)
+            )
+            val error = mockk<NetworkError>()
 
-        every {
-            repository.getCategories()
-        } returns flow {
-            emit(NetworkResult.Success(categories))
-            emit(NetworkResult.Error(expectedError))
+            every {
+                repository.getCategories()
+            } returns flow {
+                emit(NetworkResult.Success(categories))
+                emit(NetworkResult.Error(error))
+            }
+
+            val vm = createViewModel()
+
+            // When
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                UiState.Error(error),
+                vm.categories.value
+            )
         }
-
-        val viewModel = createViewModel()
-
-        advanceUntilIdle()
-
-        assertEquals(
-            UiState.Error(expectedError),
-            viewModel.categories.value
-        )
-    }
 
     @Test
-    fun `should cancel previous request and emit data from latest request`() = runTest {
-        var firstFlowCancelled = false
+    fun `loadCategories cancels previous request and emits data from latest request`() =
+        runTest(dispatcher) {
+            // Given
+            var firstFlowCancelled = false
 
-        val firstCategory = createCategoryRemote(id = 1)
-        val secondCategory = createCategoryRemote(id = 2)
+            val firstCategory = testCategoryRemote(id = 1)
+            val secondCategory = testCategoryRemote(id = 2)
 
-        every {
-            repository.getCategories()
-        } returnsMany listOf(
-            flow {
-                try {
-                    emit(NetworkResult.Success(listOf(firstCategory)))
-                    awaitCancellation()
-                } finally {
-                    firstFlowCancelled = true
-                }
-            },
-            flowOf(
-                NetworkResult.Success(listOf(secondCategory))
+            every {
+                repository.getCategories()
+            } returnsMany listOf(
+                flow {
+                    try {
+                        emit(NetworkResult.Success(listOf(firstCategory)))
+                        awaitCancellation()
+                    } finally {
+                        firstFlowCancelled = true
+                    }
+                },
+                flowOf(
+                    NetworkResult.Success(listOf(secondCategory))
+                )
             )
-        )
 
-        val viewModel = createViewModel()
+            val vm = createViewModel()
 
-        // Start the first request and receive its Success result.
-        runCurrent()
+            // When
+            // Start the first request.
+            runCurrent()
 
-        assertEquals(
-            UiState.Success(
-                listOf(
-                    CategoryGroupUiModel(
-                        group = CategoryGroup.ARTS,
-                        categories = listOf(CategoryId(1))
+            // Then
+            assertEquals(
+                UiState.Success(
+                    listOf(
+                        CategoryGroupUiModel(
+                            group = CategoryGroup.ARTS,
+                            categories = listOf(CategoryId(1))
+                        )
                     )
-                )
-            ),
-            viewModel.categories.value
-        )
+                ),
+                vm.categories.value
+            )
 
-        // Start the second request. The first request should be cancelled.
-        viewModel.loadCategories()
-        advanceUntilIdle()
+            // When
+            // Start the second request.
+            vm.loadCategories()
+            advanceUntilIdle()
 
-        assertTrue(firstFlowCancelled)
+            // Then
+            assertTrue(firstFlowCancelled)
 
-        // Verify that StateFlow contains the data from the second request.
-        assertEquals(
-            UiState.Success(
-                listOf(
-                    CategoryGroupUiModel(
-                        group = CategoryGroup.ARTS,
-                        categories = listOf(CategoryId(2))
+            assertEquals(
+                UiState.Success(
+                    listOf(
+                        CategoryGroupUiModel(
+                            group = CategoryGroup.ARTS,
+                            categories = listOf(CategoryId(2))
+                        )
                     )
-                )
-            ),
-            viewModel.categories.value
-        )
+                ),
+                vm.categories.value
+            )
 
-        verify(exactly = 2) {
-            repository.getCategories()
+            verify(exactly = 2) {
+                repository.getCategories()
+            }
         }
-    }
 
-    private fun createCategoryRemote(id: Int): CategoryRemote {
+    private fun testCategoryRemote(id: Int): CategoryRemote {
         val category = mockk<CategoryRemote>()
 
         every {

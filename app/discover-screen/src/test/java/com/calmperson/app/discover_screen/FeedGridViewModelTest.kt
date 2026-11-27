@@ -7,13 +7,9 @@ import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
-import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -36,15 +32,28 @@ import java.net.URI
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedGridViewModelTest {
 
-    @MockK
-    private lateinit var repository: PodcastIndexRepository
+    private companion object {
+        const val CATEGORY_ID = 10
+        const val MAX_FEEDS = 20
+        const val FIRST_FEED_ID = 1L
+        const val SECOND_FEED_ID = 2L
+        const val ARTWORK_URL = "https://example.com/image.jpg"
+    }
 
-    private val testDispatcher = StandardTestDispatcher()
+    private val dispatcher = StandardTestDispatcher()
+
+    private val repository = mockk<PodcastIndexRepository>()
 
     @Before
-    fun setup() {
-        Dispatchers.setMain(testDispatcher)
-        MockKAnnotations.init(this)
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    private fun createViewModel(): FeedGridViewModel {
+        return FeedGridViewModel(
+            podcastIndexRepository = repository,
+            categoryId = CATEGORY_ID
+        )
     }
 
     @After
@@ -52,185 +61,208 @@ class FeedGridViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): FeedGridViewModel {
-        return FeedGridViewModel(
-            podcastIndexRepository = repository,
-            categoryId = 10
-        )
-    }
-
     @Test
-    fun `initial state should be loading`() = runTest {
+    fun `state is Loading before feeds are loaded`() = runTest(dispatcher) {
+        // Given
         coEvery {
-            repository.getTrendingByCategoryId(10, 20)
+            repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
         } returns flowOf(NetworkResult.Success(emptyList()))
 
-        val viewModel = createViewModel()
+        val vm = createViewModel()
 
+        // When
+        // The scheduled request has not been executed yet.
+
+        // Then
         assertEquals(
             UiState.Loading,
-            viewModel.state.value
+            vm.state.value
         )
     }
 
     @Test
-    fun `should emit success with mapped feeds`() = runTest {
+    fun `loadFeeds emits Success when feeds are loaded`() = runTest(dispatcher) {
+        // Given
         val feeds = listOf(
-            createFeedRemote(id = 1, title = "Podcast 1"),
-            createFeedRemote(id = 2, title = "Podcast 2")
-        )
-
-        coEvery {
-            repository.getTrendingByCategoryId(10, 20)
-        } returns flowOf(NetworkResult.Success(feeds))
-
-        val viewModel = createViewModel()
-
-        advanceUntilIdle()
-
-        val state = viewModel.state.value
-
-        assertTrue(state is UiState.Success)
-
-        val result = (state as UiState.Success).data
-
-        assertEquals(2, result.size)
-        assertEquals(1, result[0].id)
-        assertEquals("Podcast 1", result[0].title)
-        assertEquals(2, result[1].id)
-        assertEquals("Podcast 2", result[1].title)
-    }
-
-    @Test
-    fun `should emit error when repository returns error`() = runTest {
-        val expectedError = mockk<NetworkError>()
-
-        coEvery {
-            repository.getTrendingByCategoryId(10, 20)
-        } returns flowOf(NetworkResult.Error(expectedError))
-
-        val viewModel = createViewModel()
-
-        advanceUntilIdle()
-
-        assertEquals(
-            UiState.Error(expectedError),
-            viewModel.state.value
-        )
-    }
-
-    @Test
-    fun `should request feeds with correct parameters`() = runTest {
-        coEvery {
-            repository.getTrendingByCategoryId(10, 20)
-        } returns flowOf(NetworkResult.Success(emptyList()))
-
-        createViewModel()
-
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) {
-            repository.getTrendingByCategoryId(10, 20)
-        }
-    }
-
-    @Test
-    fun `should update state when flow emits multiple results`() = runTest {
-        val expectedError = mockk<NetworkError>()
-
-        coEvery {
-            repository.getTrendingByCategoryId(10, 20)
-        } returns flow {
-            emit(NetworkResult.Success(emptyList()))
-            emit(NetworkResult.Error(expectedError))
-        }
-
-        val viewModel = createViewModel()
-
-        advanceUntilIdle()
-
-        assertEquals(
-            UiState.Error(expectedError),
-            viewModel.state.value
-        )
-    }
-
-    @Test
-    fun `should cancel previous request and emit data from latest request`() = runTest {
-        var firstFlowCancelled = false
-
-        val firstFeed = createFeedRemote(
-            id = 1,
-            title = "First request"
-        )
-
-        val secondFeed = createFeedRemote(
-            id = 2,
-            title = "Second request"
-        )
-
-        every {
-            repository.getTrendingByCategoryId(10, 20)
-        } returnsMany listOf(
-            flow {
-                try {
-                    emit(NetworkResult.Success(listOf(firstFeed)))
-                    awaitCancellation()
-                } finally {
-                    firstFlowCancelled = true
-                }
-            },
-            flowOf(
-                NetworkResult.Success(listOf(secondFeed))
+            testFeedRemote(
+                id = FIRST_FEED_ID,
+                title = "Podcast 1"
+            ),
+            testFeedRemote(
+                id = SECOND_FEED_ID,
+                title = "Podcast 2"
             )
         )
 
-        val viewModel = createViewModel()
+        coEvery {
+            repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
+        } returns flowOf(NetworkResult.Success(feeds))
 
-        // Start the first request and receive its Loading/Success result.
-        runCurrent()
+        val vm = createViewModel()
 
-        assertEquals(
-            UiState.Success(listOf(firstFeed.toUiModel())),
-            viewModel.state.value
-        )
-
-        // Start the second request. The first request should be cancelled.
-        viewModel.loadFeeds()
+        // When
         advanceUntilIdle()
 
-        assertTrue(firstFlowCancelled)
-
-        // Verify that StateFlow contains the data from the second request.
-        val state = viewModel.state.value
-
+        // Then
         assertEquals(
-            UiState.Success(listOf(secondFeed.toUiModel())),
-            state
+            UiState.Success(
+                listOf(
+                    feeds[0].toExpectedUiModel(),
+                    feeds[1].toExpectedUiModel()
+                )
+            ),
+            vm.state.value
         )
+    }
 
-        verify(exactly = 2) {
-            repository.getTrendingByCategoryId(10, 20)
+    @Test
+    fun `loadFeeds emits Error when request fails`() = runTest(dispatcher) {
+        // Given
+        val error = mockk<NetworkError>()
+
+        coEvery {
+            repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
+        } returns flowOf(NetworkResult.Error(error))
+
+        val vm = createViewModel()
+
+        // When
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(
+            UiState.Error(error),
+            vm.state.value
+        )
+    }
+
+    @Test
+    fun `loadFeeds requests feeds with correct category id and limit`() = runTest(dispatcher) {
+        // Given
+        coEvery {
+            repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
+        } returns flowOf(NetworkResult.Success(emptyList()))
+
+        val vm = createViewModel()
+
+        // When
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            repository.getTrendingByCategoryId(
+                CATEGORY_ID,
+                MAX_FEEDS
+            )
         }
     }
 
-    private fun createFeedRemote(
+    @Test
+    fun `loadFeeds emits Error when flow emits Success followed by Error`() = runTest(dispatcher) {
+        // Given
+        val error = mockk<NetworkError>()
+
+        coEvery {
+            repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
+        } returns flow {
+            emit(NetworkResult.Success(emptyList()))
+            emit(NetworkResult.Error(error))
+        }
+
+        val vm = createViewModel()
+
+        // When
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(
+            UiState.Error(error),
+            vm.state.value
+        )
+    }
+
+    @Test
+    fun `loadFeeds cancels previous request and emits data from latest request`() =
+        runTest(dispatcher) {
+            // Given
+            var firstFlowCancelled = false
+
+            val firstFeed = testFeedRemote(
+                id = FIRST_FEED_ID,
+                title = "First request"
+            )
+
+            val secondFeed = testFeedRemote(
+                id = SECOND_FEED_ID,
+                title = "Second request"
+            )
+
+            coEvery {
+                repository.getTrendingByCategoryId(CATEGORY_ID, MAX_FEEDS)
+            } returnsMany listOf(
+                flow {
+                    try {
+                        emit(NetworkResult.Success(listOf(firstFeed)))
+                        awaitCancellation()
+                    } finally {
+                        firstFlowCancelled = true
+                    }
+                },
+                flowOf(
+                    NetworkResult.Success(listOf(secondFeed))
+                )
+            )
+
+            val vm = createViewModel()
+
+            // When
+            // Start the first request.
+            runCurrent()
+
+            // Then
+            assertEquals(
+                UiState.Success(listOf(firstFeed.toExpectedUiModel())),
+                vm.state.value
+            )
+
+            // When
+            // Start the second request.
+            vm.loadFeeds()
+            advanceUntilIdle()
+
+            // Then
+            assertTrue(firstFlowCancelled)
+
+            assertEquals(
+                UiState.Success(listOf(secondFeed.toExpectedUiModel())),
+                vm.state.value
+            )
+
+            coVerify(exactly = 2) {
+                repository.getTrendingByCategoryId(
+                    CATEGORY_ID,
+                    MAX_FEEDS
+                )
+            }
+        }
+
+    private fun testFeedRemote(
         id: Long,
         title: String
     ) = FeedRemote(
         id = id,
         title = title,
-        author = "Author",
-        description = "Description",
-        artworkUrl = "https://example.com/image.jpg"
+        author = "Test author",
+        description = "Test description",
+        artworkUrl = ARTWORK_URL
     )
 
-    private fun FeedRemote.toUiModel(): FeedUiModel = FeedUiModel(
+    private fun FeedRemote.toExpectedUiModel() = FeedUiModel(
         id = id,
         title = title,
         author = author,
         description = description,
         imageUrl = URI(artworkUrl)
     )
-
 }
+

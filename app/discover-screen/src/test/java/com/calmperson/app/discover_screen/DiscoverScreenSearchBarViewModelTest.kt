@@ -7,19 +7,17 @@ import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
-import io.mockk.MockKAnnotations
 import io.mockk.every
-import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -28,28 +26,29 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.net.URI
 import kotlin.time.Duration.Companion.milliseconds
 
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiscoverScreenSearchBarViewModelTest {
 
-    @MockK
-    private lateinit var repository: PodcastIndexRepository
-
-    private val testDispatcher = StandardTestDispatcher()
-
-    @Before
-    fun setup() {
-        Dispatchers.setMain(testDispatcher)
-        MockKAnnotations.init(this)
+    private companion object {
+        const val SEARCH_QUERY = "Android"
+        const val MAX_RESULTS = 10
+        const val ARTWORK_URL = "https://example.com/image.jpg"
     }
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
+    private val dispatcher = StandardTestDispatcher()
+
+    private val repository = mockk<PodcastIndexRepository>()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
     }
 
     private fun createViewModel(): DiscoverScreenSearchBarViewModel {
@@ -58,310 +57,378 @@ class DiscoverScreenSearchBarViewModelTest {
         )
     }
 
-    /**
-     * Processes the initial empty value emitted by searchBarTextField.
-     * This prevents the initial debounce from interfering with direct search() calls.
-     */
-    private fun TestScope.advancePastInitialDebounce() {
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `initial state is Idle`() = runTest(dispatcher) {
+        // Given
+        val vm = createViewModel()
+
+        // When
+        // The initial state has not been changed.
+
+        // Then
+        assertEquals(
+            "",
+            vm.searchBarTextField.value
+        )
+
+        assertEquals(
+            UiState.Idle,
+            vm.searchResult.value
+        )
+    }
+
+    @Test
+    fun `updateSearchBarTextField updates search bar text`() = runTest(dispatcher) {
+        // Given
+        every {
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+        } returns emptyFlow()
+
+        val vm = createViewModel()
+
+        // When
+        vm.updateSearchBarTextField(SEARCH_QUERY)
+
+        // Then
+        assertEquals(
+            SEARCH_QUERY,
+            vm.searchBarTextField.value
+        )
+    }
+
+    @Test
+    fun `search emits Success when feeds are found`() = runTest(dispatcher) {
+        // Given
+        val feeds = listOf(
+            testFeedRemote(
+                id = 1L,
+                title = "Podcast 1"
+            ),
+            testFeedRemote(
+                id = 2L,
+                title = "Podcast 2"
+            )
+        )
+
+        every {
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+        } returns flowOf(NetworkResult.Success(feeds))
+
+        val vm = createViewModel()
+
+        // Process the initial empty value emitted by searchBarTextField.
         runCurrent()
         advanceTimeBy(400.milliseconds)
         runCurrent()
-    }
 
-    @Test
-    fun `initial state should be idle`() = runTest {
-        val viewModel = createViewModel()
-
-        assertEquals(
-            "",
-            viewModel.searchBarTextField.value
-        )
-
-        assertEquals(
-            UiState.Idle,
-            viewModel.searchResult.value
-        )
-    }
-
-    @Test
-    fun `should update search bar text field`() = runTest {
-        every {
-            repository.searchFeeds("Android", 10)
-        } returns flowOf(NetworkResult.Loading)
-
-        val viewModel = createViewModel()
-
-        viewModel.updateSearchBarTextField("Android")
-
-        assertEquals(
-            "Android",
-            viewModel.searchBarTextField.value
-        )
-    }
-
-    @Test
-    fun `should emit success with mapped feeds`() = runTest {
-        val feeds = listOf(
-            createFeedRemote(id = 1, title = "Podcast 1"),
-            createFeedRemote(id = 2, title = "Podcast 2")
-        )
-
-        every {
-            repository.searchFeeds("Android", 10)
-        } returns flowOf(NetworkResult.Success(feeds))
-
-        val viewModel = createViewModel()
-
-        advancePastInitialDebounce()
-
-        viewModel.search("Android")
-
+        // When
+        vm.search(SEARCH_QUERY)
         advanceUntilIdle()
 
-        val expectedResult = UiState.Success(
-            listOf(
-                feeds[0].toUiModel(),
-                feeds[1].toUiModel()
+        // Then
+        assertEquals(
+            UiState.Success(
+                listOf(
+                    feeds[0].toExpectedUiModel(),
+                    feeds[1].toExpectedUiModel()
+                )
+            ),
+            vm.searchResult.value
+        )
+    }
+
+    @Test
+    fun `search emits Error when request fails`() = runTest(dispatcher) {
+        // Given
+        val error = mockk<NetworkError>()
+
+        every {
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+        } returns flowOf(NetworkResult.Error(error))
+
+        val vm = createViewModel()
+
+        // Process the initial empty value emitted by searchBarTextField.
+        runCurrent()
+        advanceTimeBy(400.milliseconds)
+        runCurrent()
+
+        // When
+        vm.search(SEARCH_QUERY)
+        advanceUntilIdle()
+
+        // Then
+        assertEquals(
+            UiState.Error(error),
+            vm.searchResult.value
+        )
+    }
+
+    @Test
+    fun `search resets result to Idle when query is blank`() = runTest(dispatcher) {
+        // Given
+        val feeds = listOf(
+            testFeedRemote(
+                id = 1L,
+                title = "Podcast 1"
             )
         )
 
-        assertEquals(
-            expectedResult,
-            viewModel.searchResult.value
-        )
-    }
-
-    @Test
-    fun `should emit error when repository returns error`() = runTest {
-        val expectedError = mockk<NetworkError>()
-
         every {
-            repository.searchFeeds("Android", 10)
-        } returns flowOf(NetworkResult.Error(expectedError))
-
-        val viewModel = createViewModel()
-
-        advancePastInitialDebounce()
-
-        viewModel.search("Android")
-
-        advanceUntilIdle()
-
-        assertEquals(
-            UiState.Error(expectedError),
-            viewModel.searchResult.value
-        )
-    }
-
-    @Test
-    fun `should reset result to idle when query is blank`() = runTest {
-        val feeds = listOf(
-            createFeedRemote(id = 1, title = "Podcast 1")
-        )
-
-        every {
-            repository.searchFeeds("Android", 10)
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
         } returns flowOf(NetworkResult.Success(feeds))
 
-        val viewModel = createViewModel()
+        val vm = createViewModel()
 
-        advancePastInitialDebounce()
+        // Process the initial empty value emitted by searchBarTextField.
+        runCurrent()
+        advanceTimeBy(400.milliseconds)
+        runCurrent()
 
-        viewModel.search("Android")
+        // When
+        vm.search(SEARCH_QUERY)
         advanceUntilIdle()
 
+        // Then
         assertEquals(
-            UiState.Success(listOf(feeds[0].toUiModel())),
-            viewModel.searchResult.value
+            UiState.Success(
+                listOf(feeds[0].toExpectedUiModel())
+            ),
+            vm.searchResult.value
         )
 
-        viewModel.search("   ")
+        // When
+        vm.search("   ")
 
+        // Then
         assertEquals(
             UiState.Idle,
-            viewModel.searchResult.value
+            vm.searchResult.value
         )
 
         verify(exactly = 1) {
-            repository.searchFeeds("Android", 10)
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
         }
     }
 
     @Test
-    fun `should request feeds with correct parameters`() = runTest {
+    fun `search requests feeds with correct query and limit`() = runTest(dispatcher) {
+        // Given
         every {
-            repository.searchFeeds("Android", 10)
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
         } returns flowOf(NetworkResult.Success(emptyList()))
 
-        val viewModel = createViewModel()
+        val vm = createViewModel()
 
-        advancePastInitialDebounce()
-
-        viewModel.search("Android")
-
-        advanceUntilIdle()
-
-        verify(exactly = 1) {
-            repository.searchFeeds("Android", 10)
-        }
-    }
-
-    @Test
-    fun `should update state when flow emits multiple results`() = runTest {
-        val feeds = listOf(
-            createFeedRemote(id = 1, title = "Podcast 1")
-        )
-        val expectedError = mockk<NetworkError>()
-
-        every {
-            repository.searchFeeds("Android", 10)
-        } returns flow {
-            emit(NetworkResult.Success(feeds))
-            emit(NetworkResult.Error(expectedError))
-        }
-
-        val viewModel = createViewModel()
-
-        advancePastInitialDebounce()
-
-        viewModel.search("Android")
-
-        advanceUntilIdle()
-
-        assertEquals(
-            UiState.Error(expectedError),
-            viewModel.searchResult.value
-        )
-    }
-
-    @Test
-    fun `should debounce text changes and search only with latest query`() = runTest {
-        val feeds = listOf(
-            createFeedRemote(id = 1, title = "Android Podcast")
-        )
-
-        every {
-            repository.searchFeeds("Android", 10)
-        } returns flowOf(NetworkResult.Success(feeds))
-
-        val viewModel = createViewModel()
-
-        // Start collecting the search bar text.
+        // Process the initial empty value emitted by searchBarTextField.
+        runCurrent()
+        advanceTimeBy(400.milliseconds)
         runCurrent()
 
-        // Update the query for the first time.
-        viewModel.updateSearchBarTextField("Pod")
-
-        advanceTimeBy(200.milliseconds)
-
-        // Update the query before the debounce timeout.
-        viewModel.updateSearchBarTextField("Android")
-
-        advanceTimeBy(399.milliseconds)
-        runCurrent()
-
-        // No search should have been triggered yet.
-        verify(exactly = 0) {
-            repository.searchFeeds(any(), any())
-        }
-
-        // Complete the debounce timeout.
-        advanceTimeBy(1.milliseconds)
+        // When
+        vm.search(SEARCH_QUERY)
         advanceUntilIdle()
 
-        assertEquals(
-            UiState.Success(listOf(feeds[0].toUiModel())),
-            viewModel.searchResult.value
-        )
-
-        // Only the latest query should have been searched.
+        // Then
         verify(exactly = 1) {
-            repository.searchFeeds("Android", 10)
-        }
-
-        verify(exactly = 0) {
-            repository.searchFeeds("Pod", 10)
+            repository.searchFeeds(
+                SEARCH_QUERY,
+                MAX_RESULTS
+            )
         }
     }
 
     @Test
-    fun `should cancel previous request and emit data from latest request`() = runTest {
-        var firstFlowCancelled = false
-
-        val firstFeed = createFeedRemote(
-            id = 1,
-            title = "First request"
-        )
-
-        val secondFeed = createFeedRemote(
-            id = 2,
-            title = "Second request"
-        )
-
-        every {
-            repository.searchFeeds(any(), 10)
-        } returnsMany listOf(
-            flow {
-                try {
-                    emit(NetworkResult.Success(listOf(firstFeed)))
-                    awaitCancellation()
-                } finally {
-                    firstFlowCancelled = true
-                }
-            },
-            flowOf(
-                NetworkResult.Success(listOf(secondFeed))
+    fun `search emits Error when flow emits Success followed by Error`() = runTest(dispatcher) {
+        // Given
+        val feeds = listOf(
+            testFeedRemote(
+                id = 1L,
+                title = "Podcast 1"
             )
         )
+        val error = mockk<NetworkError>()
 
-        val viewModel = createViewModel()
+        every {
+            repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+        } returns flow {
+            emit(NetworkResult.Success(feeds))
+            emit(NetworkResult.Error(error))
+        }
 
-        advancePastInitialDebounce()
+        val vm = createViewModel()
 
-        viewModel.search("First")
-
+        // Process the initial empty value emitted by searchBarTextField.
+        runCurrent()
+        advanceTimeBy(400.milliseconds)
         runCurrent()
 
-        assertEquals(
-            UiState.Success(listOf(firstFeed.toUiModel())),
-            viewModel.searchResult.value
-        )
-
-        // Start the second request. The first request should be cancelled.
-        viewModel.search("Second")
-
+        // When
+        vm.search(SEARCH_QUERY)
         advanceUntilIdle()
 
-        assertEquals(true, firstFlowCancelled)
-
-        // Verify that StateFlow contains the data from the second request.
+        // Then
         assertEquals(
-            UiState.Success(listOf(secondFeed.toUiModel())),
-            viewModel.searchResult.value
+            UiState.Error(error),
+            vm.searchResult.value
         )
-
-        verifyOrder {
-            repository.searchFeeds("First", 10)
-            repository.searchFeeds("Second", 10)
-        }
-
-        verify(exactly = 2) {
-            repository.searchFeeds(any(), 10)
-        }
     }
 
-    private fun createFeedRemote(
+    @Test
+    fun `searchBarTextField triggers search only for latest query after debounce`() =
+        runTest(dispatcher) {
+            // Given
+            val feeds = listOf(
+                testFeedRemote(
+                    id = 1L,
+                    title = "Android Podcast"
+                )
+            )
+
+            every {
+                repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+            } returns flowOf(NetworkResult.Success(feeds))
+
+            val vm = createViewModel()
+
+            // Start collecting searchBarTextField.
+            runCurrent()
+
+            // When
+            // Update the query for the first time.
+            vm.updateSearchBarTextField("Pod")
+
+            advanceTimeBy(200.milliseconds)
+
+            // Update the query before the debounce timeout.
+            vm.updateSearchBarTextField(SEARCH_QUERY)
+
+            advanceTimeBy(399.milliseconds)
+            runCurrent()
+
+            // Then
+            // No search should have been triggered yet.
+            verify(exactly = 0) {
+                repository.searchFeeds(any(), any())
+            }
+
+            // When
+            // Complete the debounce timeout.
+            advanceTimeBy(1.milliseconds)
+            runCurrent()
+            advanceUntilIdle()
+
+            // Then
+            assertEquals(
+                UiState.Success(
+                    listOf(feeds[0].toExpectedUiModel())
+                ),
+                vm.searchResult.value
+            )
+
+            verify(exactly = 1) {
+                repository.searchFeeds(SEARCH_QUERY, MAX_RESULTS)
+            }
+
+            verify(exactly = 0) {
+                repository.searchFeeds("Pod", MAX_RESULTS)
+            }
+        }
+
+    @Test
+    fun `search cancels previous request and emits data from latest request`() =
+        runTest(dispatcher) {
+            // Given
+            var firstFlowCancelled = false
+
+            val firstFeed = testFeedRemote(
+                id = 1L,
+                title = "First request"
+            )
+
+            val secondFeed = testFeedRemote(
+                id = 2L,
+                title = "Second request"
+            )
+
+            every {
+                repository.searchFeeds(any(), MAX_RESULTS)
+            } returnsMany listOf(
+                flow {
+                    try {
+                        emit(NetworkResult.Success(listOf(firstFeed)))
+                        awaitCancellation()
+                    } finally {
+                        firstFlowCancelled = true
+                    }
+                },
+                flowOf(
+                    NetworkResult.Success(listOf(secondFeed))
+                )
+            )
+
+            val vm = createViewModel()
+
+            // Process the initial empty value emitted by searchBarTextField.
+            runCurrent()
+            advanceTimeBy(400.milliseconds)
+            runCurrent()
+
+            // When
+            // Start the first request.
+            vm.search("First")
+            runCurrent()
+
+            // Then
+            assertEquals(
+                UiState.Success(
+                    listOf(firstFeed.toExpectedUiModel())
+                ),
+                vm.searchResult.value
+            )
+
+            // When
+            // Start the second request.
+            vm.search("Second")
+            advanceUntilIdle()
+
+            // Then
+            assertTrue(firstFlowCancelled)
+
+            assertEquals(
+                UiState.Success(
+                    listOf(secondFeed.toExpectedUiModel())
+                ),
+                vm.searchResult.value
+            )
+
+            verifyOrder {
+                repository.searchFeeds("First", MAX_RESULTS)
+                repository.searchFeeds("Second", MAX_RESULTS)
+            }
+
+            verify(exactly = 2) {
+                repository.searchFeeds(any(), MAX_RESULTS)
+            }
+        }
+
+    private fun testFeedRemote(
         id: Long,
         title: String
     ) = FeedRemote(
         id = id,
         title = title,
-        author = "Author",
-        description = "Description",
-        artworkUrl = "https://example.com/image.jpg"
+        author = "Test author",
+        description = "Test description",
+        artworkUrl = ARTWORK_URL
     )
 
-    private fun FeedRemote.toUiModel(): FeedUiModel = FeedUiModel(
+    private fun FeedRemote.toExpectedUiModel() = FeedUiModel(
         id = id,
         title = title,
         author = author,
