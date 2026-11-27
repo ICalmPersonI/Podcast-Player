@@ -1,12 +1,9 @@
 package com.calmperson.player.player_control_screen
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.model.EpisodeLocal
-import com.calmperson.navigation.PlayerControlScreen
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
@@ -14,8 +11,10 @@ import com.calmperson.podcast_index.api.model.EpisodeRemote
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toUiState
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,17 +27,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.net.URI
-import javax.inject.Inject
 
-@HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
-class PlayerControlScreenViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = PlayerControlScreenViewModel.Factory::class)
+class PlayerControlScreenViewModel @AssistedInject constructor(
     private val episodeRepository: EpisodeRepository,
     private val podcastIndexRepository: PodcastIndexRepository,
-    savedStateHandle: SavedStateHandle
+    @Assisted private val episodeId: Long
 ) : ViewModel() {
 
-    private val episodeId = savedStateHandle.toRoute<PlayerControlScreen>().episodeId
+    @AssistedFactory
+    interface Factory {
+        fun create(episodeId: Long): PlayerControlScreenViewModel
+    }
 
     internal val isLiked: StateFlow<Boolean> = episodeRepository.findById(episodeId)
         .map { it != null }
@@ -83,7 +84,7 @@ class PlayerControlScreenViewModel @Inject constructor(
             author = feed.author,
             description = description,
             artworkUrl = URI(artworkUrl),
-            episodeSourceUrl = sourceUrl,
+            episodeSourceUrl = URI(sourceUrl),
             feedId = feed.id,
             episodeId = id,
             publishedAt = publishedAt
@@ -91,7 +92,7 @@ class PlayerControlScreenViewModel @Inject constructor(
     }
 
     internal fun like(uiState: PlayerControlScreenState) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             episodeRepository.put(
                 EpisodeLocal(
                     id = uiState.episodeId,
@@ -99,7 +100,7 @@ class PlayerControlScreenViewModel @Inject constructor(
                     author = uiState.author,
                     description = uiState.description,
                     artworkUrl = uiState.artworkUrl.toString(),
-                    sourceUrl = uiState.episodeSourceUrl,
+                    sourceUrl = uiState.episodeSourceUrl.toString(),
                     publishedAt = uiState.publishedAt
                 )
             )
@@ -107,7 +108,7 @@ class PlayerControlScreenViewModel @Inject constructor(
     }
 
     internal fun unlike(uiState: PlayerControlScreenState) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             episodeRepository.deleteById(uiState.episodeId)
         }
     }

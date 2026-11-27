@@ -115,12 +115,16 @@ private fun TopAppBar(
 @Composable
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
+    episodeId: Long,
     player: Player?,
     playerState: PlayerState,
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
-    viewModel: PlayerControlScreenViewModel = hiltViewModel(),
 ) {
+    val viewModel = hiltViewModel<PlayerControlScreenViewModel, PlayerControlScreenViewModel.Factory>(
+        creationCallback = { factory -> factory.create(episodeId) }
+    )
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Box(

@@ -10,7 +10,6 @@ import com.calmperson.podcast_index.api.model.EpisodeRemote
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -67,7 +66,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun setEpisode(episodeId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             playerStateRepository.setEpisodeId(episodeId)
         }
     }

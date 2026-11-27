@@ -8,7 +8,7 @@ internal data class PlayerControlScreenState(
     val author: String,
     val description: String,
     val artworkUrl: URI,
-    val episodeSourceUrl: String,
+    val episodeSourceUrl: URI,
     val feedId: Long,
     val episodeId: Long,
     val publishedAt: Duration

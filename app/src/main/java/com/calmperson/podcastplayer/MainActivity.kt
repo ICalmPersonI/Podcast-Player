@@ -274,9 +274,11 @@ private fun NavView(
             exitTransition = { slideOutVertically(targetOffsetY = { -it }) },
             popEnterTransition = { slideInVertically(initialOffsetY = { -it }) },
             popExitTransition = { slideOutVertically(targetOffsetY = { -it }) }
-        ) {
+        ) { navBackStackEntry ->
+            val route: PlayerControlScreen = navBackStackEntry.toRoute()
             PlayerControlScreen(
                 modifier = Modifier.fillMaxSize(),
+                episodeId = route.episodeId,
                 player = player,
                 playerState = playerState,
                 navigateToFeedView = navigateToFeedView,
