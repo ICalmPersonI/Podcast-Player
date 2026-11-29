@@ -1,6 +1,6 @@
 package com.calmperson.app.discover_screen
 
-import com.calmperson.app.discover_screen.feed_grid.FeedGridViewModel
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenViewModel
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
@@ -49,8 +49,8 @@ class FeedGridViewModelTest {
         Dispatchers.setMain(dispatcher)
     }
 
-    private fun createViewModel(): FeedGridViewModel {
-        return FeedGridViewModel(
+    private fun createViewModel(): FeedGridScreenViewModel {
+        return FeedGridScreenViewModel(
             podcastIndexRepository = repository,
             categoryId = CATEGORY_ID
         )

@@ -19,15 +19,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.net.URI
 
-@HiltViewModel(assistedFactory = FeedGridViewModel.Factory::class)
-class FeedGridViewModel @AssistedInject constructor(
+@HiltViewModel(assistedFactory = FeedGridScreenViewModel.Factory::class)
+class FeedGridScreenViewModel @AssistedInject constructor(
     private val podcastIndexRepository: PodcastIndexRepository,
     @Assisted private val categoryId: Int
 ) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
-        fun create(categoryId: Int): FeedGridViewModel
+        fun create(categoryId: Int): FeedGridScreenViewModel
     }
 
     companion object {

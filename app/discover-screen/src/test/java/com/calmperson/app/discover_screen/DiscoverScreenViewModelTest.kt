@@ -266,13 +266,5 @@ class DiscoverScreenViewModelTest {
             }
         }
 
-    private fun testCategoryRemote(id: Int): CategoryRemote {
-        val category = mockk<CategoryRemote>()
-
-        every {
-            category.id
-        } returns id
-
-        return category
-    }
+    private fun testCategoryRemote(id: Int): CategoryRemote = CategoryRemote(id)
 }

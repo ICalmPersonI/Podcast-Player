@@ -7,5 +7,5 @@ internal data class FeedUiModel(
     val title: String,
     val author: String,
     val description: String,
-    val imageUrl: URI
+    val imageUrl: URI?
 )

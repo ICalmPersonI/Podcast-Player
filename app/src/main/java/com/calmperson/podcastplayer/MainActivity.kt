@@ -56,7 +56,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.calmperson.app.discover_screen.discover.DiscoveryScreen
+import com.calmperson.app.discover_screen.discover.DiscoverScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
 import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.navigation.BottomBarItem
@@ -251,7 +251,7 @@ private fun NavView(
         popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) }
     ) {
         composable<BottomBarItem.DiscoverScreen> {
-            DiscoveryScreen(
+            DiscoverScreen(
                 modifier = Modifier.fillMaxSize(),
                 navigateToFeedView = navigateToFeedView,
                 navigateToFeedGrid = navigateToFeedGrid,

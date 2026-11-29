@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,9 +34,13 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.launch
 
+object TestTag {
+    const val FEED_LIST = "feed_list"
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DiscoveryScreenSearchBar(
+internal fun DiscoverScreenSearchBar(
     modifier: Modifier = Modifier,
     navigateToFeedView: (feedId: Long) -> Unit,
     viewModel: DiscoverScreenSearchBarViewModel = hiltViewModel(),
@@ -77,7 +82,7 @@ internal fun DiscoveryScreenSearchBar(
         searchResultData = searchResult
     ) { list ->
         FeedList(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag(TestTag.FEED_LIST),
             list = list,
             navigateToFeedView = { feedId ->
                 coroutineScope.launch {
@@ -125,7 +130,7 @@ private fun FeedListItem(
         leadingContent = {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.imageUrl.toAndroidUri(),
+                imageUrl = data.imageUrl?.toAndroidUri(),
                 crossfade = false
             )
         },

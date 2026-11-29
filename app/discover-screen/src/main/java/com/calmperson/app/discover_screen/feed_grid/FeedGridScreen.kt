@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +51,15 @@ import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toAndroidUri
+
+object TestTag {
+    const val PROGRESS_BAR = "progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
+    const val MAIN_CONTENT = "main_content"
+    const val FEED_GRID = "feed_grid"
+    const val EMPTY_GRID_PLACEHOLDER = "empty_grid_placeholder"
+    const val POP_BACKSTACK_BUTTON = "pop_backstack_button"
+}
 
 @Composable
 private fun TopAppBar(
@@ -74,7 +84,7 @@ private fun TopAppBar(
                     .background(
                         MaterialTheme.colorScheme.surfaceContainerHighest,
                         shape = CircleShape
-                    ),
+                    ).testTag(TestTag.POP_BACKSTACK_BUTTON),
                 onClick = popBackStack
             ) {
                 Icon(
@@ -112,11 +122,11 @@ fun FeedGridScreen(
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
-    playerMiniControlPane: @Composable () -> Unit
-) {
-    val viewModel = hiltViewModel<FeedGridViewModel, FeedGridViewModel.Factory>(
+    playerMiniControlPane: @Composable () -> Unit,
+    viewModel: FeedGridScreenViewModel = hiltViewModel<FeedGridScreenViewModel, FeedGridScreenViewModel.Factory>(
         creationCallback = { factory -> factory.create(categoryId) }
     )
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -148,11 +158,13 @@ fun FeedGridScreen(
                                 .fillMaxWidth()
                                 .wrapContentHeight()
                                 .align(Alignment.TopCenter)
+                                .testTag(TestTag.PROGRESS_BAR)
                         )
                     }
 
                     is UiState.Error -> {
                         NetworkErrorPlaceholder(
+                            modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
                             error = (state as UiState.Error<NetworkError>).error,
                             onRetry = { viewModel.loadFeeds() }
                         )
@@ -160,26 +172,29 @@ fun FeedGridScreen(
 
                     is UiState.Success<List<FeedUiModel>> -> {
                         val feeds = (state as UiState.Success<List<FeedUiModel>>).data
-                        if (feeds.isEmpty()) {
-                            EmptyListPlaceholder(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(Dimens.SpacingL),
-                                title = stringResource(string.empty_feed_list_title),
-                                description = stringResource(string.empty_feed_list_description)
-                            )
-                        } else {
-                            FeedGrid(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(
-                                        start = Dimens.SpacingSurface,
-                                        end = Dimens.SpacingSurface,
-                                        bottom = Dimens.SpacingSurface
-                                    ),
-                                list = feeds,
-                                navigateToFeedView = navigateToFeedView
-                            )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(Dimens.SpacingL)
+                                .testTag(TestTag.MAIN_CONTENT)
+                        ) {
+                            if (feeds.isEmpty()) {
+                                EmptyListPlaceholder(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .testTag(TestTag.EMPTY_GRID_PLACEHOLDER),
+                                    title = stringResource(string.empty_feed_list_title),
+                                    description = stringResource(string.empty_feed_list_description)
+                                )
+                            } else {
+                                FeedGrid(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .testTag(TestTag.FEED_GRID),
+                                    list = feeds,
+                                    navigateToFeedView = navigateToFeedView
+                                )
+                            }
                         }
                     }
                 }
@@ -235,7 +250,7 @@ private fun FeedGridItem(
             modifier = Modifier
                 .height(200.dp)
                 .fillMaxWidth(),
-            imageUrl = data.imageUrl.toAndroidUri()
+            imageUrl = data.imageUrl?.toAndroidUri()
         )
         Spacer(modifier = Modifier.height(Dimens.SpacingContent))
         Text(

@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +49,13 @@ import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.theme.Dimens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+object TestTag {
+    const val PROGRESS_BAR = "progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
+    const val MAIN_CONTENT = "main_content"
+    const val INPUT_FIELD = "input_field"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,6 +135,7 @@ fun <T, E : NetworkError> SearchBar(
 
     val inputField = @Composable {
         SearchBarDefaults.InputField(
+            modifier = Modifier.testTag(TestTag.INPUT_FIELD),
             textStyle = MaterialTheme.typography.bodyLarge,
             textFieldState = inputFieldState,
             searchBarState = searchBarState,

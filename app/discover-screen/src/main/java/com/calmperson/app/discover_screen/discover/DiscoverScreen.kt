@@ -32,13 +32,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoveryScreenSearchBar
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBar
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
@@ -46,9 +48,17 @@ import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R
 
+object TestTag {
+    const val PROGRESS_BAR = "progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
+    const val MAIN_CONTENT = "main_content"
+    const val CATEGORY_GRID = "category_grid"
+}
+
 @Composable
 private fun TopAppBar(
-    navigateToFeedView: (feedId: Long) -> Unit
+    navigateToFeedView: (feedId: Long) -> Unit,
+    viewModel: DiscoverScreenSearchBarViewModel
 ) {
     Box(
         modifier = Modifier
@@ -57,28 +67,31 @@ private fun TopAppBar(
             .padding(Dimens.SpacingSurface),
         contentAlignment = Alignment.Center
     ) {
-        DiscoveryScreenSearchBar(
-            navigateToFeedView = navigateToFeedView
+        DiscoverScreenSearchBar(
+            navigateToFeedView = navigateToFeedView,
+            viewModel = viewModel
         )
     }
 }
 
 @Composable
-fun DiscoveryScreen(
-    modifier: Modifier,
+fun DiscoverScreen(
+    modifier: Modifier = Modifier,
     navigateToFeedView: (feedId: Long) -> Unit,
     navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
     playerMiniControlPane: @Composable () -> Unit,
-    viewModel: DiscoverScreenViewModel = hiltViewModel(),
+    screenViewModel: DiscoverScreenViewModel = hiltViewModel(),
+    searchBarViewModel: DiscoverScreenSearchBarViewModel = hiltViewModel()
 ) {
-    val state by viewModel.categories.collectAsStateWithLifecycle()
+    val state by screenViewModel.categories.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                navigateToFeedView = navigateToFeedView
+                navigateToFeedView = navigateToFeedView,
+                viewModel = searchBarViewModel
             )
         },
         bottomBar = bottomBar
@@ -102,26 +115,35 @@ fun DiscoveryScreen(
                                 .fillMaxWidth()
                                 .wrapContentHeight()
                                 .align(Alignment.TopCenter)
+                                .testTag(TestTag.PROGRESS_BAR)
                         )
                     }
                     is UiState.Error -> {
                         NetworkErrorPlaceholder(
+                            modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
                             error = (state as UiState.Error<NetworkError>).error,
-                            onRetry = { viewModel.loadCategories() }
+                            onRetry = { screenViewModel.loadCategories() }
                         )
                     }
 
                     is UiState.Success<List<CategoryGroupUiModel>> -> {
-                        Categories(
+                        val list = (state as UiState.Success<List<CategoryGroupUiModel>>).data
+                        Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(
                                     start = Dimens.SpacingSurface,
                                     end = Dimens.SpacingSurface
-                                ),
-                            categories = (state as UiState.Success<List<CategoryGroupUiModel>>).data,
-                            navigateToFeedGrid = navigateToFeedGrid
-                        )
+                                ).testTag(TestTag.MAIN_CONTENT)
+                        ) {
+                            Categories(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .testTag(TestTag.CATEGORY_GRID),
+                                categories = list,
+                                navigateToFeedGrid = navigateToFeedGrid
+                            )
+                        }
                     }
                 }
             }
