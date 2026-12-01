@@ -8,22 +8,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -50,13 +48,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -71,12 +68,11 @@ import androidx.media3.ui.compose.indicators.TimeText
 import com.calmperson.player.PlayerState
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.CollapsingHeaderLayout
 import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
-import com.calmperson.typography.headerFadeModifier
-import com.calmperson.typography.parallaxLayoutModifier
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.CoroutineScope
@@ -123,7 +119,9 @@ fun PlayerControlScreen(
     )
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isLiked by viewModel.isLiked.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -148,23 +146,59 @@ fun PlayerControlScreen(
             }
 
             is UiState.Success<*> -> {
-                BoxWithConstraints(
-                    modifier = Modifier.fillMaxSize().padding(
-                        horizontal = Dimens.SpacingSurface
-                    ),
-                ) {
-                    Content(
-                        modifier = Modifier.fillMaxSize(),
-                        height = this.maxHeight,
-                        headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
-                        headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
-                        state = (state as UiState.Success<PlayerControlScreenState>).data,
-                        viewModel = viewModel,
-                        player = player,
-                        playerState = playerState,
-                        navigateToFeed = navigateToFeedView
-                    )
-                }
+                val state = (state as UiState.Success<PlayerControlScreenState>).data
+
+                val headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent
+                val headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent
+
+                CollapsingHeaderLayout(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    header = {
+                        Header(
+                            modifier = Modifier.padding(
+                                top = Dimens.SpacingContent,
+                                start = headerPaddingLeft,
+                                end = headerPaddingRight
+                            ).clickable { navigateToFeedView.invoke(state.feedId) },
+                            artworkUrl = state.artworkUrl
+                        )
+                    },
+                    body = {
+                        Body(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .background(color = MaterialTheme.colorScheme.surface),
+                            headerPaddingLeft = headerPaddingLeft,
+                            headerPaddingRight = headerPaddingRight,
+                            state = state,
+                            isLiked = isLiked,
+                            onLike = {
+                                viewModel.like(state)
+                                Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
+                            },
+                            onUnlike = {
+                                viewModel.unlike(state)
+                                Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
+                            },
+                            player = player,
+                            playerState = playerState
+                        )
+                    },
+                    footer = {
+                        Footer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(horizontal = Dimens.SpacingSurface)
+                                .background(MaterialTheme.colorScheme.surface),
+                            episodeDescription = buildAnnotatedString {
+                                append(Html.fromHtml(state.description, Html.FROM_HTML_MODE_COMPACT).toString())
+                            }
+                        )
+                    }
+                )
             }
         }
         TopAppBar(
@@ -179,151 +213,106 @@ fun PlayerControlScreen(
 }
 
 @Composable
-private fun Content(
-    modifier: Modifier,
-    height: Dp,
+private fun Header(
+    modifier: Modifier = Modifier,
+    artworkUrl: URI?
+) {
+    AsyncImage(
+        modifier = modifier,
+        imageUrl = artworkUrl?.toAndroidUri()
+    )
+}
+
+@Composable
+private fun Body(
+    modifier: Modifier = Modifier,
     headerPaddingLeft: Dp,
     headerPaddingRight: Dp,
     state: PlayerControlScreenState,
-    viewModel: PlayerControlScreenViewModel,
+    isLiked: Boolean,
+    onLike: () -> Unit,
+    onUnlike: () -> Unit,
     player: Player?,
     playerState: PlayerState,
-    navigateToFeed: (feedId: Long) -> Unit
 ) {
-    val isEpisodeLiked by viewModel.isLiked.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
 
-    val listState = rememberLazyListState()
-    var artworkHeightPx by remember { mutableFloatStateOf(0f) }
-
-    var stickyHeaderHeightPx by remember { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-    val stickyHeaderHeightDp = with(density) { stickyHeaderHeightPx.toDp() }
-
-    LazyColumn(
-        modifier = modifier,
-        state = listState,
+    Column(
+        modifier = modifier
     ) {
-        item {
-            Artwork(
-                modifier = Modifier.fillMaxWidth().height(height * 0.6f)
-                    .padding(
-                        top = Dimens.SpacingContent,
-                        start = headerPaddingLeft,
-                        end = headerPaddingRight
-                    )
-                    .onGloballyPositioned { coordinates ->
-                        artworkHeightPx = coordinates.size.height.toFloat()
-                    }
-                    .parallaxLayoutModifier(listState, 2)
-                    .headerFadeModifier(listState, artworkHeightPx)
-                    .clickable { navigateToFeed.invoke(state.feedId) },
-                artworkUrl = state.artworkUrl
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        Column(
+            modifier = Modifier.padding(
+                start = headerPaddingLeft,
+                end = headerPaddingRight
+            )
+        ) {
+            Text(
+                modifier = Modifier.wrapContentSize(),
+                text = state.title,
+                style = MaterialTheme.typography.titleLarge,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2
+            )
+            Text(
+                modifier = Modifier.wrapContentSize(),
+                text = state.author,
+                style = MaterialTheme.typography.bodyMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1
             )
         }
-
-        stickyHeader {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .background(color = MaterialTheme.colorScheme.surface)
-                    .onGloballyPositioned { coordinates ->
-                        stickyHeaderHeightPx = coordinates.size.height.toFloat()
-                    }
-            ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                Header(
-                    modifier = Modifier.padding(
-                        start = headerPaddingLeft,
-                        end = headerPaddingRight
-                    ),
-                    state = state
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                ProgressSliderPane(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight(),
-                    state = playerState,
-                    player = player
-                )
-                ControlButtons(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight(),
-                    context = context,
-                    isLiked = isEpisodeLiked,
-                    isPlaying = playerState is PlayerState.Playing,
-                    isEnabled = player != null && (playerState is PlayerState.Paused || playerState is PlayerState.Playing),
-                    player = player,
-                    onLikeButtonClick = {
-                        if (isEpisodeLiked) {
-                            viewModel.unlike(state)
-                            Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
-                        } else {
-                            viewModel.like(state)
-                            Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                Text(
-                    modifier = Modifier,
-                    text = stringResource(string.description),
-                    style = MaterialTheme.typography.titleLarge,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        ProgressSliderPane(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .padding(horizontal = Dimens.SpacingSurface),
+            state = playerState,
+            player = player
+        )
+        ControlButtons(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .padding(horizontal = Dimens.SpacingSurface),
+            context = context,
+            isLiked = isLiked,
+            isPlaying = playerState is PlayerState.Playing,
+            isEnabled = player != null && (playerState is PlayerState.Paused || playerState is PlayerState.Playing),
+            player = player,
+            onLikeButtonClick = {
+                if (isLiked) onUnlike() else onLike()
             }
-        }
-
-        item {
-            Column(
-                modifier = Modifier
-                    .heightIn(min = height - stickyHeaderHeightDp)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .fillMaxWidth()
-            ) {
-                val description = buildAnnotatedString {
-                    append(Html.fromHtml(state.description, Html.FROM_HTML_MODE_COMPACT).toString())
-                }
-                Text(
-                    text = description.toString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
+        )
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        Text(
+            modifier = Modifier
+                .padding(horizontal = Dimens.SpacingSurface),
+            text = stringResource(string.description),
+            style = MaterialTheme.typography.titleLarge,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
     }
 }
 
 @Composable
-private fun Header(
-    modifier: Modifier,
-    state: PlayerControlScreenState
+private fun Footer(
+    modifier: Modifier = Modifier,
+    episodeDescription: AnnotatedString
 ) {
+    val scrollState = rememberScrollState()
     Column(
-        modifier = modifier
+        modifier = modifier.verticalScroll(scrollState)
     ) {
         Text(
-            modifier = Modifier.wrapContentSize(),
-            text = state.title,
-            style = MaterialTheme.typography.titleLarge,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 2
-        )
-        Text(
-            modifier = Modifier.wrapContentSize(),
-            text = state.author,
+            text = episodeDescription,
             style = MaterialTheme.typography.bodyMedium,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1
         )
     }
 }
-
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
@@ -377,17 +366,6 @@ private fun ProgressSliderPane(
             )
         }
     }
-}
-
-@Composable
-private fun Artwork(
-    modifier: Modifier,
-    artworkUrl: URI?
-) {
-    AsyncImage(
-        modifier = modifier,
-        imageUrl = artworkUrl?.toAndroidUri()
-    )
 }
 
 @Composable
