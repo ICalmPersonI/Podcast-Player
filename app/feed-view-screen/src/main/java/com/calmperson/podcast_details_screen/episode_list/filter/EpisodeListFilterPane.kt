@@ -1,5 +1,6 @@
 package com.calmperson.podcast_details_screen.episode_list.filter
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +31,7 @@ internal fun EpisodeListFilterPane(
     Row(
         modifier = modifier
             .clickable { onClick() }
+            .background(color = MaterialTheme.colorScheme.surface)
             .padding(Dimens.SpacingSurface),
         verticalAlignment = Alignment.CenterVertically
     ) {

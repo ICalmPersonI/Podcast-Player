@@ -14,5 +14,5 @@ class HiltTestModule {
 
     @Singleton
     @Provides
-    fun bindPodcastIndexRepository(): PodcastIndexRepository = mockk<PodcastIndexRepository>()
+    fun providePodcastIndexRepository(): PodcastIndexRepository = mockk<PodcastIndexRepository>()
 }

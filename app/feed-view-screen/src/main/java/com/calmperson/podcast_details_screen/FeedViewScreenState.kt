@@ -7,5 +7,5 @@ internal data class FeedViewScreenState(
     val title: String,
     val author: String,
     val description: String,
-    val artworkUrl: URI
+    val artworkUrl: URI?
 )

@@ -74,8 +74,7 @@ internal fun EpisodeFolder(
                 EmptyListPlaceholder(
                     modifier = Modifier
                         .heightIn(min = availableHeight - stickyHeaderHeightDp)
-                        .fillMaxWidth()
-                        .padding(Dimens.SpacingL),
+                        .fillMaxWidth(),
                     title = stringResource(string.empty_episode_folder_title),
                     description = stringResource(string.empty_episode_folder_description)
                 )

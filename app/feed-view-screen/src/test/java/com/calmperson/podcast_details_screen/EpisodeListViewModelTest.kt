@@ -128,7 +128,7 @@ class EpisodeListViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.episodes.collect()
+                vm.state.collect()
             }
 
             val filterState = EpisodeListFilterState(
@@ -147,7 +147,7 @@ class EpisodeListViewModelTest {
                         newerEpisode.toExpectedUiModel(isLiked = false)
                     )
                 ),
-                vm.episodes.value
+                vm.state.value
             )
 
             verify(exactly = 1) {
@@ -188,7 +188,7 @@ class EpisodeListViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.episodes.collect()
+                vm.state.collect()
             }
 
             val filterState = EpisodeListFilterState(
@@ -207,7 +207,7 @@ class EpisodeListViewModelTest {
                         olderEpisode.toExpectedUiModel(isLiked = false)
                     )
                 ),
-                vm.episodes.value
+                vm.state.value
             )
 
             verify(exactly = 1) {
@@ -233,7 +233,7 @@ class EpisodeListViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.episodes.collect()
+                vm.state.collect()
             }
 
             // When
@@ -242,7 +242,7 @@ class EpisodeListViewModelTest {
             // Then
             assertEquals(
                 UiState.Loading,
-                vm.episodes.value
+                vm.state.value
             )
 
             subscription.cancel()
@@ -262,7 +262,7 @@ class EpisodeListViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.episodes.collect()
+                vm.state.collect()
             }
 
             // When
@@ -271,7 +271,7 @@ class EpisodeListViewModelTest {
             // Then
             assertEquals(
                 UiState.Error(error),
-                vm.episodes.value
+                vm.state.value
             )
 
             subscription.cancel()
@@ -302,7 +302,7 @@ class EpisodeListViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.episodes.collect()
+                vm.state.collect()
             }
 
             // When
@@ -316,7 +316,7 @@ class EpisodeListViewModelTest {
                         unlikedEpisode.toExpectedUiModel(isLiked = false)
                     )
                 ),
-                vm.episodes.value
+                vm.state.value
             )
 
             subscription.cancel()

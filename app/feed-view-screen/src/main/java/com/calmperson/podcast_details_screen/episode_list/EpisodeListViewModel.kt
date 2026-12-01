@@ -56,8 +56,8 @@ class EpisodeListViewModel @AssistedInject constructor(
         _episodeListFilterState.value = state
     }
 
-    private val _episodes = MutableStateFlow<NetworkResult<List<EpisodeRemote>>>(NetworkResult.Loading)
-    internal val episodes: StateFlow<UiState<List<EpisodeUiModel>, NetworkError>> = _episodes.flatMapLatest { result ->
+    private val _state = MutableStateFlow<NetworkResult<List<EpisodeRemote>>>(NetworkResult.Loading)
+    internal val state: StateFlow<UiState<List<EpisodeUiModel>, NetworkError>> = _state.flatMapLatest { result ->
         when (result) {
             NetworkResult.Loading -> flowOf(UiState.Loading)
             is NetworkResult.Error -> flowOf(UiState.Error(result.error))
@@ -97,7 +97,7 @@ class EpisodeListViewModel @AssistedInject constructor(
                 max = filterState.maxItems,
                 since = filterState.since
             ).collect { result ->
-                _episodes.value = when (result) {
+                _state.value = when (result) {
                     is NetworkResult.Loading,
                     is NetworkResult.Error -> result
                     is NetworkResult.Success<List<EpisodeRemote>> -> {

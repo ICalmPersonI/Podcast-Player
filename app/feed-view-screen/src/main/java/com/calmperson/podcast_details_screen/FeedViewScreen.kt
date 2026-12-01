@@ -11,28 +11,25 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,42 +37,41 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.podcast_details_screen.episode_list.EpisodeList
 import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
-import com.calmperson.podcast_details_screen.episode_list.episodeList
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
-import com.calmperson.podcast_details_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
+import com.calmperson.typography.CollapsingHeaderLayout
 import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R.string
 import com.calmperson.typography.UiState
-import com.calmperson.typography.headerFadeModifier
-import com.calmperson.typography.parallaxLayoutModifier
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import java.net.URI
+
+object TestTag {
+    const val PROGRESS_BAR = "progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
+    const val MAIN_CONTENT = "main_content"
+    const val POP_BACKSTACK_BUTTON = "pop_backstack_button"
+}
 
 @Composable
 private fun TopAppBar(
@@ -91,12 +87,13 @@ private fun TopAppBar(
                 .background(
                     MaterialTheme.colorScheme.surfaceContainerHighest,
                     shape = CircleShape
-                )
-                .align(Alignment.CenterStart),
+                ).align(Alignment.CenterStart)
+                .testTag(TestTag.POP_BACKSTACK_BUTTON),
             onClick = popBackStack
         ) {
             Icon(
-                modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
+                modifier = Modifier
+                    .size(Dimens.MinClickableItemSize / 2),
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(string.return_back)
             )
@@ -104,29 +101,22 @@ private fun TopAppBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedViewScreen(
     modifier: Modifier,
     feedId: Long,
     onEpisodeClick: (episodeId: Long) -> Unit,
     popBackStack: () -> Unit,
-    playerMiniControlPane: @Composable () -> Unit
+    playerMiniControlPane: @Composable () -> Unit,
+    viewModel: FeedViewScreenViewModel = hiltViewModel<FeedViewScreenViewModel, FeedViewScreenViewModel.Factory>(
+        creationCallback = { factory -> factory.create(feedId) }
+    ),
+    episodeListViewModel: EpisodeListViewModel = hiltViewModel<EpisodeListViewModel, EpisodeListViewModel.Factory>(
+        creationCallback = { factory -> factory.create(feedId) }
+    )
 ) {
-    val viewModel = hiltViewModel<FeedViewScreenViewModel, FeedViewScreenViewModel.Factory>(
-        creationCallback = { factory -> factory.create(feedId) }
-    )
-    val episodeListViewModel = hiltViewModel<EpisodeListViewModel, EpisodeListViewModel.Factory>(
-        creationCallback = { factory -> factory.create(feedId) }
-    )
-
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val episodes by episodeListViewModel.episodes.collectAsStateWithLifecycle()
     val isSubscribed by viewModel.isSubscribed.collectAsStateWithLifecycle()
-
-    val filterState by episodeListViewModel.filterState.collectAsStateWithLifecycle()
-    val filterSheetState = rememberModalBottomSheetState()
-    var isFilterSheetOpen by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     Column(
@@ -147,89 +137,77 @@ fun FeedViewScreen(
                         modifier = Modifier
                             .size(Dimens.IconSizeL)
                             .align(Alignment.Center)
+                            .testTag(TestTag.PROGRESS_BAR)
                     )
                 }
 
                 is UiState.Error -> {
                     NetworkErrorPlaceholder(
+                        modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
                         error = (state as UiState.Error<NetworkError>).error,
-                        onRetry = {
-                            viewModel.loadFeed()
-                            episodeListViewModel.loadEpisodes(filterState)
-                        }
+                        onRetry = { viewModel.loadFeed() }
                     )
                 }
 
                 is UiState.Success<FeedViewScreenState> -> {
-                    BoxWithConstraints(
+                    val state = (state as UiState.Success<FeedViewScreenState>).data
+
+                    val selectedTabIndex= remember { mutableIntStateOf(0) }
+
+                    val headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent
+                    val headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent
+                    CollapsingHeaderLayout(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(
-                                horizontal = Dimens.SpacingSurface
+                            .testTag(TestTag.MAIN_CONTENT),
+                        header = {
+                            Header(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(
+                                        top = Dimens.SpacingContent,
+                                        start = headerPaddingLeft,
+                                        end = headerPaddingRight
+                                    ),
+                                artworkUrl = state.artworkUrl
                             )
-                    ) {
-                        val state = (state as UiState.Success<FeedViewScreenState>).data
-                        Content(
-                            modifier = Modifier.fillMaxSize(),
-
-                            height = this.maxHeight,
-                            headerPaddingLeft = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
-                            headerPaddingRight = Dimens.SpacingSurface + Dimens.MinClickableItemSize + Dimens.SpacingContent,
-
-                            state = state,
-                            isSubscribed = isSubscribed,
-                            onSubscribe = {
-                                viewModel.subscribe(state)
-                                Toast.makeText(context, string.subscribed, Toast.LENGTH_SHORT).show()
-                            },
-                            onUnsubscribe = {
-                                viewModel.unsubscribe(state)
-                                Toast.makeText(context, string.unsubscribed, Toast.LENGTH_SHORT).show()
-                            },
-
-                            onEpisodesFilterPaneClick = { isFilterSheetOpen = true },
-                            episodesFilterState = filterState,
-                            episodes = episodes,
-                            onEpisodeClick = onEpisodeClick,
-                            onEpisodeListRetry = { episodeListViewModel.loadEpisodes(filterState) },
-                            onLikeEpisode = { data ->
-                                episodeListViewModel.likeEpisode(data, state.author)
-                                Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
-                            },
-                            onUnlikeEpisode = { data ->
-                                episodeListViewModel.unlikeEpisode(data)
-                                Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                        if (isFilterSheetOpen) {
-                            EpisodeListFilterBottomSheet(
-                                sheetState = filterSheetState,
-                                filterState = filterState,
-                                onDismissRequest = { isFilterSheetOpen = false },
-                                onDescendChange = { isDescend ->
-                                    episodeListViewModel.updateEpisodeListFilterState(
-                                        state = filterState.copy(
-                                            isDescend = isDescend
-                                        )
+                        },
+                        body = {
+                            Body(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight()
+                                    .background(color = MaterialTheme.colorScheme.surface),
+                                headerPaddingLeft = headerPaddingLeft,
+                                headerPaddingRight = headerPaddingRight,
+                                state = state,
+                                isSubscribed = isSubscribed,
+                                onSubscribe = {
+                                    viewModel.subscribe(state)
+                                    Toast.makeText(context, string.subscribed, Toast.LENGTH_SHORT).show()
+                                },
+                                onUnsubscribe = {
+                                    viewModel.unsubscribe(state)
+                                    Toast.makeText(context, string.unsubscribed, Toast.LENGTH_SHORT).show()
+                                },
+                                selectedTabIndex = selectedTabIndex,
+                            )
+                        },
+                        footer = {
+                            Footer(
+                                modifier = Modifier.fillMaxSize(),
+                                selectedTabIndex = selectedTabIndex.intValue,
+                                feedAuthor = state.author,
+                                feedDescription = buildAnnotatedString {
+                                    append(
+                                        Html.fromHtml(state.description, Html.FROM_HTML_MODE_COMPACT).toString()
                                     )
                                 },
-                                onMaxItemsChange = { max ->
-                                    episodeListViewModel.updateEpisodeListFilterState(
-                                        state = filterState.copy(
-                                            maxItems = max
-                                        )
-                                    )
-                                },
-                                onSinceChange = { date ->
-                                    episodeListViewModel.updateEpisodeListFilterState(
-                                        state = filterState.copy(
-                                            since = date
-                                        )
-                                    )
-                                },
+                                onEpisodeClick = onEpisodeClick,
+                                episodeListViewModel = episodeListViewModel
                             )
                         }
-                    }
+                    )
                 }
             }
             TopAppBar(
@@ -248,195 +226,120 @@ fun FeedViewScreen(
 }
 
 @Composable
-private fun Content(
-    modifier: Modifier,
-
-    height: Dp,
-    headerPaddingLeft: Dp,
-    headerPaddingRight: Dp,
-
-    state: FeedViewScreenState,
-    isSubscribed: Boolean,
-    onSubscribe: () -> Unit,
-    onUnsubscribe: () -> Unit,
-
-    onEpisodesFilterPaneClick: () -> Unit,
-    episodesFilterState: EpisodeListFilterState,
-    episodes: UiState<List<EpisodeUiModel>, NetworkError>,
-    onEpisodeClick: (episodeId: Long) -> Unit,
-    onEpisodeListRetry: () -> Unit,
-    onLikeEpisode: (data: EpisodeUiModel) -> Unit,
-    onUnlikeEpisode: (data: EpisodeUiModel) -> Unit,
-) {
-    val listState = rememberLazyListState()
-    var artworkHeightPx by remember { mutableFloatStateOf(0f) }
-
-    val tabTitles = listOf(stringResource(string.episodes), stringResource(string.about))
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
-
-    var stickyHeaderHeightPx by remember { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-    val stickyHeaderHeightDp = with(density) { stickyHeaderHeightPx.toDp() }
-
-    LazyColumn(
-        modifier = modifier,
-        state = listState,
-    ) {
-
-        item {
-            Artwork(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(height * 0.40f)
-                    .padding(
-                        top = Dimens.SpacingContent,
-                        start = headerPaddingLeft,
-                        end = headerPaddingRight
-                    )
-                    .onGloballyPositioned { coordinates ->
-                        artworkHeightPx = coordinates.size.height.toFloat()
-                    }
-                    .parallaxLayoutModifier(listState, 2)
-                    .headerFadeModifier(listState, artworkHeightPx),
-                imageUrl = state.artworkUrl
-            )
-        }
-
-
-        stickyHeader {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .background(color = MaterialTheme.colorScheme.surface)
-                    .onGloballyPositioned { coordinates ->
-                        stickyHeaderHeightPx = coordinates.size.height.toFloat()
-                    }
-            ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                Header(
-                    modifier = Modifier.padding(
-                        start = headerPaddingLeft,
-                        end = headerPaddingRight
-                    ),
-                    state = state,
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingContent))
-                FeedActions(
-                    modifier = Modifier.padding(
-                        start = headerPaddingLeft,
-                        end = headerPaddingRight
-                    ),
-                    isSubscribed = isSubscribed,
-                    onSubscribeButtonClick = {
-                        if (isSubscribed) onUnsubscribe() else onSubscribe()
-                    }
-                )
-                SecondaryTabRow(
-                    selectedTabIndex = selectedTabIndex
-                ) {
-                    tabTitles.forEachIndexed { index, titleText ->
-                        Tab(
-                            modifier = Modifier.wrapContentWidth(),
-                            selected = selectedTabIndex == index,
-                            onClick = { selectedTabIndex = index },
-                            text = {
-                                Text(
-                                    text = titleText,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
-                if (selectedTabIndex == 0) {
-                    EpisodeListFilterPane(
-                        modifier = Modifier
-                            .heightIn(min = Dimens.MinClickableItemSize)
-                            .fillMaxWidth(),
-                        filterState = episodesFilterState,
-                        onClick = onEpisodesFilterPaneClick
-                    )
-                }
-            }
-        }
-
-        val minHeight = height - stickyHeaderHeightDp
-        when (selectedTabIndex) {
-            0 -> episodeList(
-                episodes = episodes,
-                availableHeight = minHeight,
-                onEpisodeClick = onEpisodeClick,
-                onLike = onLikeEpisode,
-                onUnlike = onUnlikeEpisode,
-                onRetry = onEpisodeListRetry
-            )
-            1 -> item {
-                Text(
-                    modifier = Modifier
-                        .heightIn(min = minHeight)
-                        .padding(Dimens.SpacingSurface)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .fillMaxWidth(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    text = buildAnnotatedString {
-                        append(
-                            Html.fromHtml(state.description, Html.FROM_HTML_MODE_COMPACT).toString()
-                        )
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun Artwork(
-    modifier: Modifier,
-    imageUrl: URI?
+private fun Header(
+    modifier: Modifier = Modifier,
+    artworkUrl: URI?
 ) {
     AsyncImage(
         modifier = modifier,
-        imageUrl = imageUrl?.toAndroidUri()
+        imageUrl = artworkUrl?.toAndroidUri()
     )
 }
 
 @Composable
-private fun Header(
+private fun Body(
     modifier: Modifier,
-    state: FeedViewScreenState
+    headerPaddingLeft: Dp,
+    headerPaddingRight: Dp,
+    state: FeedViewScreenState,
+    isSubscribed: Boolean,
+    onSubscribe: () -> Unit,
+    onUnsubscribe: () -> Unit,
+    selectedTabIndex: MutableIntState = remember { mutableIntStateOf(0) },
 ) {
-    Column(modifier = modifier) {
-        Text(
-            modifier = Modifier.wrapContentSize(),
-            text = state.title,
-            style = MaterialTheme.typography.titleLarge,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 2
-        )
-        Text(
-            modifier = Modifier.wrapContentSize(),
-            text = state.author,
-            style = MaterialTheme.typography.bodyMedium,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1
-        )
+    val tabs = listOf(stringResource(string.episodes), stringResource(string.about))
+
+    Column(
+        modifier = modifier
+    ) {
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        Column(
+            modifier = Modifier.padding(
+                start = headerPaddingLeft,
+                end = headerPaddingRight
+            )
+        ) {
+            Text(
+                modifier = Modifier.wrapContentSize(),
+                text = state.title,
+                style = MaterialTheme.typography.titleLarge,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2
+            )
+            Text(
+                modifier = Modifier.wrapContentSize(),
+                text = state.author,
+                style = MaterialTheme.typography.bodyMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = Modifier.height(Dimens.SpacingContent))
+        Row(
+            modifier = Modifier.padding(
+                start = headerPaddingLeft,
+                end = headerPaddingRight
+            )
+        ) {
+            SubscribeFeedButton(
+                isSubscribed = isSubscribed,
+                onClick = {
+                    if (isSubscribed) onUnsubscribe() else onSubscribe()
+                }
+            )
+        }
+        SecondaryTabRow(
+            selectedTabIndex = selectedTabIndex.intValue
+        ) {
+            tabs.forEachIndexed { index, titleText ->
+                Tab(
+                    modifier = Modifier.wrapContentWidth(),
+                    selected = selectedTabIndex.intValue == index,
+                    onClick = { selectedTabIndex.intValue = index },
+                    text = {
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun FeedActions(
-    modifier: Modifier,
-    isSubscribed: Boolean,
-    onSubscribeButtonClick: () -> Unit
+private fun Footer(
+    modifier: Modifier = Modifier,
+    selectedTabIndex: Int,
+    feedAuthor: String,
+    feedDescription: AnnotatedString,
+    onEpisodeClick: (episodeId: Long) -> Unit,
+    episodeListViewModel: EpisodeListViewModel
 ) {
-    Row(modifier = modifier) {
-        SubscribeFeedButton(
-            isSubscribed = isSubscribed,
-            onClick = onSubscribeButtonClick
-        )
+    val textScrollState = rememberScrollState()
+    when (selectedTabIndex) {
+        0 -> {
+            EpisodeList(
+                modifier = modifier
+                    .padding(horizontal = Dimens.SpacingSurface),
+                author = feedAuthor,
+                onEpisodeClick = onEpisodeClick,
+                viewModel = episodeListViewModel
+            )
+        }
+        1 -> {
+            Text(
+                modifier = modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(all = Dimens.SpacingSurface)
+                    .verticalScroll(textScrollState),
+                style = MaterialTheme.typography.bodyMedium,
+                text = feedDescription
+            )
+        }
     }
 }
 

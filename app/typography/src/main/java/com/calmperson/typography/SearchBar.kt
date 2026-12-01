@@ -196,8 +196,7 @@ fun <T, E : NetworkError> SearchBar(
                 if (items.isEmpty()) {
                     EmptyListPlaceholder(
                         modifier = modifier
-                            .fillMaxSize()
-                            .padding(Dimens.SpacingL),
+                            .fillMaxSize(),
                         title = stringResource(R.string.empty_search_result_title),
                         description = stringResource(R.string.empty_search_result_description)
                     )

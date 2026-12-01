@@ -13,8 +13,7 @@ import java.net.URI
 fun Modifier.parallaxLayoutModifier(state: LazyListState, rate: Int): Modifier {
     return layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        val scrollOffset =
-            if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset else 0
+        val scrollOffset = if (state.firstVisibleItemIndex == 0) state.firstVisibleItemScrollOffset else 0
         val height = if (rate > 0) scrollOffset / rate else scrollOffset
 
         layout(placeable.width, placeable.height) {
