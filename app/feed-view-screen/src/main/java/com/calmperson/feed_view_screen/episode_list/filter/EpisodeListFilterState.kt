@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen.episode_list.filter
+package com.calmperson.feed_view_screen.episode_list.filter
 
 import kotlin.time.Duration
 

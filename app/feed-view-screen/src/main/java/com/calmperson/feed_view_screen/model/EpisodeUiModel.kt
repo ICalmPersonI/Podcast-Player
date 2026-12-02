@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen.model
+package com.calmperson.feed_view_screen.model
 
 import java.net.URI
 import kotlin.time.Duration

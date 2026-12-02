@@ -1,24 +1,29 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.feed_view_screen
 
-import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.MAIN_CONTENT
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.NETWORK_ERROR_PLACEHOLDER
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.POP_BACKSTACK_BUTTON
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.PROGRESS_BAR
-import com.calmperson.podcast_details_screen.env.TestActivity
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
+import com.calmperson.feed_view_screen.env.TestActivity
+import com.calmperson.feed_view_screen.episode_list.EpisodeListViewModel
+import com.calmperson.feed_view_screen.episode_list.EpisodeList
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.EMPTY_LIST_PLACEHOLDER
+import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterState
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.FILTER_BUTTON_SHEET
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.FILTER_PANE
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.LIKE_BUTTON
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.MAIN_CONTENT
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.PROGRESS_BAR
+import com.calmperson.feed_view_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.UiState
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -29,14 +34,15 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
-class FeedViewScreenTest {
+class EpisodeListTest {
 
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
@@ -92,7 +98,7 @@ class FeedViewScreenTest {
     @Test
     fun mainContentIsVisible_whenUiStateIsSuccess() {
         val viewModel = createViewScreenViewModel(
-            uiState = UiState.Success(testScreenState())
+            uiState = UiState.Success(listOf())
         )
 
         setFeedGridScreen(viewModel = viewModel)
@@ -105,12 +111,12 @@ class FeedViewScreenTest {
     }
 
     @Test
-    fun titleAndAuthorAreVisible_whenUiStateIsSuccess() {
+    fun notEmptyList_whenUiStateIsSuccess() {
         val viewModel = createViewScreenViewModel(
             uiState = UiState.Success(
-                testScreenState(
-                    title = "Android for Beginners",
-                    author = "Google"
+                listOf(
+                    testEpisodeUiModel(0, "First Episode"),
+                    testEpisodeUiModel(1, "Second Episode")
                 )
             )
         )
@@ -124,20 +130,20 @@ class FeedViewScreenTest {
         )
 
         composeRule
-            .onNodeWithText("Android for Beginners")
+            .onNodeWithText("First Episode")
+            .performScrollTo()
             .assertIsDisplayed()
 
         composeRule
-            .onNodeWithText("Google")
+            .onNodeWithText("Second Episode")
+            .performScrollTo()
             .assertIsDisplayed()
     }
 
     @Test
-    fun episodeListIsVisible_whenUiStateIsSuccess() {
+    fun emptyList_whenUiStateIsSuccess() {
         val viewModel = createViewScreenViewModel(
-            uiState = UiState.Success(
-                testScreenState()
-            )
+            uiState = UiState.Success(emptyList())
         )
 
         setFeedGridScreen(viewModel = viewModel)
@@ -148,154 +154,146 @@ class FeedViewScreenTest {
             mainContentDisplayed = true
         )
 
-        val context = ApplicationProvider.getApplicationContext<Context>()
-
         composeRule
-            .onNodeWithText(context.getString(com.calmperson.typography.R.string.episodes))
-            .performClick()
-
-        composeRule
-            .onNodeWithTag(EpisodeListTestTag.EMPTY_LIST_PLACEHOLDER)
+            .onNodeWithTag(EMPTY_LIST_PLACEHOLDER)
             .assertIsDisplayed()
     }
 
     @Test
-    fun descriptionIsVisible_whenUiStateIsSuccess() {
+    fun episodeClicking_whenUiStateIsSuccess() {
         val viewModel = createViewScreenViewModel(
             uiState = UiState.Success(
-                testScreenState(
-                    description = "Description"
+                listOf(
+                    testEpisodeUiModel(0, "First Episode"),
+                    testEpisodeUiModel(1, "Second Episode")
                 )
             )
         )
 
-        setFeedGridScreen(viewModel = viewModel)
-
-        assertUiState(
-            progressBarDisplayed = false,
-            errorPlaceholderDisplayed = false,
-            mainContentDisplayed = true
-        )
-
-        val context = ApplicationProvider.getApplicationContext<Context>()
-
-        composeRule
-            .onNodeWithText(context.getString(com.calmperson.typography.R.string.about))
-            .performClick()
-
-        composeRule
-            .onNodeWithText("Description")
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun subscribe_whenUiStateIsSuccess() {
-        val viewModel = createViewScreenViewModel(
-            uiState = UiState.Success(
-                testScreenState()
-            ),
-            isSubscribed = false
-        )
-
-        setFeedGridScreen(viewModel = viewModel)
-
-        assertUiState(
-            progressBarDisplayed = false,
-            errorPlaceholderDisplayed = false,
-            mainContentDisplayed = true
-        )
-
-        val context = ApplicationProvider.getApplicationContext<Context>()
-
-        composeRule
-            .onNodeWithText(context.getString(com.calmperson.typography.R.string.follow))
-            .performClick()
-
-        verify { viewModel.subscribe(any()) }
-    }
-
-    @Test
-    fun unsubscribe_whenUiStateIsSuccess() {
-        val viewModel = createViewScreenViewModel(
-            uiState = UiState.Success(
-                testScreenState()
-            ),
-            isSubscribed = true
-        )
-
-        setFeedGridScreen(viewModel = viewModel)
-
-        assertUiState(
-            progressBarDisplayed = false,
-            errorPlaceholderDisplayed = false,
-            mainContentDisplayed = true
-        )
-
-        val context = ApplicationProvider.getApplicationContext<Context>()
-
-        composeRule
-            .onNodeWithText(context.getString(com.calmperson.typography.R.string.unfollow))
-            .performClick()
-
-        verify { viewModel.unsubscribe(any()) }
-    }
-
-    @Test
-    fun clickingPopBack_invokesPopBackStack() {
-        val viewModel = createViewScreenViewModel(
-            uiState = UiState.Success(testScreenState())
-        )
-
-        var hasPopBackStackInvoked = false
-
+        var capturedEpisodeId: Long? = null
         setFeedGridScreen(
             viewModel = viewModel,
-            popBackStack = { hasPopBackStackInvoked = true }
+            onEpisodeClick = { episodeId -> capturedEpisodeId = episodeId }
+        )
+
+        assertUiState(
+            progressBarDisplayed = false,
+            errorPlaceholderDisplayed = false,
+            mainContentDisplayed = true
         )
 
         composeRule
-            .onNodeWithTag(POP_BACKSTACK_BUTTON)
+            .onNodeWithText("First Episode")
+            .performScrollTo()
             .performClick()
 
-        composeRule.runOnIdle {
-            assertTrue(hasPopBackStackInvoked)
-        }
+        assertEquals(0L, capturedEpisodeId)
+    }
+
+    @Test
+    fun likeEpisode_whenUiStateIsSuccess() {
+        val viewModel = createViewScreenViewModel(
+            uiState = UiState.Success(
+                listOf(
+                    testEpisodeUiModel(0, "First Episode", false),
+                    testEpisodeUiModel(1, "Second Episode")
+                )
+            )
+        )
+
+        setFeedGridScreen(viewModel = viewModel)
+
+        assertUiState(
+            progressBarDisplayed = false,
+            errorPlaceholderDisplayed = false,
+            mainContentDisplayed = true
+        )
+
+        composeRule
+            .onAllNodes(hasTestTag(LIKE_BUTTON))
+            .onFirst()
+            .performScrollTo()
+            .performClick()
+
+        verify { viewModel.likeEpisode(any(), any()) }
+    }
+
+    @Test
+    fun unlikeEpisode_whenUiStateIsSuccess() {
+        val viewModel = createViewScreenViewModel(
+            uiState = UiState.Success(
+                listOf(
+                    testEpisodeUiModel(0, "First Episode", true),
+                    testEpisodeUiModel(1, "Second Episode")
+                )
+            )
+        )
+
+        setFeedGridScreen(viewModel = viewModel)
+
+        assertUiState(
+            progressBarDisplayed = false,
+            errorPlaceholderDisplayed = false,
+            mainContentDisplayed = true
+        )
+
+        composeRule
+            .onAllNodes(hasTestTag(LIKE_BUTTON))
+            .onFirst()
+            .performScrollTo()
+            .performClick()
+
+        verify { viewModel.unlikeEpisode(any()) }
+    }
+
+    @Test
+    fun openFilterBottomSheet_whenUiStateIsSuccess() {
+        val viewModel = createViewScreenViewModel(
+            uiState = UiState.Success(
+                listOf(
+                    testEpisodeUiModel(0, "First Episode"),
+                    testEpisodeUiModel(1, "Second Episode")
+                )
+            )
+        )
+
+        setFeedGridScreen(viewModel = viewModel)
+
+        assertUiState(
+            progressBarDisplayed = false,
+            errorPlaceholderDisplayed = false,
+            mainContentDisplayed = true
+        )
+
+        composeRule
+            .onNodeWithTag(FILTER_PANE)
+            .performClick()
+
+        composeRule.onNodeWithTag(FILTER_BUTTON_SHEET)
+            .assertIsDisplayed()
     }
 
     private fun createViewScreenViewModel(
-        uiState: UiState<FeedViewScreenState, NetworkError>,
-        isSubscribed: Boolean = false
-    ): FeedViewScreenViewModel = mockk<FeedViewScreenViewModel> {
+        uiState: UiState<List<EpisodeUiModel>, NetworkError>
+    ): EpisodeListViewModel = mockk<EpisodeListViewModel> {
         every { this@mockk.state } returns MutableStateFlow(uiState)
-        every { this@mockk.loadFeed() } just Runs
-        every { this@mockk.isSubscribed } returns MutableStateFlow(isSubscribed)
-        every { this@mockk.subscribe(any()) } just Runs
-        every { this@mockk.unsubscribe(any()) } just Runs
-    }
-
-    private fun createEpisodeListViewModel(): EpisodeListViewModel = mockk<EpisodeListViewModel> {
-        every { this@mockk.filterState } returns MutableStateFlow(EpisodeListFilterState())
-        every { this@mockk.updateEpisodeListFilterState(any()) } just Runs
-        every { this@mockk.state } returns MutableStateFlow(UiState.Success(emptyList()))
         every { this@mockk.loadEpisodes(any()) } just Runs
         every { this@mockk.likeEpisode(any(), any()) } just Runs
         every { this@mockk.unlikeEpisode(any()) } just Runs
+        every { this@mockk.filterState } returns MutableStateFlow(EpisodeListFilterState())
+        every { this@mockk.updateEpisodeListFilterState(any()) } just Runs
     }
 
     private fun setFeedGridScreen(
-        viewModel: FeedViewScreenViewModel,
         onEpisodeClick: (episodeId: Long) -> Unit = { },
-        popBackStack: () -> Unit = { },
+        viewModel: EpisodeListViewModel,
     ) {
         composeRule.setContent {
-            FeedViewScreen(
+            EpisodeList(
                 modifier = Modifier.fillMaxSize(),
-                feedId = 0,
+                author = "Author",
                 onEpisodeClick = onEpisodeClick,
-                popBackStack = popBackStack,
-                playerMiniControlPane = { },
-                viewModel = viewModel,
-                episodeListViewModel = createEpisodeListViewModel()
+                viewModel = viewModel
             )
         }
     }
@@ -315,7 +313,7 @@ class FeedViewScreenTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule
-                    .onNodeWithTag(expectedVisibleTag, useUnmergedTree = true)
+                    .onNodeWithTag(expectedVisibleTag)
                     .assertIsDisplayed()
             }.isSuccess
         }
@@ -349,16 +347,17 @@ class FeedViewScreenTest {
         }
     }
 
-    private fun testScreenState(
-        feedId: Long = 0,
-        title: String = "Title",
-        author: String = "Author",
-        description: String = "Description"
-    ) = FeedViewScreenState(
-        feedId = feedId,
+    private fun testEpisodeUiModel(
+        id: Long,
+        title: String = "Test episode",
+        isLiked: Boolean = false
+    ) = EpisodeUiModel(
+        id = id,
         title = title,
-        author = author,
-        description = description,
-        artworkUrl = null
+        description = "Test description",
+        artworkUrl = null,
+        sourceUrl = null,
+        publishedAt = 100L.seconds,
+        isLiked = isLiked
     )
 }

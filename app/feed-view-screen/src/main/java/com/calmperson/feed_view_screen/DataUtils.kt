@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.feed_view_screen
 
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone

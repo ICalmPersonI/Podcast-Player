@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen.episode_list.filter
+package com.calmperson.feed_view_screen.episode_list.filter
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -36,8 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.intl.Locale
-import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
+import com.calmperson.feed_view_screen.DataUtils.formatTimestamp
+import com.calmperson.feed_view_screen.episode_list.EpisodeListViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
 import com.calmperson.typography.R.string
 import com.calmperson.typography.SingleChoiceRadioListItem
 import com.calmperson.typography.theme.Dimens

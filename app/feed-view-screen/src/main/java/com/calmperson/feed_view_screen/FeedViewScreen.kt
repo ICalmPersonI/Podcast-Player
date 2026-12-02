@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.feed_view_screen
 
 import android.text.Html
 import android.widget.Toast
@@ -54,12 +54,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.MAIN_CONTENT
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.NETWORK_ERROR_PLACEHOLDER
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.POP_BACKSTACK_BUTTON
-import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.PROGRESS_BAR
-import com.calmperson.podcast_details_screen.episode_list.EpisodeList
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
+import com.calmperson.feed_view_screen.FeedViewScreenTestTags.MAIN_CONTENT
+import com.calmperson.feed_view_screen.FeedViewScreenTestTags.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.feed_view_screen.FeedViewScreenTestTags.POP_BACKSTACK_BUTTON
+import com.calmperson.feed_view_screen.FeedViewScreenTestTags.PROGRESS_BAR
+import com.calmperson.feed_view_screen.episode_list.EpisodeList
+import com.calmperson.feed_view_screen.episode_list.EpisodeListViewModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.CollapsingHeaderLayout

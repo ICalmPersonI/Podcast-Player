@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen.episode_list
+package com.calmperson.feed_view_screen.episode_list
 
 import android.text.Html
 import android.widget.Toast
@@ -47,18 +47,18 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.EMPTY_LIST_PLACEHOLDER
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.EPISODE_LIST
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.FILTER_BUTTON_SHEET
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.FILTER_PANE
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.LIKE_BUTTON
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.MAIN_CONTENT
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.NETWORK_ERROR_PLACEHOLDER
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.PROGRESS_BAR
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
-import com.calmperson.podcast_details_screen.model.EpisodeUiModel
+import com.calmperson.feed_view_screen.DataUtils.formatTimestamp
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.EMPTY_LIST_PLACEHOLDER
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.EPISODE_LIST
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.FILTER_BUTTON_SHEET
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.FILTER_PANE
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.LIKE_BUTTON
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.MAIN_CONTENT
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.feed_view_screen.episode_list.EpisodeListTestTag.PROGRESS_BAR
+import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterBottomSheet
+import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterPane
+import com.calmperson.feed_view_screen.model.EpisodeUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.EmptyListPlaceholder

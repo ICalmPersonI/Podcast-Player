@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen.env
+package com.calmperson.feed_view_screen.env
 
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.FeedRepository

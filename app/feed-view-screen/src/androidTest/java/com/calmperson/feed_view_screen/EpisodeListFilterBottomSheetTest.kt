@@ -1,4 +1,4 @@
-package com.calmperson.podcast_details_screen
+package com.calmperson.feed_view_screen
 
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,10 +11,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.calmperson.podcast_details_screen.env.TestActivity
-import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
-import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterState
+import com.calmperson.feed_view_screen.env.TestActivity
+import com.calmperson.feed_view_screen.episode_list.EpisodeListViewModel.Companion.MAX_EPISODES_PER_PAGE_OPTIONS
+import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterBottomSheet
+import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterState
 import com.calmperson.typography.R.string
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest

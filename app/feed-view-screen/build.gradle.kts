@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.calmperson.podcast_details_screen"
+    namespace = "com.calmperson.feed_view_screen"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -17,7 +17,7 @@ android {
     defaultConfig {
         minSdk = 24
 
-        testInstrumentationRunner = "com.calmperson.podcast_details_screen.env.HiltTestRunner"
+        testInstrumentationRunner = "com.calmperson.feed_view_screen.env.HiltTestRunner"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

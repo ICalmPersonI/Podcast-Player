@@ -70,7 +70,7 @@ import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.player.PlayerViewModel
-import com.calmperson.podcast_details_screen.FeedViewScreen
+import com.calmperson.feed_view_screen.FeedViewScreen
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
