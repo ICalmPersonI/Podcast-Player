@@ -11,9 +11,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.calmperson.app.discover_screen.feed_grid.TestTag
 import com.calmperson.app.discover_screen.env.TestActivity
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.EMPTY_GRID_PLACEHOLDER
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.FEED_GRID
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.MAIN_CONTENT
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.POP_BACKSTACK_BUTTON
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.PROGRESS_BAR
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenViewModel
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
@@ -103,7 +108,7 @@ class FeedGridScreenTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule
-                    .onNodeWithTag(TestTag.EMPTY_GRID_PLACEHOLDER)
+                    .onNodeWithTag(EMPTY_GRID_PLACEHOLDER)
                     .assertIsDisplayed()
             }.isSuccess
         }
@@ -131,7 +136,7 @@ class FeedGridScreenTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runCatching {
                 composeRule
-                    .onNodeWithTag(TestTag.FEED_GRID)
+                    .onNodeWithTag(FEED_GRID)
                     .assertIsDisplayed()
             }.isSuccess
         }
@@ -158,7 +163,7 @@ class FeedGridScreenTest {
         )
 
         composeRule
-            .onNodeWithTag(TestTag.FEED_GRID)
+            .onNodeWithTag(FEED_GRID)
             .performScrollToNode(hasText("Android"))
 
         composeRule
@@ -191,7 +196,7 @@ class FeedGridScreenTest {
         )
 
         composeRule
-            .onNodeWithTag(TestTag.POP_BACKSTACK_BUTTON)
+            .onNodeWithTag(POP_BACKSTACK_BUTTON)
             .performClick()
 
         composeRule.runOnIdle {
@@ -237,9 +242,9 @@ class FeedGridScreenTest {
         mainContentDisplayed: Boolean
     ) {
         val expectedVisibleTag = when {
-            progressBarDisplayed -> TestTag.PROGRESS_BAR
-            errorPlaceholderDisplayed -> TestTag.NETWORK_ERROR_PLACEHOLDER
-            mainContentDisplayed -> TestTag.MAIN_CONTENT
+            progressBarDisplayed -> PROGRESS_BAR
+            errorPlaceholderDisplayed -> NETWORK_ERROR_PLACEHOLDER
+            mainContentDisplayed -> MAIN_CONTENT
             else -> error("At least one UI element must be expected to be displayed")
         }
 
@@ -252,17 +257,17 @@ class FeedGridScreenTest {
         }
 
         assertNodeDisplayed(
-            testTag = TestTag.PROGRESS_BAR,
+            testTag = PROGRESS_BAR,
             expected = progressBarDisplayed
         )
 
         assertNodeDisplayed(
-            testTag = TestTag.NETWORK_ERROR_PLACEHOLDER,
+            testTag = NETWORK_ERROR_PLACEHOLDER,
             expected = errorPlaceholderDisplayed
         )
 
         assertNodeDisplayed(
-            testTag = TestTag.MAIN_CONTENT,
+            testTag = MAIN_CONTENT,
             expected = mainContentDisplayed
         )
     }

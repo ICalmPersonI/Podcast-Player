@@ -15,7 +15,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.app.discover_screen.discover.DiscoverScreenViewModel
 import com.calmperson.app.discover_screen.discover.DiscoverScreen
-import com.calmperson.app.discover_screen.discover.TestTag
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.CATEGORY_GRID
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.MAIN_CONTENT
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.PROGRESS_BAR
 import com.calmperson.app.discover_screen.env.TestActivity
 import com.calmperson.app.discover_screen.model.CategoryGroup
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
@@ -138,7 +142,7 @@ class DiscoverScreenTest {
         val expectedTitle = context.getString(R.string.category_arts)
 
         composeRule
-            .onNodeWithTag(TestTag.CATEGORY_GRID)
+            .onNodeWithTag(CATEGORY_GRID)
             .performScrollToNode(hasText(expectedTitle))
 
         composeRule
@@ -185,9 +189,9 @@ class DiscoverScreenTest {
         mainContentDisplayed: Boolean
     ) {
         val expectedVisibleTag = when {
-            progressBarDisplayed -> TestTag.PROGRESS_BAR
-            errorPlaceholderDisplayed -> TestTag.NETWORK_ERROR_PLACEHOLDER
-            mainContentDisplayed -> TestTag.MAIN_CONTENT
+            progressBarDisplayed -> PROGRESS_BAR
+            errorPlaceholderDisplayed -> NETWORK_ERROR_PLACEHOLDER
+            mainContentDisplayed -> MAIN_CONTENT
             else -> error("At least one UI element must be expected to be displayed")
         }
 
@@ -200,17 +204,17 @@ class DiscoverScreenTest {
         }
 
         assertNodeDisplayed(
-            testTag = TestTag.PROGRESS_BAR,
+            testTag = PROGRESS_BAR,
             expected = progressBarDisplayed
         )
 
         assertNodeDisplayed(
-            testTag = TestTag.NETWORK_ERROR_PLACEHOLDER,
+            testTag = NETWORK_ERROR_PLACEHOLDER,
             expected = errorPlaceholderDisplayed
         )
 
         assertNodeDisplayed(
-            testTag = TestTag.MAIN_CONTENT,
+            testTag = MAIN_CONTENT,
             expected = mainContentDisplayed
         )
     }

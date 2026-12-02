@@ -11,9 +11,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.calmperson.app.discover_screen.discover.search_bar.TestTag
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBar
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarTestTag.FEED_LIST
 import com.calmperson.app.discover_screen.env.TestActivity
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
@@ -47,9 +47,12 @@ class DiscoverScreenSearchBarTest {
         val searchResultFlow = MutableStateFlow<UiState<List<FeedUiModel>, NetworkError>>(
             UiState.Success(
                 listOf(
-                    testFeedUiModel(
+                    FeedUiModel(
                         id = 1,
-                        title = "Android for Beginners"
+                        title = "Android for Beginners",
+                        author = "Test author",
+                        description = "Test description",
+                        imageUrl = null
                     )
                 )
             )
@@ -80,7 +83,7 @@ class DiscoverScreenSearchBarTest {
             .performClick()
 
         composeRule
-            .onNodeWithTag(TestTag.FEED_LIST)
+            .onNodeWithTag(FEED_LIST)
             .performScrollToNode(hasText("Android for Beginners"))
 
         composeRule
@@ -91,16 +94,5 @@ class DiscoverScreenSearchBarTest {
             assertEquals(1L, capturedFeedId)
         }
     }
-
-    private fun testFeedUiModel(
-        id: Long,
-        title: String
-    ) = FeedUiModel(
-        id = id,
-        title = title,
-        author = "Test author",
-        description = "Test description",
-        imageUrl = null
-    )
 
 }

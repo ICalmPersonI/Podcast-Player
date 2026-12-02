@@ -54,6 +54,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.MAIN_CONTENT
+import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.POP_BACKSTACK_BUTTON
+import com.calmperson.podcast_details_screen.FeedViewScreenTestTags.PROGRESS_BAR
 import com.calmperson.podcast_details_screen.episode_list.EpisodeList
 import com.calmperson.podcast_details_screen.episode_list.EpisodeListViewModel
 import com.calmperson.podcast_index.api.NetworkError
@@ -66,11 +70,13 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import java.net.URI
 
-object TestTag {
-    const val PROGRESS_BAR = "progress_bar"
-    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
-    const val MAIN_CONTENT = "main_content"
-    const val POP_BACKSTACK_BUTTON = "pop_backstack_button"
+internal object FeedViewScreenTestTags {
+    private const val PREFIX = "feed_view_screen"
+
+    const val PROGRESS_BAR = "${PREFIX}_progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_placeholder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+    const val POP_BACKSTACK_BUTTON = "${PREFIX}_pop_backstack_button"
 }
 
 @Composable
@@ -88,7 +94,7 @@ private fun TopAppBar(
                     MaterialTheme.colorScheme.surfaceContainerHighest,
                     shape = CircleShape
                 ).align(Alignment.CenterStart)
-                .testTag(TestTag.POP_BACKSTACK_BUTTON),
+                .testTag(POP_BACKSTACK_BUTTON),
             onClick = popBackStack
         ) {
             Icon(
@@ -137,13 +143,13 @@ fun FeedViewScreen(
                         modifier = Modifier
                             .size(Dimens.IconSizeL)
                             .align(Alignment.Center)
-                            .testTag(TestTag.PROGRESS_BAR)
+                            .testTag(PROGRESS_BAR)
                     )
                 }
 
                 is UiState.Error -> {
                     NetworkErrorPlaceholder(
-                        modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
+                        modifier = Modifier.testTag(NETWORK_ERROR_PLACEHOLDER),
                         error = (state as UiState.Error<NetworkError>).error,
                         onRetry = { viewModel.loadFeed() }
                     )
@@ -159,7 +165,7 @@ fun FeedViewScreen(
                     CollapsingHeaderLayout(
                         modifier = Modifier
                             .fillMaxSize()
-                            .testTag(TestTag.MAIN_CONTENT),
+                            .testTag(MAIN_CONTENT),
                         header = {
                             Header(
                                 modifier = Modifier

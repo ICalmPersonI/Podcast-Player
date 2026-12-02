@@ -42,6 +42,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.EMPTY_GRID_PLACEHOLDER
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.FEED_GRID
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.MAIN_CONTENT
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.POP_BACKSTACK_BUTTON
+import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.PROGRESS_BAR
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
@@ -52,13 +58,15 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
 import com.calmperson.typography.toAndroidUri
 
-object TestTag {
-    const val PROGRESS_BAR = "progress_bar"
-    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
-    const val MAIN_CONTENT = "main_content"
-    const val FEED_GRID = "feed_grid"
-    const val EMPTY_GRID_PLACEHOLDER = "empty_grid_placeholder"
-    const val POP_BACKSTACK_BUTTON = "pop_backstack_button"
+internal object FeedGridScreenTestTag {
+    private const val PREFIX = "feed_grid_screen"
+
+    const val PROGRESS_BAR = "${PREFIX}_progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_place_holder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+    const val FEED_GRID = "${PREFIX}_feed_grid"
+    const val EMPTY_GRID_PLACEHOLDER = "${PREFIX}_empty_grid_placeholder"
+    const val POP_BACKSTACK_BUTTON = "${PREFIX}_pop_backstack_button"
 }
 
 @Composable
@@ -84,7 +92,7 @@ private fun TopAppBar(
                     .background(
                         MaterialTheme.colorScheme.surfaceContainerHighest,
                         shape = CircleShape
-                    ).testTag(TestTag.POP_BACKSTACK_BUTTON),
+                    ).testTag(POP_BACKSTACK_BUTTON),
                 onClick = popBackStack
             ) {
                 Icon(
@@ -158,13 +166,13 @@ fun FeedGridScreen(
                                 .fillMaxWidth()
                                 .wrapContentHeight()
                                 .align(Alignment.TopCenter)
-                                .testTag(TestTag.PROGRESS_BAR)
+                                .testTag(PROGRESS_BAR)
                         )
                     }
 
                     is UiState.Error -> {
                         NetworkErrorPlaceholder(
-                            modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
+                            modifier = Modifier.testTag(NETWORK_ERROR_PLACEHOLDER),
                             error = (state as UiState.Error<NetworkError>).error,
                             onRetry = { viewModel.loadFeeds() }
                         )
@@ -176,13 +184,13 @@ fun FeedGridScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(Dimens.SpacingL)
-                                .testTag(TestTag.MAIN_CONTENT)
+                                .testTag(MAIN_CONTENT)
                         ) {
                             if (feeds.isEmpty()) {
                                 EmptyListPlaceholder(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .testTag(TestTag.EMPTY_GRID_PLACEHOLDER),
+                                        .testTag(EMPTY_GRID_PLACEHOLDER),
                                     title = stringResource(string.empty_feed_list_title),
                                     description = stringResource(string.empty_feed_list_description)
                                 )
@@ -190,7 +198,7 @@ fun FeedGridScreen(
                                 FeedGrid(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .testTag(TestTag.FEED_GRID),
+                                        .testTag(FEED_GRID),
                                     list = feeds,
                                     navigateToFeedView = navigateToFeedView
                                 )

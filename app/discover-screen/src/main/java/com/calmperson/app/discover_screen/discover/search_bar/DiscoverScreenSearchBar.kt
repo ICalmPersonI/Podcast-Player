@@ -26,6 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarTestTag.FEED_LIST
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.R
@@ -34,8 +35,9 @@ import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.launch
 
-object TestTag {
-    const val FEED_LIST = "feed_list"
+internal object DiscoverScreenSearchBarTestTag {
+    private const val PREFIX = "discover_screen_search_bar"
+    const val FEED_LIST = "${PREFIX}_feed_list"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,7 +84,9 @@ internal fun DiscoverScreenSearchBar(
         searchResultData = searchResult
     ) { list ->
         FeedList(
-            modifier = Modifier.fillMaxSize().testTag(TestTag.FEED_LIST),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(FEED_LIST),
             list = list,
             navigateToFeedView = { feedId ->
                 coroutineScope.launch {

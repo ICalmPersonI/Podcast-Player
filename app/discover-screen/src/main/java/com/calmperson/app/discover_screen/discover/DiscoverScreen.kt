@@ -39,6 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.CATEGORY_GRID
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.MAIN_CONTENT
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.PROGRESS_BAR
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBar
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
@@ -48,11 +52,13 @@ import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R
 
-object TestTag {
-    const val PROGRESS_BAR = "progress_bar"
-    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
-    const val MAIN_CONTENT = "main_content"
-    const val CATEGORY_GRID = "category_grid"
+internal object DiscoverScreenTestTag {
+    private const val PREFIX = "discover_screen"
+
+    const val PROGRESS_BAR = "${PREFIX}_progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_place_holder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+    const val CATEGORY_GRID = "${PREFIX}_category_grid"
 }
 
 @Composable
@@ -115,12 +121,12 @@ fun DiscoverScreen(
                                 .fillMaxWidth()
                                 .wrapContentHeight()
                                 .align(Alignment.TopCenter)
-                                .testTag(TestTag.PROGRESS_BAR)
+                                .testTag(PROGRESS_BAR)
                         )
                     }
                     is UiState.Error -> {
                         NetworkErrorPlaceholder(
-                            modifier = Modifier.testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
+                            modifier = Modifier.testTag(NETWORK_ERROR_PLACEHOLDER),
                             error = (state as UiState.Error<NetworkError>).error,
                             onRetry = { screenViewModel.loadCategories() }
                         )
@@ -134,12 +140,12 @@ fun DiscoverScreen(
                                 .padding(
                                     start = Dimens.SpacingSurface,
                                     end = Dimens.SpacingSurface
-                                ).testTag(TestTag.MAIN_CONTENT)
+                                ).testTag(MAIN_CONTENT)
                         ) {
                             Categories(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .testTag(TestTag.CATEGORY_GRID),
+                                    .testTag(CATEGORY_GRID),
                                 categories = list,
                                 navigateToFeedGrid = navigateToFeedGrid
                             )

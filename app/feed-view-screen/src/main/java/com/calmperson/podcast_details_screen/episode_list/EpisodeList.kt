@@ -48,6 +48,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.podcast_details_screen.DataUtils.formatTimestamp
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.EMPTY_LIST_PLACEHOLDER
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.EPISODE_LIST
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.FILTER_BUTTON_SHEET
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.FILTER_PANE
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.LIKE_BUTTON
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.MAIN_CONTENT
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.podcast_details_screen.episode_list.EpisodeListTestTag.PROGRESS_BAR
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterBottomSheet
 import com.calmperson.podcast_details_screen.episode_list.filter.EpisodeListFilterPane
 import com.calmperson.podcast_details_screen.model.EpisodeUiModel
@@ -60,11 +68,17 @@ import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 
-object TestTag {
-    const val PROGRESS_BAR = "progress_bar"
-    const val NETWORK_ERROR_PLACEHOLDER = "network_error_place_holder"
-    const val EMPTY_LIST_PLACEHOLDER = "empty_list_placeholder"
-    const val EPISODE_LIST = "episode_list"
+internal object EpisodeListTestTag {
+    private const val PREFIX = "episode_list"
+
+    const val PROGRESS_BAR = "${PREFIX}_progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_place_holder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+    const val EMPTY_LIST_PLACEHOLDER = "${PREFIX}_empty_list_placeholder"
+    const val EPISODE_LIST = "${PREFIX}_episode_list"
+    const val LIKE_BUTTON = "${PREFIX}_like_button"
+    const val FILTER_PANE = "${PREFIX}_filter_pane"
+    const val FILTER_BUTTON_SHEET = "${PREFIX}_filter_button_sheet"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,7 +108,7 @@ internal fun EpisodeList(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .testTag(TestTag.PROGRESS_BAR),
+                        .testTag(PROGRESS_BAR),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
@@ -107,58 +121,65 @@ internal fun EpisodeList(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .testTag(TestTag.NETWORK_ERROR_PLACEHOLDER),
+                        .testTag(NETWORK_ERROR_PLACEHOLDER),
                     error = (state as UiState.Error<NetworkError>).error,
                     onRetry = { viewModel.loadEpisodes(filterState) }
                 )
             }
             is UiState.Success<*> -> {
                 val list = (state as UiState.Success<List<EpisodeUiModel>>).data
-                if (list.isEmpty()) {
-                    EmptyListPlaceholder(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(scrollState)
-                            .testTag(TestTag.EMPTY_LIST_PLACEHOLDER),
-                        title = stringResource(string.empty_episode_list_title),
-                        description = stringResource(string.empty_episode_list_description)
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag(TestTag.EPISODE_LIST)
-                    ) {
-                        stickyHeader {
-                            EpisodeListFilterPane(
-                                modifier = Modifier
-                                    .heightIn(min = Dimens.MinClickableItemSize)
-                                    .fillMaxWidth(),
-                                filterState = filterState,
-                                onClick = { isFilterSheetOpen = true }
-                            )
-                        }
-                        itemsIndexed(
-                            items = list,
-                            key = { _, item -> item.id }
-                        ) { index, data ->
-                            Episode(
-                                modifier = Modifier.clickable {
-                                    onEpisodeClick.invoke(data.id)
-                                }.animateItem(),
-                                data = data,
-                                onLike = {
-                                    viewModel.likeEpisode(data, author)
-                                    Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
-                                },
-                                onUnlike = {
-                                    viewModel.unlikeEpisode(data)
-                                    Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
-                                }
-                            )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(MAIN_CONTENT)
+                ) {
+                    if (list.isEmpty()) {
+                        EmptyListPlaceholder(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(scrollState)
+                                .testTag(EMPTY_LIST_PLACEHOLDER),
+                            title = stringResource(string.empty_episode_list_title),
+                            description = stringResource(string.empty_episode_list_description)
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag(EPISODE_LIST)
+                        ) {
+                            stickyHeader {
+                                EpisodeListFilterPane(
+                                    modifier = Modifier
+                                        .heightIn(min = Dimens.MinClickableItemSize)
+                                        .fillMaxWidth()
+                                        .testTag(FILTER_PANE),
+                                    filterState = filterState,
+                                    onClick = { isFilterSheetOpen = true }
+                                )
+                            }
+                            itemsIndexed(
+                                items = list,
+                                key = { _, item -> item.id }
+                            ) { index, data ->
+                                Episode(
+                                    modifier = Modifier.clickable {
+                                        onEpisodeClick.invoke(data.id)
+                                    }.animateItem(),
+                                    data = data,
+                                    onLike = {
+                                        viewModel.likeEpisode(data, author)
+                                        Toast.makeText(context, string.liked, Toast.LENGTH_SHORT).show()
+                                    },
+                                    onUnlike = {
+                                        viewModel.unlikeEpisode(data)
+                                        Toast.makeText(context, string.unliked, Toast.LENGTH_SHORT).show()
+                                    }
+                                )
 
-                            if (index < list.lastIndex) {
-                                HorizontalDivider(thickness = 1.dp)
+                                if (index < list.lastIndex) {
+                                    HorizontalDivider(thickness = 1.dp)
+                                }
                             }
                         }
                     }
@@ -170,6 +191,7 @@ internal fun EpisodeList(
 
     if (isFilterSheetOpen) {
         EpisodeListFilterBottomSheet(
+            modifier = Modifier.testTag(FILTER_BUTTON_SHEET),
             sheetState = filterSheetState,
             filterState = filterState,
             onDismissRequest = { isFilterSheetOpen = false },
@@ -216,7 +238,7 @@ private fun Episode(
         ) {
             AsyncImage(
                 modifier = modifier.size(Dimens.IconSizeS),
-                imageUrl = data.artworkUrl.toAndroidUri(),
+                imageUrl = data.artworkUrl?.toAndroidUri(),
                 crossfade = false
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))
@@ -235,7 +257,9 @@ private fun Episode(
                 contentAlignment = Alignment.CenterEnd
             ) {
                 IconButton(
-                    modifier = Modifier.size(Dimens.MinClickableItemSize),
+                    modifier = Modifier
+                        .size(Dimens.MinClickableItemSize)
+                        .testTag(LIKE_BUTTON),
                     onClick = {
                         if (data.isLiked) onUnlike(data) else onLike(data)
                     },
