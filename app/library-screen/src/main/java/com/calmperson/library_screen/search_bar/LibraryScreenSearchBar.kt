@@ -13,16 +13,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.library_screen.folder.Folder
 import com.calmperson.library_screen.folder.episode.Episode
 import com.calmperson.library_screen.folder.feed.Feed
+import com.calmperson.library_screen.search_bar.LibraryScreenSearchBarTestTag.EPISODE_LIST
+import com.calmperson.library_screen.search_bar.LibraryScreenSearchBarTestTag.FEED_LIST
 import com.calmperson.typography.R
 import com.calmperson.typography.SearchBar
 import com.calmperson.typography.UiState
 import kotlinx.coroutines.launch
+
+internal object LibraryScreenSearchBarTestTag {
+    private const val PREFIX = "library_screen_search_bar"
+
+    const val FEED_LIST = "${PREFIX}_feed_list"
+    const val EPISODE_LIST = "${PREFIX}_episode_list"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +84,9 @@ internal fun LibraryScreenSearchBar(
                 searchResultData = (searchResult as UiState<SearchResult.Feeds, Nothing>)
             ) { searchResult ->
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(FEED_LIST)
                 ) {
                     items(
                         items = searchResult,
@@ -109,7 +121,9 @@ internal fun LibraryScreenSearchBar(
                 searchResultData = (searchResult as UiState<SearchResult.Episodes, Nothing>)
             ) { searchResult ->
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(EPISODE_LIST)
                 ) {
                     items(
                         items = searchResult,

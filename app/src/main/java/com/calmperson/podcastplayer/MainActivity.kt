@@ -264,7 +264,6 @@ private fun NavView(
                 modifier = Modifier.fillMaxSize(),
                 navigateToFeedView = navigateToFeedView,
                 onEpisodeClick = onEpisodeClick,
-                popBackStack = { navController.popBackStack() },
                 bottomBar = bottomAppBar,
                 playerMiniControlPane = playerMiniControlPane
             )

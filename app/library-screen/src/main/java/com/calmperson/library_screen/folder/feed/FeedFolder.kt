@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -29,10 +30,22 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.calmperson.library_screen.folder.ListItemSwipeToDismissBox
+import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.EMPTY_LIST_PLACEHOLDER
+import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.FILTER_BOTTOM_SHEET
+import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.FILTER_PANE
 import com.calmperson.library_screen.model.FeedUiModel
 import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
+
+internal object FeedFolderTestTag {
+    private const val PREFIX = "feed_folder"
+
+    const val EMPTY_LIST_PLACEHOLDER = "${PREFIX}_empty_list_placeholder"
+
+    const val FILTER_PANE = "${PREFIX}_filter_pane"
+    const val FILTER_BOTTOM_SHEET = "${PREFIX}_filter_bottom_sheet"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,22 +69,17 @@ internal fun FeedFolder(
         modifier = modifier
     ) {
         stickyHeader {
-            Column(
+            FeedListFilterPane(
                 modifier = Modifier
-                    .wrapContentHeight()
+                    .heightIn(min = Dimens.MinClickableItemSize)
                     .fillMaxWidth()
                     .onGloballyPositioned { coordinates ->
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
                     }
-            ) {
-                FeedListFilterPane(
-                    modifier = Modifier
-                        .heightIn(min = Dimens.MinClickableItemSize)
-                        .fillMaxWidth(),
-                    filterState = listFilterState,
-                    onClick = { isListFilterSheetOpen = true }
-                )
-            }
+                    .testTag(FILTER_PANE),
+                filterState = listFilterState,
+                onClick = { isListFilterSheetOpen = true }
+            )
         }
 
         if (list.itemCount == 0) {
@@ -79,7 +87,8 @@ internal fun FeedFolder(
                 EmptyListPlaceholder(
                     modifier = Modifier
                         .heightIn(min = availableHeight - stickyHeaderHeightDp)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .testTag(EMPTY_LIST_PLACEHOLDER),
                     title = stringResource(string.empty_feed_folder_title),
                     description = stringResource(string.empty_feed_folder_description)
                 )
@@ -98,6 +107,7 @@ internal fun FeedFolder(
 
     if (isListFilterSheetOpen) {
         FeedListFilterBottomSheet(
+            modifier = Modifier.testTag(FILTER_BOTTOM_SHEET),
             sheetState = listFilterSheetState,
             filterState = listFilterState,
             onDescendChange = { isDescend ->

@@ -1,0 +1,23 @@
+package com.calmperson.library_screen.env
+
+import com.calmperson.local_persistence.api.EpisodeRepository
+import com.calmperson.local_persistence.api.FeedRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.mockk.mockk
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+class HiltTestModule {
+
+    @Singleton
+    @Provides
+    fun provideFeedRepository(): FeedRepository = mockk<FeedRepository>()
+
+    @Singleton
+    @Provides
+    fun provideEpisodeRepository(): EpisodeRepository = mockk<EpisodeRepository>()
+}

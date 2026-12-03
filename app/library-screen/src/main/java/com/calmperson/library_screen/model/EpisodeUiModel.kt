@@ -8,8 +8,8 @@ internal data class EpisodeUiModel(
     val title: String,
     val author: String,
     val description: String,
-    val artworkUrl: URI,
-    val sourceUrl: URI,
+    val artworkUrl: URI?,
+    val sourceUrl: URI?,
     val publishedAt: Duration,
     val savedAt: Duration
 )

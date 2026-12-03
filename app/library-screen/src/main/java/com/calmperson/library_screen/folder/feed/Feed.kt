@@ -29,7 +29,7 @@ internal fun Feed(
         leadingContent = {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.imageUrl.toAndroidUri(),
+                imageUrl = data.imageUrl?.toAndroidUri(),
                 crossfade = false
             )
         },

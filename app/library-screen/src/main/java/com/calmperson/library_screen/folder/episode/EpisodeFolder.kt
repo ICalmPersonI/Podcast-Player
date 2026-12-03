@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,10 +30,22 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.calmperson.library_screen.folder.ListItemSwipeToDismissBox
+import com.calmperson.library_screen.folder.episode.EpisodeFolderTestTag.EMPTY_LIST_PLACEHOLDER
+import com.calmperson.library_screen.folder.episode.EpisodeFolderTestTag.FILTER_BOTTOM_SHEET
+import com.calmperson.library_screen.folder.episode.EpisodeFolderTestTag.FILTER_PANE
 import com.calmperson.library_screen.model.EpisodeUiModel
 import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.R.string
 import com.calmperson.typography.theme.Dimens
+
+internal object EpisodeFolderTestTag {
+    private const val PREFIX = "episode_folder"
+
+    const val EMPTY_LIST_PLACEHOLDER = "${PREFIX}_empty_list_placeholder"
+
+    const val FILTER_PANE = "${PREFIX}_filter_pane"
+    const val FILTER_BOTTOM_SHEET = "${PREFIX}_filter_bottom_sheet"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +75,7 @@ internal fun EpisodeFolder(
                     .fillMaxWidth()
                     .onGloballyPositioned { coordinates ->
                         stickyHeaderHeightPx = coordinates.size.height.toFloat()
-                    },
+                    }.testTag(FILTER_PANE),
                 filterState = listFilterState,
                 onClick = { isListFilterSheetOpen = true }
             )
@@ -74,7 +86,8 @@ internal fun EpisodeFolder(
                 EmptyListPlaceholder(
                     modifier = Modifier
                         .heightIn(min = availableHeight - stickyHeaderHeightDp)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .testTag(EMPTY_LIST_PLACEHOLDER),
                     title = stringResource(string.empty_episode_folder_title),
                     description = stringResource(string.empty_episode_folder_description)
                 )
@@ -93,6 +106,7 @@ internal fun EpisodeFolder(
 
     if (isListFilterSheetOpen) {
         EpisodeListFilterBottomSheet(
+            modifier = Modifier.testTag(FILTER_BOTTOM_SHEET),
             sheetState = listFilterSheetState,
             filterState = listFilterState,
             onDescendChange = { isDescend ->

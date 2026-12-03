@@ -41,7 +41,7 @@ internal fun Episode(
         ) {
             AsyncImage(
                 modifier = Modifier.size(Dimens.IconSizeS),
-                imageUrl = data.artworkUrl.toAndroidUri(),
+                imageUrl = data.artworkUrl?.toAndroidUri(),
                 crossfade = false
             )
             Spacer(modifier = Modifier.width(Dimens.SpacingInternal))

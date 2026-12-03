@@ -53,7 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.library_screen.LibraryScreenTestTag.EPISODE_FOLDER
 import com.calmperson.library_screen.LibraryScreenTestTag.FEED_FOLDER
 import com.calmperson.library_screen.LibraryScreenTestTag.OPEN_EPISODE_FOLDER_BUTTON
-import com.calmperson.library_screen.LibraryScreenTestTag.POP_BACK_STACK_BUTTON
+import com.calmperson.library_screen.LibraryScreenTestTag.BACK_TO_MAIN_SCREEN_BUTTON
 import com.calmperson.library_screen.folder.Folder
 import com.calmperson.library_screen.folder.episode.EpisodeFolder
 import com.calmperson.library_screen.folder.episode.EpisodeFolderViewModel
@@ -72,7 +72,7 @@ internal object LibraryScreenTestTag {
 
     const val OPEN_EPISODE_FOLDER_BUTTON = "${PREFIX}_open_episode_folder_button"
 
-    const val POP_BACK_STACK_BUTTON = "${PREFIX}_pop_backstack_button"
+    const val BACK_TO_MAIN_SCREEN_BUTTON = "${PREFIX}_back_to_main_screen_button"
 }
 
 @Composable
@@ -100,7 +100,7 @@ private fun TopAppBar(
                         .background(
                             MaterialTheme.colorScheme.surfaceContainerHighest,
                             shape = CircleShape
-                        ).testTag(POP_BACK_STACK_BUTTON),
+                        ).testTag(BACK_TO_MAIN_SCREEN_BUTTON),
                     onClick = popBackStack
                 ) {
                     Icon(
@@ -133,15 +133,12 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     navigateToFeedView: (feedId: Long) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
-    popBackStack: () -> Unit,
     bottomBar: @Composable (() -> Unit) = { },
-    playerMiniControlPane: @Composable () -> Unit
+    playerMiniControlPane: @Composable () -> Unit,
+    viewModel: LibraryScreenViewModel = hiltViewModel(),
+    feedFolderViewModel: FeedFolderViewModel = hiltViewModel(),
+    episodeFolderViewModel: EpisodeFolderViewModel = hiltViewModel()
 ) {
-    val viewModel = hiltViewModel<LibraryScreenViewModel>()
-
-    val feedFolderViewModel = hiltViewModel<FeedFolderViewModel>()
-    val episodeFolderViewModel = hiltViewModel<EpisodeFolderViewModel>()
-
     val folder by viewModel.folder.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier,
@@ -150,13 +147,7 @@ fun LibraryScreen(
                 navigateToFeedView = navigateToFeedView,
                 folder = folder,
                 onEpisodeClick = onEpisodeClick,
-                popBackStack = {
-                    if (folder is Folder.Episodes) {
-                        viewModel.setFolder(Folder.Feeds)
-                    } else {
-                        popBackStack.invoke()
-                    }
-                }
+                popBackStack = { viewModel.setFolder(Folder.Feeds) }
             )
         },
         bottomBar = bottomBar
