@@ -31,17 +31,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -66,6 +66,17 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.indicators.ProgressIndicator
 import androidx.media3.ui.compose.indicators.TimeText
 import com.calmperson.player.PlayerState
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.HEADER
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.LIKE_BUTTON
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.MAIN_CONTENT
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.NETWORK_ERROR_PLACEHOLDER
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAYING_PROGRESS_BAR
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAY_PAUSE_BUTTON
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.POP_BACKSTACK_BUTTON
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PREPARING_PROGRESS_BAR
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PROGRESS_BAR
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_BACKWARD_BUTTON
+import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_FORWARD_BUTTON
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.CollapsingHeaderLayout
@@ -78,6 +89,25 @@ import com.calmperson.typography.toAndroidUri
 import kotlinx.coroutines.CoroutineScope
 import java.net.URI
 import kotlin.time.Duration.Companion.milliseconds
+
+internal object PlayerControlScreenTestTag {
+    private const val PREFIX = "player_control_screen"
+
+    const val PROGRESS_BAR = "${PREFIX}_progress_bar"
+    const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_placeholder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+    const val POP_BACKSTACK_BUTTON = "${PREFIX}_pop_backstack_button"
+
+    const val HEADER = "${PREFIX}_header"
+
+    const val PREPARING_PROGRESS_BAR = "${PREFIX}_preparing_progress_bar"
+    const val PLAYING_PROGRESS_BAR = "${PREFIX}_playing_progress_bar"
+
+    const val STEP_BACKWARD_BUTTON = "${PREFIX}_step_backward_button"
+    const val STEP_FORWARD_BUTTON = "${PREFIX}_step_forward_button"
+    const val PLAY_PAUSE_BUTTON = "${PREFIX}_play_pause_button"
+    const val LIKE_BUTTON = "${PREFIX}_like_button"
+}
 
 @Composable
 private fun TopAppBar(
@@ -93,7 +123,8 @@ private fun TopAppBar(
                 .background(
                     MaterialTheme.colorScheme.surfaceContainerHighest,
                     shape = CircleShape
-                ).align(Alignment.CenterStart),
+                ).align(Alignment.CenterStart)
+                .testTag(POP_BACKSTACK_BUTTON),
             onClick = popBackStack
         ) {
             Icon(
@@ -109,15 +140,14 @@ private fun TopAppBar(
 fun PlayerControlScreen(
     modifier: Modifier = Modifier,
     episodeId: Long,
-    player: Player?,
     playerState: PlayerState,
+    player: Player?,
     navigateToFeedView: (feedId: Long) -> Unit,
     popBackStack: () -> Unit,
-) {
-    val viewModel = hiltViewModel<PlayerControlScreenViewModel, PlayerControlScreenViewModel.Factory>(
+    viewModel: PlayerControlScreenViewModel = hiltViewModel<PlayerControlScreenViewModel, PlayerControlScreenViewModel.Factory>(
         creationCallback = { factory -> factory.create(episodeId) }
     )
-
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isLiked by viewModel.isLiked.collectAsStateWithLifecycle()
 
@@ -135,11 +165,13 @@ fun PlayerControlScreen(
                     modifier = Modifier
                         .size(Dimens.IconSizeL)
                         .align(Alignment.Center)
+                        .testTag(PROGRESS_BAR)
                 )
             }
 
             is UiState.Error -> {
                 NetworkErrorPlaceholder(
+                    modifier = Modifier.testTag(NETWORK_ERROR_PLACEHOLDER),
                     error = (state as UiState.Error<NetworkError>).error,
                     onRetry = { viewModel.updateState() }
                 )
@@ -153,14 +185,16 @@ fun PlayerControlScreen(
 
                 CollapsingHeaderLayout(
                     modifier = Modifier
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .testTag(MAIN_CONTENT),
                     header = {
                         Header(
                             modifier = Modifier.padding(
                                 top = Dimens.SpacingContent,
                                 start = headerPaddingLeft,
                                 end = headerPaddingRight
-                            ).clickable { navigateToFeedView.invoke(state.feedId) },
+                            ).clickable { navigateToFeedView.invoke(state.feedId) }
+                                .testTag(HEADER),
                             artworkUrl = state.artworkUrl
                         )
                     },
@@ -232,8 +266,8 @@ private fun Body(
     isLiked: Boolean,
     onLike: () -> Unit,
     onUnlike: () -> Unit,
-    player: Player?,
     playerState: PlayerState,
+    player: Player?
 ) {
     val context = LocalContext.current
 
@@ -268,7 +302,7 @@ private fun Body(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .padding(horizontal = Dimens.SpacingSurface),
-            state = playerState,
+            playerState = playerState,
             player = player
         )
         ControlButtons(
@@ -278,8 +312,8 @@ private fun Body(
                 .padding(horizontal = Dimens.SpacingSurface),
             context = context,
             isLiked = isLiked,
+            isEnabled = playerState is PlayerState.Ready,
             isPlaying = playerState is PlayerState.Playing,
-            isEnabled = player != null && (playerState is PlayerState.Paused || playerState is PlayerState.Playing),
             player = player,
             onLikeButtonClick = {
                 if (isLiked) onUnlike() else onLike()
@@ -318,25 +352,37 @@ private fun Footer(
 @Composable
 private fun ProgressSliderPane(
     modifier: Modifier,
-    state: PlayerState,
+    playerState: PlayerState,
     player: Player?
 ) {
     val locale = LocalLocale.current.platformLocale
 
-    var duration by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(state) {
-        duration = if (player?.duration != C.TIME_UNSET) (player?.duration ?: 0L) else 0L
-    }
+    val duration = if (player?.duration != C.TIME_UNSET) (player?.duration ?: 0L) else 0L
 
     Column(
         modifier = modifier
     ) {
-        ProgressSlider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(),
-            player = player
-        )
+        when (playerState) {
+            PlayerState.Idle,
+            PlayerState.Preparing -> {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PREPARING_PROGRESS_BAR),
+                    color = MaterialTheme.colorScheme.secondary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
+            }
+
+            is PlayerState.Ready -> {
+                ProgressSlider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PLAYING_PROGRESS_BAR),
+                    player = player
+                )
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -373,8 +419,8 @@ private fun ControlButtons(
     modifier: Modifier,
     context: Context,
     isLiked: Boolean,
-    isPlaying: Boolean,
     isEnabled: Boolean,
+    isPlaying: Boolean,
     player: Player?,
     onLikeButtonClick: () -> Unit
 ) {
@@ -395,7 +441,7 @@ private fun ControlButtons(
             )
         }
         IconButton(
-            modifier = Modifier.size(Dimens.IconSizeM),
+            modifier = Modifier.size(Dimens.IconSizeM).testTag(STEP_BACKWARD_BUTTON),
             onClick = { player?.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
@@ -405,10 +451,12 @@ private fun ControlButtons(
                 contentDescription = stringResource(string.previous_episode)
             )
         }
+
         IconButton(
             modifier = Modifier
                 .size(Dimens.IconSizeL)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape),
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape = CircleShape)
+                .testTag(PLAY_PAUSE_BUTTON),
             onClick = { if (isPlaying) player?.pause() else player?.play() },
             enabled = isEnabled,
         ) {
@@ -419,7 +467,7 @@ private fun ControlButtons(
             )
         }
         IconButton(
-            modifier = Modifier.size(Dimens.IconSizeM),
+            modifier = Modifier.size(Dimens.IconSizeM).testTag(STEP_FORWARD_BUTTON),
             onClick = { player?.seekToNextMediaItem() },
             enabled = isEnabled
         ) {
@@ -430,7 +478,7 @@ private fun ControlButtons(
             )
         }
         IconButton(
-            modifier = Modifier.size(Dimens.IconSizeS),
+            modifier = Modifier.size(Dimens.IconSizeS).testTag(LIKE_BUTTON),
             onClick = onLikeButtonClick
         ) {
             Icon(

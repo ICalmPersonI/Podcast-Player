@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.calmperson.local_persistence.api.EpisodeRepository
 import com.calmperson.local_persistence.api.model.EpisodeLocal
-import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.api.model.EpisodeRemote
@@ -20,7 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -49,33 +47,41 @@ class PlayerControlScreenViewModel @AssistedInject constructor(
             initialValue = false
         )
 
-    private val _state = MutableStateFlow<UiState<PlayerControlScreenState, NetworkError>>(UiState.Idle)
-    internal val state: StateFlow<UiState<PlayerControlScreenState, NetworkError>>
-        get() = _state.asStateFlow()
+    private val episode = MutableStateFlow<NetworkResult<EpisodeRemote>>(NetworkResult.Loading)
+
+    internal val state = episode.flatMapLatest { result ->
+        when (result) {
+            NetworkResult.Loading -> flowOf(UiState.Loading)
+            is NetworkResult.Error -> flowOf(UiState.Error(result.error))
+            is NetworkResult.Success -> {
+                val episode = result.data
+                podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
+                    feedResult.toUiState { feed -> episode.toScreenState(feed) }
+                }
+            }
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = UiState.Idle
+    )
 
     init {
         updateState()
     }
 
     private var episodeJob: Job? = null
-    internal fun updateState() {
+    private fun loadEpisode() {
         episodeJob?.cancel()
         episodeJob = viewModelScope.launch {
-            podcastIndexRepository.getEpisodeByEpisodeId(episodeId).flatMapLatest { result ->
-                when (result) {
-                    NetworkResult.Loading -> flowOf(UiState.Loading)
-                    is NetworkResult.Error -> flowOf(UiState.Error(result.error))
-                    is NetworkResult.Success -> {
-                        val episode = result.data
-                        podcastIndexRepository.getFeedByFeedId(episode.feedId).map { feedResult ->
-                            feedResult.toUiState { feed -> episode.toScreenState(feed) }
-                        }
-                    }
-                }
-            }.collect { state ->
-                _state.value = state
+            podcastIndexRepository.getEpisodeByEpisodeId(episodeId).collect { result ->
+                episode.value = result
             }
         }
+    }
+
+    internal fun updateState() {
+        loadEpisode()
     }
 
     private fun EpisodeRemote.toScreenState(feed: FeedRemote): PlayerControlScreenState {
@@ -84,7 +90,6 @@ class PlayerControlScreenViewModel @AssistedInject constructor(
             author = feed.author,
             description = description,
             artworkUrl = URI(artworkUrl),
-            episodeSourceUrl = URI(sourceUrl),
             feedId = feed.id,
             episodeId = id,
             publishedAt = publishedAt
@@ -92,6 +97,7 @@ class PlayerControlScreenViewModel @AssistedInject constructor(
     }
 
     internal fun like(uiState: PlayerControlScreenState) {
+        val sourceUrl = (episode.value as? NetworkResult.Success<EpisodeRemote>)?.data?.sourceUrl ?: return
         viewModelScope.launch {
             episodeRepository.put(
                 EpisodeLocal(
@@ -100,7 +106,7 @@ class PlayerControlScreenViewModel @AssistedInject constructor(
                     author = uiState.author,
                     description = uiState.description,
                     artworkUrl = uiState.artworkUrl.toString(),
-                    sourceUrl = uiState.episodeSourceUrl.toString(),
+                    sourceUrl = sourceUrl,
                     publishedAt = uiState.publishedAt
                 )
             )

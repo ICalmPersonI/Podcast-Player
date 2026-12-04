@@ -2,7 +2,7 @@ package com.calmperson.player
 
 import java.net.URI
 
-data class PlayerMetadata(
+data class PlayerMediaMetadata(
     val id: String,
     val title: String? = null,
     val author: String? = null,

@@ -409,7 +409,7 @@ class PlayerViewModelTest {
         artworkUrl = ARTWORK_URL
     )
 
-    private fun EpisodeRemote.toExpectedMetadata() = PlayerMetadata(
+    private fun EpisodeRemote.toExpectedMetadata() = PlayerMediaMetadata(
         id = id.toString(),
         title = title,
         author = FEED_AUTHOR,

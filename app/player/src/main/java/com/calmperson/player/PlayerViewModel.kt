@@ -30,7 +30,7 @@ class PlayerViewModel @Inject constructor(
     private val playerStateRepository: PlayerStateRepository
 ) : ViewModel() {
 
-    val metadataUiState: StateFlow<UiState<PlayerMetadata, NetworkError>> = playerStateRepository.getEpisodeId()
+    val metadataUiState: StateFlow<UiState<PlayerMediaMetadata, NetworkError>> = playerStateRepository.getEpisodeId()
         .filterNotNull()
         .flatMapLatest(::requestMetadata)
         .stateIn(
@@ -39,7 +39,7 @@ class PlayerViewModel @Inject constructor(
             initialValue = UiState.Idle
         )
 
-    private suspend fun requestMetadata(episodeId: Long): Flow<UiState<PlayerMetadata, NetworkError>> {
+    private suspend fun requestMetadata(episodeId: Long): Flow<UiState<PlayerMediaMetadata, NetworkError>> {
         return podcastIndexRepository.getEpisodeByEpisodeId(episodeId).flatMapLatest { episodeResult ->
             when (episodeResult) {
                 is NetworkResult.Loading -> flowOf(UiState.Loading)
@@ -54,8 +54,8 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private fun EpisodeRemote.toMetadata(author: String): PlayerMetadata {
-        return PlayerMetadata(
+    private fun EpisodeRemote.toMetadata(author: String): PlayerMediaMetadata {
+        return PlayerMediaMetadata(
             id = id.toString(),
             title = title,
             author = author,

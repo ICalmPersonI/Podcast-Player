@@ -10,34 +10,36 @@ import androidx.media3.common.util.UnstableApi
 @Composable
 fun PlayerStateListener(
     player: Player?,
-    onStateChange: (PlayerState) -> Unit
+    onStateChange: (PlayerState) -> Unit,
+    onMediaItemIdChange: (Long?) -> Unit
 ) {
     DisposableEffect(player) {
 
         fun updateState(player: Player) {
             val mediaItem = player.currentMediaItem
+
+            onMediaItemIdChange.invoke(mediaItem?.mediaId?.toLong())
+
             if (mediaItem == null) {
                 onStateChange.invoke(PlayerState.Idle)
                 return
             }
 
-            val mediaId = mediaItem.mediaId.toLong()
-
             when (player.playbackState) {
                 Player.STATE_BUFFERING -> {
-                    onStateChange.invoke(PlayerState.Preparing(mediaId))
+                    onStateChange.invoke(PlayerState.Preparing)
                 }
                 Player.STATE_IDLE -> {
                     onStateChange.invoke(PlayerState.Idle)
                 }
                 Player.STATE_ENDED -> {
-                    onStateChange.invoke(PlayerState.Paused(mediaId))
+                    onStateChange.invoke(PlayerState.Paused)
                 }
                 Player.STATE_READY -> {
                     if (player.isPlaying) {
-                        onStateChange.invoke(PlayerState.Playing(mediaId))
+                        onStateChange.invoke(PlayerState.Playing)
                     } else {
-                        onStateChange.invoke(PlayerState.Paused(mediaId))
+                        onStateChange.invoke(PlayerState.Paused)
                     }
                 }
             }

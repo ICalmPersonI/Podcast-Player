@@ -1,5 +1,6 @@
 package com.calmperson.player.mini_control_pane
 
+import androidx.annotation.OptIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,62 +18,87 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.indicator.LinearProgressIndicator
-import com.calmperson.player.PlayerMetadata
 import com.calmperson.player.PlayerState
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.PLAYING_PROGRESS_BAR
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.PLAY_PAUSE_BUTTON
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.PREPARING_PROGRESS_BAR
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.ROOT
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP_BACKWARD_BUTTON
+import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP_FORWARD_BUTTON
 import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
-import com.calmperson.typography.toAndroidUri
 
+internal object PlayerMiniControlPaneTestTag {
+    private const val PREFIX = "player_mini_control_pane"
+
+    const val ROOT = "${PREFIX}_root"
+
+    const val PREPARING_PROGRESS_BAR = "${PREFIX}_preparing_progress_bar"
+    const val PLAYING_PROGRESS_BAR = "${PREFIX}_playing_progress_bar"
+
+    const val STEP_BACKWARD_BUTTON = "${PREFIX}_step_backward_button"
+    const val STEP_FORWARD_BUTTON = "${PREFIX}_step_forward_button"
+    const val PLAY_PAUSE_BUTTON = "${PREFIX}_play_pause_button"
+}
+
+@OptIn(UnstableApi::class)
 @Composable
 fun PlayerMiniControlPane(
     modifier: Modifier = Modifier,
-    state: PlayerState,
-    metadata: PlayerMetadata,
+    playerState: PlayerState,
     player: Player?,
     navigateToPlayerControlScreen: () -> Unit
 ) {
+
     Column(
         modifier = modifier
+            .clickable { navigateToPlayerControlScreen.invoke() }
+            .testTag(ROOT)
     ) {
-        when (state) {
-            PlayerState.Idle -> return
-            is PlayerState.Preparing -> {
+        when (playerState) {
+            PlayerState.Idle,
+            PlayerState.Preparing -> {
                 LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PREPARING_PROGRESS_BAR),
                     color = MaterialTheme.colorScheme.secondary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
             }
 
-            is PlayerState.Paused,
-            is PlayerState.Playing -> {
+            is PlayerState.Ready -> {
                 LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PLAYING_PROGRESS_BAR),
                     player = player
                 )
             }
         }
 
+        val mediaMetadata = player?.mediaMetadata
         ListItem(
-            modifier = Modifier.clickable { navigateToPlayerControlScreen.invoke() },
+            modifier = Modifier,
             leadingContent = {
                 AsyncImage(
-                    modifier = Modifier
-                        .size(Dimens.IconSizeS),
-                    imageUrl = metadata.artworkUrl?.toAndroidUri()
+                    modifier = Modifier.size(Dimens.IconSizeS),
+                    imageUrl = mediaMetadata?.artworkUri
                 )
             },
             headlineContent = {
                 Text(
                     modifier = Modifier.wrapContentSize(),
-                    text = metadata.title ?: stringResource(string.unknown),
+                    text = mediaMetadata?.title?.toString() ?: stringResource(string.unknown),
                     style = MaterialTheme.typography.titleMedium,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
@@ -81,7 +107,7 @@ fun PlayerMiniControlPane(
             supportingContent = {
                 Text(
                     modifier = Modifier.wrapContentSize(),
-                    text = metadata.author ?: stringResource(string.unknown),
+                    text = mediaMetadata?.artist?.toString() ?: stringResource(string.unknown),
                     style = MaterialTheme.typography.bodySmall,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
@@ -90,8 +116,8 @@ fun PlayerMiniControlPane(
             trailingContent = {
                 ControlButtons(
                     modifier = Modifier.wrapContentWidth(),
-                    isPlaying = state is PlayerState.Playing,
-                    isEnabled = player != null && (state is PlayerState.Paused || state is PlayerState.Playing),
+                    isEnabled = playerState is PlayerState.Ready,
+                    isPlaying = playerState is PlayerState.Playing,
                     player = player
                 )
             }
@@ -103,8 +129,8 @@ fun PlayerMiniControlPane(
 @Composable
 private fun ControlButtons(
     modifier: Modifier,
-    isPlaying: Boolean,
     isEnabled: Boolean,
+    isPlaying: Boolean,
     player: Player?
 ) {
     Row(
@@ -112,6 +138,7 @@ private fun ControlButtons(
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingInternal)
     ) {
         IconButton(
+            modifier = Modifier.testTag(STEP_BACKWARD_BUTTON),
             onClick = { player?.seekToPreviousMediaItem() },
             enabled = isEnabled
         ) {
@@ -121,7 +148,9 @@ private fun ControlButtons(
                 contentDescription = stringResource(string.previous_episode)
             )
         }
+
         IconButton(
+            modifier = Modifier.testTag(PLAY_PAUSE_BUTTON),
             onClick = { if (isPlaying) player?.pause() else player?.play() },
             enabled = isEnabled
         ) {
@@ -132,6 +161,7 @@ private fun ControlButtons(
             )
         }
         IconButton(
+            modifier = Modifier.testTag(STEP_FORWARD_BUTTON),
             onClick = { player?.seekToNextMediaItem() },
             enabled = isEnabled
         ) {

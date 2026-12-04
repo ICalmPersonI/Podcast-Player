@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,12 +66,12 @@ import com.calmperson.navigation.FeedGridScreen
 import com.calmperson.navigation.PlayerControlScreen
 import com.calmperson.player.PlayerPlaybackService
 import com.calmperson.player.player_control_screen.PlayerControlScreen
-import com.calmperson.player.PlayerMetadata
+import com.calmperson.player.PlayerMediaMetadata
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
-import com.calmperson.player.PlayerState
-import com.calmperson.player.PlayerStateListener
 import com.calmperson.player.PlayerViewModel
 import com.calmperson.feed_view_screen.FeedViewScreen
+import com.calmperson.player.PlayerState
+import com.calmperson.player.PlayerStateListener
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
@@ -145,11 +146,10 @@ private fun MainScreen(
 ) {
     val context = LocalContext.current
 
+    val mediaController by mediaController.collectAsStateWithLifecycle()
+
     val playerViewModel = hiltViewModel<PlayerViewModel>()
     val playerMetadataUiState by playerViewModel.metadataUiState.collectAsStateWithLifecycle()
-    var playerMetadata by remember { mutableStateOf<PlayerMetadata?>(null) }
-    val mediaController by mediaController.collectAsStateWithLifecycle()
-    var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
 
     val playbackFailedMsg = stringResource(com.calmperson.typography.R.string.playback_failed_message)
     LaunchedEffect(playerMetadataUiState) {
@@ -161,18 +161,21 @@ private fun MainScreen(
                 mediaController?.stop()
                 mediaController?.clearMediaItems()
             }
-            is UiState.Success<PlayerMetadata> -> {
-                val metadata = (playerMetadataUiState as UiState.Success<PlayerMetadata>).data
-                playerMetadata = metadata
+            is UiState.Success<PlayerMediaMetadata> -> {
+                val metadata = (playerMetadataUiState as UiState.Success<PlayerMediaMetadata>).data
                 if (mediaController?.currentMediaItem?.mediaId != metadata.id) {
                     mediaController?.setEpisode(metadata)
                 }
             }
         }
     }
+
+    var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
+    var currentMediaItemId by remember { mutableStateOf<Long?>(null) }
     PlayerStateListener(
         player = mediaController,
-        onStateChange = { state -> playerState = state }
+        onStateChange = { state -> playerState = state },
+        onMediaItemIdChange = { id -> currentMediaItemId = id }
     )
 
     NavView(
@@ -189,23 +192,21 @@ private fun MainScreen(
         },
         onEpisodeClick = playerViewModel::setEpisode,
 
-        player = mediaController,
         playerState = playerState,
+        player = mediaController,
 
         playerMiniControlPane = {
-            val withMedia = playerState as? PlayerState.WithMedia
             AnimatedVisibility(
                 modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                visible = withMedia != null && playerMetadata != null,
+                visible = currentMediaItemId != null,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 PlayerMiniControlPane(
-                    state = playerState,
-                    metadata = playerMetadata!!,
                     player = mediaController,
+                    playerState = playerState,
                     navigateToPlayerControlScreen = {
-                        val episodeId = withMedia!!.mediaId
+                        val episodeId = currentMediaItemId ?: return@PlayerMiniControlPane
                         navController.navigate(
                             PlayerControlScreen(episodeId)
                         )
@@ -228,8 +229,8 @@ private fun NavView(
     navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
     onEpisodeClick: (episodeId: Long) -> Unit,
 
-    player: Player?,
     playerState: PlayerState,
+    player: Player?,
 
     playerMiniControlPane: @Composable () -> Unit,
 ) {
@@ -278,8 +279,8 @@ private fun NavView(
             PlayerControlScreen(
                 modifier = Modifier.fillMaxSize(),
                 episodeId = route.episodeId,
-                player = player,
                 playerState = playerState,
+                player = player,
                 navigateToFeedView = navigateToFeedView,
                 popBackStack = { navController.popBackStack() }
             )
@@ -355,11 +356,10 @@ private fun BottomBar(
     }
 }
 
-@OptIn(UnstableApi::class)
-private fun Player.setEpisode(metadata: PlayerMetadata) {
+private fun Player.setEpisode(metadata: PlayerMediaMetadata) {
     val mediaMetadata = MediaMetadata.Builder()
         .setTitle(metadata.title)
-        .setAuthor(metadata.author)
+        .setArtist(metadata.author)
         .setDescription(metadata.description)
         .setArtworkUri(metadata.artworkUrl.toString().toUri())
         .build()
