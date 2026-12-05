@@ -93,7 +93,7 @@ fun CollapsingHeaderLayout(
         val headerVisibleFraction = 1f - collapseFraction
 
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize()
         ) {
             Box(
                 modifier = Modifier

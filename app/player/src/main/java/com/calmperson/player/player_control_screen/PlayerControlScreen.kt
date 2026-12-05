@@ -31,7 +31,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
@@ -73,7 +72,6 @@ import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.NE
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAYING_PROGRESS_BAR
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAY_PAUSE_BUTTON
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.POP_BACKSTACK_BUTTON
-import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PREPARING_PROGRESS_BAR
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PROGRESS_BAR
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_BACKWARD_BUTTON
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_FORWARD_BUTTON
@@ -100,7 +98,6 @@ internal object PlayerControlScreenTestTag {
 
     const val HEADER = "${PREFIX}_header"
 
-    const val PREPARING_PROGRESS_BAR = "${PREFIX}_preparing_progress_bar"
     const val PLAYING_PROGRESS_BAR = "${PREFIX}_playing_progress_bar"
 
     const val STEP_BACKWARD_BUTTON = "${PREFIX}_step_backward_button"
@@ -362,27 +359,13 @@ private fun ProgressSliderPane(
     Column(
         modifier = modifier
     ) {
-        when (playerState) {
-            PlayerState.Idle,
-            PlayerState.Preparing -> {
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(PREPARING_PROGRESS_BAR),
-                    color = MaterialTheme.colorScheme.secondary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-            }
-
-            is PlayerState.Ready -> {
-                ProgressSlider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(PLAYING_PROGRESS_BAR),
-                    player = player
-                )
-            }
-        }
+        ProgressSlider(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Dimens.MinClickableItemSize)
+                .testTag(PLAYING_PROGRESS_BAR),
+            player = player
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -503,7 +486,7 @@ private fun ProgressSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     scope: CoroutineScope = rememberCoroutineScope(),
     colors: SliderColors = SliderDefaults.colors(),
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     ProgressIndicator(player, totalTickCount = sliderWidthPx, scope) {
@@ -544,7 +527,7 @@ private fun ProgressSlider(
                 SliderDefaults.Track(
                     sliderState = currentSliderState,
                     thumbTrackGapSize = 0.dp,
-                    modifier = Modifier.height(Dimens.StrokeWidthM),
+                    modifier = Modifier.height(Dimens.StrokeWidthL),
                     drawStopIndicator = null
                 )
             }

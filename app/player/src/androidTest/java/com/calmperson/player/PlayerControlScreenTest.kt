@@ -16,7 +16,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.player.env.TestActivity
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAYING_PROGRESS_BAR
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PLAY_PAUSE_BUTTON
-import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.PREPARING_PROGRESS_BAR
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_BACKWARD_BUTTON
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.STEP_FORWARD_BUTTON
 import com.calmperson.player.player_control_screen.PlayerControlScreen
@@ -211,34 +210,6 @@ class PlayerControlScreenTest {
         composeRule.runOnIdle {
             assertTrue(hasPopBackStackInvoked)
         }
-    }
-
-    @Test
-    fun preparingProgressBarIsVisible_whenPlayerStateIsIdle() {
-        val viewModel = createViewModel()
-
-        setPlayerControlScreen(
-            viewModel = viewModel,
-            playerState = PlayerState.Idle
-        )
-
-        composeRule
-            .onNodeWithTag(PREPARING_PROGRESS_BAR)
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun preparingProgressBarIsVisible_whenPlayerStateIsLoading() {
-        val viewModel = createViewModel()
-
-        setPlayerControlScreen(
-            viewModel = viewModel,
-            playerState = PlayerState.Preparing
-        )
-
-        composeRule
-            .onNodeWithTag(PREPARING_PROGRESS_BAR)
-            .assertIsDisplayed()
     }
 
     @Test
