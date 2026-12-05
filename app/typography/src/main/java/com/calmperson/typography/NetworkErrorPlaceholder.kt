@@ -23,12 +23,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.calmperson.podcast_index.api.NetworkError
+import com.calmperson.typography.NetworkErrorPlaceholderTestTag.RETRY_BUTTON
+import com.calmperson.typography.NetworkErrorPlaceholderTestTag.TRY_AGAIN
+import com.calmperson.typography.NetworkErrorPlaceholderTestTag.UNAVAILABLE_RESOURCE
 import com.calmperson.typography.theme.Dimens
+
+internal object NetworkErrorPlaceholderTestTag {
+    private const val PREFIX = "network_error_placeholder"
+
+    const val TRY_AGAIN = "${PREFIX}_try_again"
+    const val RETRY_BUTTON = "${PREFIX}_retry_button"
+    const val UNAVAILABLE_RESOURCE = "${PREFIX}_unavailable_resource"
+
+}
 
 @Composable
 fun NetworkErrorPlaceholder(
@@ -39,17 +52,31 @@ fun NetworkErrorPlaceholder(
 ) {
     when (error) {
         NetworkError.Connection,
-        NetworkError.Timeout -> TryAgain(modifier = modifier, onRetry = onRetry, backgroundColor = backgroundColor)
+        NetworkError.Timeout -> TryAgain(
+            modifier = modifier.testTag(TRY_AGAIN),
+            onRetry = onRetry,
+            backgroundColor = backgroundColor
+        )
         is NetworkError.Http -> {
             when (error.code) {
-                429, in 500..599 -> TryAgain(modifier = modifier, onRetry = onRetry, backgroundColor = backgroundColor)
-                else -> UnavailableResource(modifier = modifier, backgroundColor = backgroundColor)
+                429, in 500..599 -> TryAgain(
+                    modifier = modifier.testTag(TRY_AGAIN),
+                    onRetry = onRetry,
+                    backgroundColor = backgroundColor
+                )
+                else -> UnavailableResource(
+                    modifier = modifier.testTag(UNAVAILABLE_RESOURCE),
+                    backgroundColor = backgroundColor
+                )
             }
         }
         NetworkError.Serialization,
         is NetworkError.EmptyBody,
         is NetworkError.Api,
-        is NetworkError.Unknown -> UnavailableResource(modifier = modifier, backgroundColor = backgroundColor)
+        is NetworkError.Unknown -> UnavailableResource(
+            modifier = modifier.testTag(UNAVAILABLE_RESOURCE),
+            backgroundColor = backgroundColor
+        )
     }
 }
 
@@ -95,6 +122,7 @@ private fun TryAgain(
         Spacer(modifier = Modifier.height(Dimens.SpacingXL))
 
         Button(
+            modifier = Modifier.testTag(RETRY_BUTTON),
             onClick = onRetry,
             shape = RoundedCornerShape(Dimens.RadiusM),
             contentPadding = PaddingValues(horizontal = Dimens.SpacingSection)

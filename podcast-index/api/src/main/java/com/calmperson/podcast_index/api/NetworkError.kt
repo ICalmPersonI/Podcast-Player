@@ -8,16 +8,16 @@ sealed interface NetworkError {
 
     data class EmptyBody(
         val code: Int,
-        val message: String?
+        val message: String? = null
     ) : NetworkError
 
     data class Http(
         val code: Int,
-        val message: String?
+        val message: String? = null
     ) : NetworkError
 
     data class Api(
-        val description: String?
+        val description: String? = null
     ) : NetworkError
 
     data object Serialization : NetworkError

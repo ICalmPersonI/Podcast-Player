@@ -49,6 +49,7 @@ import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.SearchBarTestTag.EMPTY_LIST_PLACEHOLDER
 import com.calmperson.typography.SearchBarTestTag.IDLE_PLACEHOLDER
 import com.calmperson.typography.SearchBarTestTag.INPUT_FIELD
+import com.calmperson.typography.SearchBarTestTag.MAIN_CONTENT
 import com.calmperson.typography.SearchBarTestTag.NETWORK_ERROR_PLACEHOLDER
 import com.calmperson.typography.SearchBarTestTag.PROGRESS_BAR
 import com.calmperson.typography.SearchBarTestTag.SEARCH_RESULT
@@ -62,6 +63,8 @@ internal object SearchBarTestTag {
     const val IDLE_PLACEHOLDER = "${PREFIX}_idle_placeholder"
     const val PROGRESS_BAR = "${PREFIX}_progress_bar"
     const val NETWORK_ERROR_PLACEHOLDER = "${PREFIX}_network_error_place_holder"
+    const val MAIN_CONTENT = "${PREFIX}_main_content"
+
     const val EMPTY_LIST_PLACEHOLDER = "${PREFIX}_empty_list_placeholder"
     const val SEARCH_RESULT = "${PREFIX}_search_result"
     const val INPUT_FIELD = "${PREFIX}_input_field"
@@ -206,21 +209,27 @@ fun <T, E : NetworkError> SearchBar(
             }
             is UiState.Success<List<T>> -> {
                 val items = searchResultData.data
-                if (items.isEmpty()) {
-                    EmptyListPlaceholder(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag(EMPTY_LIST_PLACEHOLDER),
-                        title = stringResource(R.string.empty_search_result_title),
-                        description = stringResource(R.string.empty_search_result_description)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag(SEARCH_RESULT)
-                    ) {
-                        searchResultContent.invoke(items)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag(MAIN_CONTENT)
+                ) {
+                    if (items.isEmpty()) {
+                        EmptyListPlaceholder(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag(EMPTY_LIST_PLACEHOLDER),
+                            title = stringResource(R.string.empty_search_result_title),
+                            description = stringResource(R.string.empty_search_result_description)
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag(SEARCH_RESULT)
+                        ) {
+                            searchResultContent.invoke(items)
+                        }
                     }
                 }
             }

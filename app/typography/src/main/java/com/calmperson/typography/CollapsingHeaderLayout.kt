@@ -22,6 +22,26 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 
 
+/**
+ * A layout with a collapsible header, a persistent body, and a scrollable footer.
+ *
+ * Header behavior is driven exclusively by nested scroll events from the footer:
+ * - Upward scroll collapses the header before scrolling the footer content.
+ * - Downward scroll expands the header when the footer can no longer scroll upward.
+ *
+ * The body is a non-scrollable element that moves upward naturally as the
+ * header collapses.
+ *
+ * The layout itself does not handle scrolling. The footer must contain a
+ * vertically scrollable component that supports nested scrolling.
+ *
+ * @param modifier Modifier applied to the layout.
+ * @param headerHeightFraction Fraction of the available height occupied by
+ * the expanded header, coerced to the [0f, 1f] range.
+ * @param header Collapsible header content.
+ * @param body Persistent, non-scrollable content below the header.
+ * @param footer Vertically scrollable content that drives header collapsing.
+ */
 @Composable
 fun CollapsingHeaderLayout(
     modifier: Modifier = Modifier,
