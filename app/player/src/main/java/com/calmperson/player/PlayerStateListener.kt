@@ -10,15 +10,12 @@ import androidx.media3.common.util.UnstableApi
 @Composable
 fun PlayerStateListener(
     player: Player?,
-    onStateChange: (PlayerState) -> Unit,
-    onMediaItemIdChange: (Long?) -> Unit
+    onStateChange: (PlayerState) -> Unit
 ) {
     DisposableEffect(player) {
 
         fun updateState(player: Player) {
             val mediaItem = player.currentMediaItem
-
-            onMediaItemIdChange.invoke(mediaItem?.mediaId?.toLong())
 
             if (mediaItem == null) {
                 onStateChange.invoke(PlayerState.Idle)

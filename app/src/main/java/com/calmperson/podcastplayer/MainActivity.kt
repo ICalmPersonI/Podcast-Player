@@ -2,77 +2,18 @@ package com.calmperson.podcastplayer
 
 import android.content.ComponentName
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.OptIn
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.calmperson.app.discover_screen.discover.DiscoverScreen
-import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
-import com.calmperson.library_screen.LibraryScreen
-import com.calmperson.navigation.BottomBarItem
-import com.calmperson.navigation.FeedViewScreen
-import com.calmperson.navigation.FeedGridScreen
-import com.calmperson.navigation.PlayerControlScreen
 import com.calmperson.player.PlayerPlaybackService
-import com.calmperson.player.player_control_screen.PlayerControlScreen
-import com.calmperson.player.PlayerMediaMetadata
-import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
-import com.calmperson.player.PlayerViewModel
-import com.calmperson.feed_view_screen.FeedViewScreen
-import com.calmperson.player.PlayerState
-import com.calmperson.player.PlayerStateListener
-import com.calmperson.typography.UiState
+import com.calmperson.main_screen.MainScreen
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
@@ -128,248 +69,17 @@ class MainActivity : ComponentActivity() {
             PodcastPlayerTheme {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val mediaController by mediaController.collectAsStateWithLifecycle()
                 MainScreen(
                     navController = navController,
-                    mediaController = mediaController,
-                    navBackStackEntry = navBackStackEntry
+                    navBackStackEntry = navBackStackEntry,
+                    mediaController = mediaController
                 )
             }
         }
     }
 }
 
-@Composable
-private fun MainScreen(
-    navController: NavHostController,
-    navBackStackEntry: NavBackStackEntry?,
-    mediaController: StateFlow<MediaController?>
-) {
-    val context = LocalContext.current
 
-    val mediaController by mediaController.collectAsStateWithLifecycle()
 
-    val playerViewModel = hiltViewModel<PlayerViewModel>()
-    val playerMetadataUiState by playerViewModel.metadataUiState.collectAsStateWithLifecycle()
 
-    val playbackFailedMsg = stringResource(com.calmperson.typography.R.string.playback_failed_message)
-    LaunchedEffect(playerMetadataUiState) {
-        when (playerMetadataUiState) {
-            UiState.Idle,
-            UiState.Loading -> {}
-            is UiState.Error -> {
-                Toast.makeText(context, playbackFailedMsg, Toast.LENGTH_SHORT).show()
-                mediaController?.stop()
-                mediaController?.clearMediaItems()
-            }
-            is UiState.Success<PlayerMediaMetadata> -> {
-                val metadata = (playerMetadataUiState as UiState.Success<PlayerMediaMetadata>).data
-                if (mediaController?.currentMediaItem?.mediaId != metadata.id) {
-                    mediaController?.setEpisode(metadata)
-                }
-            }
-        }
-    }
-
-    var playerState by remember { mutableStateOf<PlayerState>(PlayerState.Idle) }
-    var currentMediaItemId by remember { mutableStateOf<Long?>(null) }
-    PlayerStateListener(
-        player = mediaController,
-        onStateChange = { state -> playerState = state },
-        onMediaItemIdChange = { id -> currentMediaItemId = id }
-    )
-
-    NavView(
-        modifier = Modifier.fillMaxSize(),
-
-        navController = navController,
-        navBackStackEntry = navBackStackEntry,
-
-        navigateToFeedView = { feedId ->
-            navController.navigate(FeedViewScreen(feedId))
-        },
-        navigateToFeedGrid = { categoryId, title ->
-            navController.navigate(FeedGridScreen(categoryId, title))
-        },
-        onEpisodeClick = playerViewModel::setEpisode,
-
-        playerState = playerState,
-        player = mediaController,
-
-        playerMiniControlPane = {
-            AnimatedVisibility(
-                modifier = Modifier.wrapContentHeight().fillMaxWidth(),
-                visible = currentMediaItemId != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                PlayerMiniControlPane(
-                    player = mediaController,
-                    playerState = playerState,
-                    navigateToPlayerControlScreen = {
-                        val episodeId = currentMediaItemId ?: return@PlayerMiniControlPane
-                        navController.navigate(
-                            PlayerControlScreen(episodeId)
-                        )
-                    }
-                )
-            }
-        }
-    )
-}
-
-@OptIn(UnstableApi::class)
-@Composable
-private fun NavView(
-    modifier: Modifier = Modifier,
-
-    navController: NavHostController,
-    navBackStackEntry: NavBackStackEntry?,
-
-    navigateToFeedView: (feedId: Long) -> Unit,
-    navigateToFeedGrid: (categoryId: Int, title: String) -> Unit,
-    onEpisodeClick: (episodeId: Long) -> Unit,
-
-    playerState: PlayerState,
-    player: Player?,
-
-    playerMiniControlPane: @Composable () -> Unit,
-) {
-
-    val bottomAppBar = @Composable {
-        BottomBar(
-            navController = navController,
-            navBackStackEntry = navBackStackEntry
-        )
-    }
-
-    NavHost(
-        modifier = modifier,
-        navController = navController,
-        startDestination = BottomBarItem.DiscoverScreen,
-        enterTransition = { slideInHorizontally(initialOffsetX = { it }) },
-        exitTransition = { slideOutHorizontally(targetOffsetX = { -it }) },
-        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it }) },
-        popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) }
-    ) {
-        composable<BottomBarItem.DiscoverScreen> {
-            DiscoverScreen(
-                modifier = Modifier.fillMaxSize(),
-                navigateToFeedView = navigateToFeedView,
-                navigateToFeedGrid = navigateToFeedGrid,
-                bottomBar = bottomAppBar,
-                playerMiniControlPane = playerMiniControlPane
-            )
-        }
-        composable<BottomBarItem.LibraryScreen> {
-            LibraryScreen(
-                modifier = Modifier.fillMaxSize(),
-                navigateToFeedView = navigateToFeedView,
-                onEpisodeClick = onEpisodeClick,
-                bottomBar = bottomAppBar,
-                playerMiniControlPane = playerMiniControlPane
-            )
-        }
-        composable<PlayerControlScreen>(
-            enterTransition = { slideInVertically(initialOffsetY = { -it }) },
-            exitTransition = { slideOutVertically(targetOffsetY = { -it }) },
-            popEnterTransition = { slideInVertically(initialOffsetY = { -it }) },
-            popExitTransition = { slideOutVertically(targetOffsetY = { -it }) }
-        ) { navBackStackEntry ->
-            val route: PlayerControlScreen = navBackStackEntry.toRoute()
-            PlayerControlScreen(
-                modifier = Modifier.fillMaxSize(),
-                episodeId = route.episodeId,
-                playerState = playerState,
-                player = player,
-                navigateToFeedView = navigateToFeedView,
-                popBackStack = { navController.popBackStack() }
-            )
-        }
-        composable<FeedViewScreen> { navBackStackEntry ->
-            val route: FeedViewScreen = navBackStackEntry.toRoute()
-            FeedViewScreen(
-                modifier = Modifier.fillMaxSize(),
-                feedId = route.feedId,
-                onEpisodeClick = onEpisodeClick,
-                popBackStack = { navController.popBackStack() },
-                playerMiniControlPane = playerMiniControlPane
-            )
-        }
-        composable<FeedGridScreen> { navBackStackEntry ->
-            val route: FeedGridScreen = navBackStackEntry.toRoute()
-            FeedGridScreen(
-                modifier = Modifier.fillMaxSize(),
-                categoryId = route.categoryId,
-                title = route.title,
-                navigateToFeedView = navigateToFeedView,
-                popBackStack = { navController.popBackStack() },
-                playerMiniControlPane = playerMiniControlPane,
-                bottomBar = bottomAppBar
-            )
-        }
-    }
-}
-
-@Composable
-private fun BottomBar(
-    navController: NavHostController,
-    navBackStackEntry: NavBackStackEntry?
-) {
-    NavigationBar {
-        val currentDestination = navBackStackEntry?.destination
-
-        listOf(
-            BottomBarItem.DiscoverScreen,
-            BottomBarItem.LibraryScreen
-        ).forEach { screen ->
-            val isSelected = currentDestination?.hierarchy?.any {
-                it.hasRoute(screen::class)
-            } == true
-
-            NavigationBarItem(
-                icon = {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(screen.iconResId),
-                        contentDescription = screen.title
-                    )
-                },
-                label = {
-                    Text(
-                        text = screen.title,
-                        style = MaterialTheme.typography.labelMedium,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1
-                    )
-                },
-                selected = isSelected,
-                onClick = {
-                    navController.navigate(screen) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
-        }
-    }
-}
-
-private fun Player.setEpisode(metadata: PlayerMediaMetadata) {
-    val mediaMetadata = MediaMetadata.Builder()
-        .setTitle(metadata.title)
-        .setArtist(metadata.author)
-        .setDescription(metadata.description)
-        .setArtworkUri(metadata.artworkUrl.toString().toUri())
-        .build()
-
-    val mediaItem = MediaItem.Builder()
-        .setMediaId(metadata.id)
-        .setUri(metadata.sourceUrl.toString())
-        .setMediaMetadata(mediaMetadata)
-        .build()
-
-    setMediaItem(mediaItem)
-    prepare()
-}

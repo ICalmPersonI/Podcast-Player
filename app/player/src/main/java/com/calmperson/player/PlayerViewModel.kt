@@ -30,7 +30,7 @@ class PlayerViewModel @Inject constructor(
     private val playerStateRepository: PlayerStateRepository
 ) : ViewModel() {
 
-    val metadataUiState: StateFlow<UiState<PlayerMediaMetadata, NetworkError>> = playerStateRepository.getEpisodeId()
+    val mediaMetadata: StateFlow<UiState<PlayerMediaMetadata, NetworkError>> = playerStateRepository.getEpisodeId()
         .filterNotNull()
         .flatMapLatest(::requestMetadata)
         .stateIn(
@@ -56,7 +56,7 @@ class PlayerViewModel @Inject constructor(
 
     private fun EpisodeRemote.toMetadata(author: String): PlayerMediaMetadata {
         return PlayerMediaMetadata(
-            id = id.toString(),
+            mediaId = id,
             title = title,
             author = author,
             description = description,

@@ -44,13 +44,11 @@ class PlayerStateListenerTest {
         every { player.addListener(capture(listenerSlot)) } just Runs
 
         val states = mutableListOf<PlayerState>()
-        val mediaItemIds = mutableListOf<Long?>()
 
         composeRule.setContent {
             PlayerStateListener(
                 player = player,
-                onStateChange = { states.add(it) },
-                onMediaItemIdChange = { mediaItemIds.add(it) }
+                onStateChange = { states.add(it) }
             )
         }
 
@@ -59,11 +57,6 @@ class PlayerStateListenerTest {
         assertEquals(
             listOf(PlayerState.Playing),
             states
-        )
-
-        assertEquals(
-            listOf(42L),
-            mediaItemIds
         )
 
         verify(exactly = 1) {
@@ -99,15 +92,13 @@ class PlayerStateListenerTest {
         every { player.addListener(capture(listenerSlot)) } just Runs
 
         val states = mutableListOf<PlayerState>()
-        val mediaItemIds = mutableListOf<Long?>()
 
         val events = mockk<Player.Events>(relaxed = true)
 
         composeRule.setContent {
             PlayerStateListener(
                 player = player,
-                onStateChange = { states.add(it) },
-                onMediaItemIdChange = { mediaItemIds.add(it) }
+                onStateChange = { states.add(it) }
             )
         }
 
@@ -151,11 +142,6 @@ class PlayerStateListenerTest {
             ),
             states
         )
-
-        assertEquals(
-            listOf(42L, 42L, 42L, 42L, 42L, null),
-            mediaItemIds
-        )
     }
 
     @Test
@@ -172,8 +158,7 @@ class PlayerStateListenerTest {
             if (isVisible.value) {
                 PlayerStateListener(
                     player = player,
-                    onStateChange = {},
-                    onMediaItemIdChange = {}
+                    onStateChange = {}
                 )
             }
         }

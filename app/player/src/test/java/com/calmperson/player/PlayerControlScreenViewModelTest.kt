@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -64,112 +65,94 @@ class PlayerControlScreenViewModelTest {
         Dispatchers.setMain(dispatcher)
     }
 
-    private fun createViewModel(): PlayerControlScreenViewModel {
-        return PlayerControlScreenViewModel(
-            episodeRepository = episodeRepository,
-            podcastIndexRepository = podcastIndexRepository,
-            episodeId = EPISODE_ID
-        )
-    }
-
     @After
     fun tearDown() {
         Dispatchers.resetMain()
     }
 
+    private fun createViewModel(): PlayerControlScreenViewModel =
+        PlayerControlScreenViewModel(
+            episodeRepository = episodeRepository,
+            podcastIndexRepository = podcastIndexRepository,
+            episodeId = EPISODE_ID
+        )
+
     @Test
     fun `initial state is Idle`() = runTest(dispatcher) {
         // Given
-        every {
-            episodeRepository.findById(EPISODE_ID)
-        } returns emptyFlow()
-
+        every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
         every {
             podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
         } returns emptyFlow()
 
         val vm = createViewModel()
 
-        // When
-        // The initial state has not been changed.
-
-        // Then
-        assertEquals(
-            UiState.Idle,
-            vm.state.value
-        )
+        // Then: init has been scheduled, but its coroutine has not run yet.
+        assertEquals(UiState.Idle, vm.state.value)
     }
 
     @Test
-    fun `load episode emits Loading when request is loading`() =
+    fun `load episode emits Loading when episode request is loading`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns flowOf(NetworkResult.Loading)
 
             val vm = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.state.collect()
+            }
 
             // When
             advanceUntilIdle()
 
             // Then
-            assertEquals(
-                UiState.Loading,
-                vm.state.value
-            )
+            assertEquals(UiState.Loading, vm.state.value)
         }
 
     @Test
-    fun `load episode emits Error when request fails`() =
+    fun `load episode emits Error when episode request fails`() =
         runTest(dispatcher) {
             // Given
             val error = NetworkError.Timeout
-
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns flowOf(NetworkResult.Error(error))
 
             val vm = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.state.collect()
+            }
 
             // When
             advanceUntilIdle()
 
             // Then
-            assertEquals(
-                UiState.Error(error),
-                vm.state.value
-            )
+            assertEquals(UiState.Error(error), vm.state.value)
         }
 
     @Test
     fun `load episode emits Success when episode and feed are loaded`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
             val episode = testEpisodeRemote()
             val feed = testFeedRemote()
 
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns flowOf(NetworkResult.Success(episode))
-
             every {
                 podcastIndexRepository.getFeedByFeedId(FEED_ID)
             } returns flowOf(NetworkResult.Success(feed))
 
             val vm = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.state.collect()
+            }
 
             // When
             advanceUntilIdle()
@@ -185,140 +168,121 @@ class PlayerControlScreenViewModelTest {
     fun `load episode emits Loading when feed request is loading`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
             val episode = testEpisodeRemote()
 
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns flowOf(NetworkResult.Success(episode))
-
             every {
                 podcastIndexRepository.getFeedByFeedId(FEED_ID)
             } returns flowOf(NetworkResult.Loading)
 
             val vm = createViewModel()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.state.collect()
+            }
 
             // When
             advanceUntilIdle()
 
             // Then
-            assertEquals(
-                UiState.Loading,
-                vm.state.value
-            )
+            assertEquals(UiState.Loading, vm.state.value)
         }
 
     @Test
     fun `load episode emits Error when feed request fails`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
-            val episode = testEpisodeRemote()
             val error = NetworkError.Connection
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
+            val episode = testEpisodeRemote()
 
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns flowOf(NetworkResult.Success(episode))
-
             every {
                 podcastIndexRepository.getFeedByFeedId(FEED_ID)
             } returns flowOf(NetworkResult.Error(error))
 
             val vm = createViewModel()
-
-            // When
-            advanceUntilIdle()
-
-            // Then
-            assertEquals(
-                UiState.Error(error),
-                vm.state.value
-            )
-        }
-
-    @Test
-    fun `isLiked is true when episode exists`() =
-        runTest(dispatcher) {
-            // Given
-            every {
-                podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
-            } returns emptyFlow()
-
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns flowOf(testEpisodeLocal())
-
-            val vm = createViewModel()
-
-            val subscription = backgroundScope.launch(
-                UnconfinedTestDispatcher(testScheduler)
-            ) {
-                vm.isLiked.collect()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                vm.state.collect()
             }
 
             // When
             advanceUntilIdle()
 
             // Then
-            assertTrue(vm.isLiked.value)
-
-            subscription.cancel()
+            assertEquals(UiState.Error(error), vm.state.value)
         }
 
     @Test
-    fun `isLiked is false when episode does not exist`() =
-        runTest(dispatcher) {
-            // Given
-            every {
-                podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
-            } returns emptyFlow()
+    fun `isLiked is true when episode exists`() = runTest(dispatcher) {
+        // Given
+        every {
+            podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
+        } returns emptyFlow()
+        every {
+            episodeRepository.findById(EPISODE_ID)
+        } returns flowOf(testEpisodeLocal())
 
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns flowOf(null)
-
-            val vm = createViewModel()
-
-            val subscription = backgroundScope.launch(
-                UnconfinedTestDispatcher(testScheduler)
-            ) {
-                vm.isLiked.collect()
-            }
-
-            // When
-            advanceUntilIdle()
-
-            // Then
-            assertFalse(vm.isLiked.value)
-
-            subscription.cancel()
+        val vm = createViewModel()
+        val subscription = backgroundScope.launch(
+            UnconfinedTestDispatcher(testScheduler)
+        ) {
+            vm.isLiked.collect()
         }
 
+        // When
+        advanceUntilIdle()
+
+        // Then
+        assertTrue(vm.isLiked.value)
+        subscription.cancel()
+    }
+
     @Test
-    fun `like saves episode into repository`() =
+    fun `isLiked is false when episode does not exist`() = runTest(dispatcher) {
+        // Given
+        every {
+            podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
+        } returns emptyFlow()
+        every {
+            episodeRepository.findById(EPISODE_ID)
+        } returns flowOf(null)
+
+        val vm = createViewModel()
+        val subscription = backgroundScope.launch(
+            UnconfinedTestDispatcher(testScheduler)
+        ) {
+            vm.isLiked.collect()
+        }
+
+        // When
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(vm.isLiked.value)
+        subscription.cancel()
+    }
+
+    @Test
+    fun `like saves episode including sourceUrl into repository`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
+            val episode = testEpisodeRemote()
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
-            } returns emptyFlow()
-
-            coEvery {
-                episodeRepository.put(any())
-            } just Runs
+            } returns flowOf(NetworkResult.Success(episode))
+            coEvery { episodeRepository.put(any()) } just Runs
 
             val state = testScreenState()
-
             val vm = createViewModel()
+
+            // Load the remote episode first; like() reads sourceUrl from episode.value.
+            advanceUntilIdle()
 
             // When
             vm.like(state)
@@ -326,7 +290,6 @@ class PlayerControlScreenViewModelTest {
 
             // Then
             val savedSlot = slot<EpisodeLocal>()
-
             coVerify(exactly = 1) {
                 episodeRepository.put(capture(savedSlot))
             }
@@ -337,38 +300,51 @@ class PlayerControlScreenViewModelTest {
                 assertEquals(state.author, author)
                 assertEquals(state.description, description)
                 assertEquals(state.artworkUrl.toString(), artworkUrl)
-                assertEquals(state.episodeSourceUrl.toString(), sourceUrl)
+                assertEquals(SOURCE_URL, sourceUrl)
                 assertEquals(state.publishedAt, publishedAt)
             }
         }
 
     @Test
-    fun `unlike deletes episode from repository`() =
+    fun `like does not save episode when remote episode has not loaded`() =
         runTest(dispatcher) {
             // Given
-            every {
-                episodeRepository.findById(EPISODE_ID)
-            } returns emptyFlow()
-
+            every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
             every {
                 podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
             } returns emptyFlow()
 
-            coEvery {
-                episodeRepository.deleteById(EPISODE_ID)
-            } just Runs
-
             val vm = createViewModel()
 
             // When
-            vm.unlike(testScreenState())
+            advanceUntilIdle()
+            vm.like(testScreenState())
             advanceUntilIdle()
 
             // Then
-            coVerify(exactly = 1) {
-                episodeRepository.deleteById(EPISODE_ID)
-            }
+            coVerify(exactly = 0) { episodeRepository.put(any()) }
         }
+
+    @Test
+    fun `unlike deletes episode from repository`() = runTest(dispatcher) {
+        // Given
+        every { episodeRepository.findById(EPISODE_ID) } returns emptyFlow()
+        every {
+            podcastIndexRepository.getEpisodeByEpisodeId(EPISODE_ID)
+        } returns emptyFlow()
+        coEvery { episodeRepository.deleteById(EPISODE_ID) } just Runs
+
+        val vm = createViewModel()
+
+        // When
+        vm.unlike(testScreenState())
+        advanceUntilIdle()
+
+        // Then
+        coVerify(exactly = 1) {
+            episodeRepository.deleteById(EPISODE_ID)
+        }
+    }
 
     private fun testEpisodeRemote() = EpisodeRemote(
         id = EPISODE_ID,
@@ -403,7 +379,6 @@ class PlayerControlScreenViewModelTest {
         author = AUTHOR,
         description = DESCRIPTION,
         artworkUrl = URI(ARTWORK_URL),
-        episodeSourceUrl = URI(SOURCE_URL),
         feedId = FEED_ID,
         episodeId = EPISODE_ID,
         publishedAt = PUBLISHED_AT.seconds
@@ -416,7 +391,6 @@ class PlayerControlScreenViewModelTest {
         author = feed.author,
         description = description,
         artworkUrl = URI(artworkUrl),
-        episodeSourceUrl = URI(sourceUrl),
         feedId = feed.id,
         episodeId = id,
         publishedAt = publishedAt

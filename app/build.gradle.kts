@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -42,7 +43,7 @@ android {
 
 dependencies {
     implementation(project(":app:typography"))
-    implementation(project(":app:navigation"))
+    implementation(project(":app:main-screen"))
     implementation(project(":app:discover-screen"))
     implementation(project(":app:feed-view-screen"))
     implementation(project(":app:library-screen"))
@@ -74,14 +75,4 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-
-    testImplementation(libs.junit)
-
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

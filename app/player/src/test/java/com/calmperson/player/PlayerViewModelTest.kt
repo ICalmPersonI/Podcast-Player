@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -84,7 +85,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             advanceUntilIdle()
@@ -92,7 +93,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Idle,
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             verify(exactly = 0) {
@@ -121,7 +122,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             // When
@@ -130,7 +131,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Loading,
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             verify(exactly = 1) {
@@ -159,7 +160,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             // When
@@ -168,7 +169,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Error(expectedError),
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             subscription.cancel()
@@ -199,7 +200,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             // When
@@ -208,7 +209,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Success(episode.toExpectedMetadata()),
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             verify(exactly = 1) {
@@ -245,7 +246,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             // When
@@ -254,7 +255,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Loading,
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             subscription.cancel()
@@ -284,7 +285,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             // When
@@ -293,7 +294,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Error(expectedError),
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             subscription.cancel()
@@ -341,7 +342,7 @@ class PlayerViewModelTest {
             val subscription = backgroundScope.launch(
                 UnconfinedTestDispatcher(testScheduler)
             ) {
-                vm.metadataUiState.collect()
+                vm.mediaMetadata.collect()
             }
 
             runCurrent()
@@ -353,7 +354,7 @@ class PlayerViewModelTest {
             // Then
             assertEquals(
                 UiState.Success(secondEpisode.toExpectedMetadata()),
-                vm.metadataUiState.value
+                vm.mediaMetadata.value
             )
 
             verifyOrder {
@@ -410,7 +411,7 @@ class PlayerViewModelTest {
     )
 
     private fun EpisodeRemote.toExpectedMetadata() = PlayerMediaMetadata(
-        id = id.toString(),
+        mediaId = id,
         title = title,
         author = FEED_AUTHOR,
         description = description,

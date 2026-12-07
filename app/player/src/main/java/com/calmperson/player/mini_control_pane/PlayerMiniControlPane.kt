@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.indicator.LinearProgressIndicator
+import com.calmperson.player.PlayerMediaMetadata
 import com.calmperson.player.PlayerState
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.PLAYING_PROGRESS_BAR
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.PLAY_PAUSE_BUTTON
@@ -36,6 +37,7 @@ import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
+import com.calmperson.typography.toAndroidUri
 
 internal object PlayerMiniControlPaneTestTag {
     private const val PREFIX = "player_mini_control_pane"
@@ -54,6 +56,7 @@ internal object PlayerMiniControlPaneTestTag {
 @Composable
 fun PlayerMiniControlPane(
     modifier: Modifier = Modifier,
+    playerMediaMetadata: PlayerMediaMetadata,
     playerState: PlayerState,
     player: Player?,
     navigateToPlayerControlScreen: () -> Unit
@@ -86,19 +89,18 @@ fun PlayerMiniControlPane(
             }
         }
 
-        val mediaMetadata = player?.mediaMetadata
         ListItem(
             modifier = Modifier,
             leadingContent = {
                 AsyncImage(
                     modifier = Modifier.size(Dimens.IconSizeS),
-                    imageUrl = mediaMetadata?.artworkUri
+                    imageUrl = playerMediaMetadata.artworkUrl?.toAndroidUri()
                 )
             },
             headlineContent = {
                 Text(
                     modifier = Modifier.wrapContentSize(),
-                    text = mediaMetadata?.title?.toString() ?: stringResource(string.unknown),
+                    text = playerMediaMetadata.title,
                     style = MaterialTheme.typography.titleMedium,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
@@ -107,7 +109,7 @@ fun PlayerMiniControlPane(
             supportingContent = {
                 Text(
                     modifier = Modifier.wrapContentSize(),
-                    text = mediaMetadata?.artist?.toString() ?: stringResource(string.unknown),
+                    text = playerMediaMetadata.author,
                     style = MaterialTheme.typography.bodySmall,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1

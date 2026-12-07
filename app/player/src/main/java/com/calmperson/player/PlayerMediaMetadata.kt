@@ -3,10 +3,10 @@ package com.calmperson.player
 import java.net.URI
 
 data class PlayerMediaMetadata(
-    val id: String,
-    val title: String? = null,
-    val author: String? = null,
-    val description: String? = null,
+    val mediaId: Long,
+    val title: String,
+    val author: String,
+    val description: String,
     val artworkUrl: URI? = null,
-    val sourceUrl: URI? = null
+    val sourceUrl: URI
 )

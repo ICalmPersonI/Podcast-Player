@@ -28,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.URI
 
 @RunWith(AndroidJUnit4::class)
 @HiltAndroidTest
@@ -154,14 +155,11 @@ class PlayerMiniControlPaneTest {
     @Test
     fun mediaMetadataIsVisible_whenPlayerStateIsPlaying() {
         setMiniControlPane(
+            playerMediaMetadata = testMediaMetadata(
+                title = "Test title",
+                author = "Test author"
+            ),
             playerState = PlayerState.Playing,
-            player = mockk<Player>(relaxed = true) {
-                every { this@mockk.mediaMetadata } returns MediaMetadata.Builder()
-                    .setTitle("Test title")
-                    .setArtist("Test artist")
-                    .setArtworkUri(null)
-                    .build()
-            }
         )
 
         composeRule
@@ -169,7 +167,7 @@ class PlayerMiniControlPaneTest {
             .assertIsDisplayed()
 
         composeRule
-            .onNodeWithText("Test artist")
+            .onNodeWithText("Test author")
             .assertIsDisplayed()
     }
 
@@ -190,18 +188,32 @@ class PlayerMiniControlPaneTest {
     }
 
     private fun setMiniControlPane(
-        player: Player = mockk<Player>(relaxed = true),
+        playerMediaMetadata: PlayerMediaMetadata = testMediaMetadata(),
         playerState: PlayerState,
         navigateToPlayerControlScreen: () -> Unit = { }
     ) {
         composeRule.setContent {
             PlayerMiniControlPane(
                 modifier = Modifier.fillMaxSize(),
-                player = player,
+                playerMediaMetadata = playerMediaMetadata,
                 playerState = playerState,
+                player = mockk<Player>(relaxed = true),
                 navigateToPlayerControlScreen = navigateToPlayerControlScreen
             )
         }
     }
+
+    private fun testMediaMetadata(
+        mediaId: Long = 0L,
+        title: String = "Test Title",
+        author: String = "Test Author"
+    ) = PlayerMediaMetadata(
+        mediaId = mediaId,
+        title = title,
+        author = author,
+        description = "",
+        artworkUrl = null,
+        sourceUrl = URI("https://example.com")
+    )
 
 }

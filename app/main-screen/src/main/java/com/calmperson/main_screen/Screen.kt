@@ -1,4 +1,4 @@
-package com.calmperson.navigation
+package com.calmperson.main_screen
 
 import kotlinx.serialization.Serializable
 import com.calmperson.typography.R

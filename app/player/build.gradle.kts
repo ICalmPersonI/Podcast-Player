@@ -28,7 +28,6 @@ android {
 
 dependencies {
     implementation(project(":app:typography"))
-    implementation(project(":app:navigation"))
 
     implementation(project(":podcast-index:api"))
     implementation(project(":local-persistence:api"))

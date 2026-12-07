@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -30,6 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -107,13 +109,26 @@ internal fun EpisodeList(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(scrollState)
-                        .testTag(PROGRESS_BAR),
-                    contentAlignment = Alignment.Center
+                        .verticalScroll(scrollState),
+                    contentAlignment = Alignment.TopCenter
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.IconSizeL)
-                    )
+                    Surface(
+                        modifier = Modifier
+                            .padding(top = Dimens.SpacingL)
+                            .size(Dimens.IconSizeM),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shadowElevation = 3.dp,
+                        tonalElevation = 3.dp
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(Dimens.SpacingInternal)
+                                .testTag(PROGRESS_BAR),
+                            strokeWidth = Dimens.StrokeWidthL
+                        )
+                    }
                 }
             }
             is UiState.Error -> {
