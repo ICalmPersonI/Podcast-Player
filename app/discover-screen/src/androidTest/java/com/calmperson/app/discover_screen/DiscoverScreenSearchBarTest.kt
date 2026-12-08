@@ -12,8 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBar
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarTestTag.FEED_LIST
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.env.TestActivity
 import com.calmperson.app.discover_screen.model.FeedUiModel
 import com.calmperson.podcast_index.api.NetworkError

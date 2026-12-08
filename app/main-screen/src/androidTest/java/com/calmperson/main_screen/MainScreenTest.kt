@@ -8,9 +8,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.main_screen.MainScreenTestTag.PLAYER_MINI_CONTROL_PANE
+import com.calmperson.main_screen.env.TestActivity
 import com.calmperson.player.PlayerMediaMetadata
 import com.calmperson.player.PlayerState
-import com.calmperson.main_screen.env.TestActivity
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule

@@ -5,8 +5,8 @@ import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkErrorLogger
 import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.podcast_index.impl.auth.RetrofitFactory
-import com.calmperson.podcast_index.impl.service.PodcastIndexService
 import com.calmperson.podcast_index.impl.repo.PodcastIndexRepositoryImpl
+import com.calmperson.podcast_index.impl.service.PodcastIndexService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

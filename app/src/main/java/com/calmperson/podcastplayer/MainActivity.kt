@@ -12,8 +12,8 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.calmperson.player.PlayerPlaybackService
 import com.calmperson.main_screen.MainScreen
+import com.calmperson.player.PlayerPlaybackService
 import com.calmperson.typography.theme.PodcastPlayerTheme
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint

@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.player.env.TestActivity
@@ -22,7 +21,6 @@ import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP_FORWARD_BUTTON
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertTrue
 import org.junit.Rule

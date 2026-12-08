@@ -40,8 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.EMPTY_GRID_PLACEHOLDER
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.FEED_GRID
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreenTestTag.MAIN_CONTENT
@@ -54,8 +54,8 @@ import com.calmperson.typography.AsyncImage
 import com.calmperson.typography.EmptyListPlaceholder
 import com.calmperson.typography.NetworkErrorPlaceholder
 import com.calmperson.typography.R.string
-import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.UiState
+import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 
 internal object FeedGridScreenTestTag {

@@ -1,7 +1,7 @@
 package com.calmperson.main_screen
 
-import kotlinx.serialization.Serializable
 import com.calmperson.typography.R
+import kotlinx.serialization.Serializable
 
 
 @Serializable

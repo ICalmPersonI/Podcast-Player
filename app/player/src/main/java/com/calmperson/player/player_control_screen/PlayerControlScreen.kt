@@ -64,7 +64,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.indicators.ProgressIndicator
 import androidx.media3.ui.compose.indicators.TimeText
-import com.calmperson.player.PlayerMediaMetadata
 import com.calmperson.player.PlayerState
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.HEADER
 import com.calmperson.player.player_control_screen.PlayerControlScreenTestTag.LIKE_BUTTON

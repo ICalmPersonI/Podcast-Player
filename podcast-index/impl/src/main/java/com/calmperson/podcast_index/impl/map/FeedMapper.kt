@@ -1,8 +1,8 @@
 package com.calmperson.podcast_index.impl.map
 
-import com.calmperson.podcast_index.impl.dto.FeedListDto
 import com.calmperson.podcast_index.api.model.FeedRemote
 import com.calmperson.podcast_index.impl.dto.FeedDto
+import com.calmperson.podcast_index.impl.dto.FeedListDto
 
 internal object FeedMapper {
 

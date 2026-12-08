@@ -3,15 +3,18 @@ package com.calmperson.local_persistence.impl.feed
 
 import androidx.paging.PagingSource
 import androidx.room.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.room.RoomRawQuery
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.calmperson.local_persistence.impl.LocalPersistenceDatabase
 import com.calmperson.local_persistence.impl.dao.FeedDao
 import com.calmperson.local_persistence.impl.entity.FeedEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 

@@ -2,10 +2,10 @@ package com.calmperson.feed_view_screen.episode_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.calmperson.local_persistence.api.EpisodeRepository
-import com.calmperson.local_persistence.api.model.EpisodeLocal
 import com.calmperson.feed_view_screen.episode_list.filter.EpisodeListFilterState
 import com.calmperson.feed_view_screen.model.EpisodeUiModel
+import com.calmperson.local_persistence.api.EpisodeRepository
+import com.calmperson.local_persistence.api.model.EpisodeLocal
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.podcast_index.api.NetworkResult
 import com.calmperson.podcast_index.api.PodcastIndexRepository

@@ -43,14 +43,14 @@ import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.CATEGOR
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.MAIN_CONTENT
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.NETWORK_ERROR_PLACEHOLDER
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.PROGRESS_BAR
-import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBar
+import com.calmperson.app.discover_screen.discover.search_bar.DiscoverScreenSearchBarViewModel
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel
 import com.calmperson.podcast_index.api.NetworkError
 import com.calmperson.typography.NetworkErrorPlaceholder
+import com.calmperson.typography.R
 import com.calmperson.typography.UiState
 import com.calmperson.typography.theme.Dimens
-import com.calmperson.typography.R
 
 internal object DiscoverScreenTestTag {
     private const val PREFIX = "discover_screen"

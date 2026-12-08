@@ -11,10 +11,10 @@ import androidx.compose.ui.test.performClick
 import androidx.paging.PagingData
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.calmperson.library_screen.env.TestActivity
+import com.calmperson.library_screen.folder.feed.FeedFolder
 import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.EMPTY_LIST_PLACEHOLDER
 import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.FILTER_BOTTOM_SHEET
 import com.calmperson.library_screen.folder.feed.FeedFolderTestTag.FILTER_PANE
-import com.calmperson.library_screen.folder.feed.FeedFolder
 import com.calmperson.library_screen.folder.feed.FeedFolderViewModel
 import com.calmperson.library_screen.folder.feed.FeedListFilterState
 import com.calmperson.library_screen.model.FeedUiModel

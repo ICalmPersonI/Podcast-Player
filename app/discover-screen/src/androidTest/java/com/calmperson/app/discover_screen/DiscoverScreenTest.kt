@@ -13,13 +13,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.calmperson.app.discover_screen.discover.DiscoverScreenViewModel
 import com.calmperson.app.discover_screen.discover.DiscoverScreen
-import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.CATEGORY_GRID
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.MAIN_CONTENT
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.NETWORK_ERROR_PLACEHOLDER
 import com.calmperson.app.discover_screen.discover.DiscoverScreenTestTag.PROGRESS_BAR
+import com.calmperson.app.discover_screen.discover.DiscoverScreenViewModel
 import com.calmperson.app.discover_screen.env.TestActivity
 import com.calmperson.app.discover_screen.model.CategoryGroup
 import com.calmperson.app.discover_screen.model.CategoryGroupUiModel

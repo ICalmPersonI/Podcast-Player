@@ -1,9 +1,9 @@
 package com.calmperson.main_screen.env
 
 import com.calmperson.local_persistence.api.EpisodeRepository
-import com.calmperson.podcast_index.api.PodcastIndexRepository
 import com.calmperson.local_persistence.api.FeedRepository
 import com.calmperson.local_persistence.api.PlayerStateRepository
+import com.calmperson.podcast_index.api.PodcastIndexRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

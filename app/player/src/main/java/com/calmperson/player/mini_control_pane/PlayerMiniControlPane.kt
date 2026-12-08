@@ -34,9 +34,9 @@ import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.ROOT
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP_BACKWARD_BUTTON
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPaneTestTag.STEP_FORWARD_BUTTON
 import com.calmperson.typography.AsyncImage
-import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.R.drawable
 import com.calmperson.typography.R.string
+import com.calmperson.typography.theme.Dimens
 import com.calmperson.typography.toAndroidUri
 
 internal object PlayerMiniControlPaneTestTag {

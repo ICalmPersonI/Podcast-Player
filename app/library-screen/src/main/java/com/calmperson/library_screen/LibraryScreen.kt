@@ -50,10 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.calmperson.library_screen.LibraryScreenTestTag.BACK_TO_MAIN_SCREEN_BUTTON
 import com.calmperson.library_screen.LibraryScreenTestTag.EPISODE_FOLDER
 import com.calmperson.library_screen.LibraryScreenTestTag.FEED_FOLDER
 import com.calmperson.library_screen.LibraryScreenTestTag.OPEN_EPISODE_FOLDER_BUTTON
-import com.calmperson.library_screen.LibraryScreenTestTag.BACK_TO_MAIN_SCREEN_BUTTON
 import com.calmperson.library_screen.folder.Folder
 import com.calmperson.library_screen.folder.episode.EpisodeFolder
 import com.calmperson.library_screen.folder.episode.EpisodeFolderViewModel
@@ -106,7 +106,7 @@ private fun TopAppBar(
                     Icon(
                         modifier = Modifier.size(Dimens.MinClickableItemSize / 2),
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.return_back)
+                        contentDescription = stringResource(string.return_back)
                     )
                 }
             }

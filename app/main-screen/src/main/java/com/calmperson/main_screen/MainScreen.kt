@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,15 +51,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.calmperson.app.discover_screen.discover.DiscoverScreen
 import com.calmperson.app.discover_screen.feed_grid.FeedGridScreen
-import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.feed_view_screen.FeedViewScreen
-import com.calmperson.player.player_control_screen.PlayerControlScreen
+import com.calmperson.library_screen.LibraryScreen
 import com.calmperson.main_screen.MainScreenTestTag.PLAYER_MINI_CONTROL_PANE
 import com.calmperson.player.PlayerMediaMetadata
 import com.calmperson.player.PlayerState
 import com.calmperson.player.PlayerStateListener
 import com.calmperson.player.PlayerViewModel
 import com.calmperson.player.mini_control_pane.PlayerMiniControlPane
+import com.calmperson.player.player_control_screen.PlayerControlScreen
 import com.calmperson.typography.UiState
 
 internal object MainScreenTestTag {
